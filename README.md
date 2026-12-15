@@ -1,4 +1,4 @@
- Oto Satış - Galeri Otomasyonu
+Oto Satış - Galeri Otomasyonu
 
 Oto Satış, bir oto galerinin kullanabileceği araç satış ve stok takip otomasyonudur. Sistem üzerinden araç ilanı eklenebilir, hasar kaydı girilebilir, müşteri randevusu oluşturulabilir ve takas teklifleri yönetilebilir. Veri Tabanı Yönetim Sistemleri dersi final projesi olarak SQL Server ve C# (.NET Framework) kullanılarak hazırlanmıştır.
 
@@ -24,18 +24,18 @@ Triggerlar:
 - trg_Arac_Randevu_Insert ve trg_Arac_Randevu_Delete: Arac_Randevu tablosuna kayıt eklendiğinde veya silindiğinde Arac_Satis tablosundaki Randevulu alanını otomatik günceller.
 - TRG_Randevular_InsertUpdate ve TRG_Randevular_Delete: Randevular tablosundaki işlemlerde Randevu_Alan_Kisi ve Arac_Satis.Randevulu bilgilerini eşler.
 - trg_Randevu_Durum_Senkronize ve trg_Randevu_Kisi_Doldur: Randevu durumuna göre aracın satış durumunu günceller ve müşteri adını otomatik getirir.
+- trg_Randevu_Aciklama_Guncelle: Randevular tablosundaki değişikliklerde Randevulu alanının diğer randevu triggerları tarafından yönetilmesini koruyan güvenli tetikleyicidir.
 - trg_Arac_Hasar_Senkronize: Arac_Hasar tablosundaki değişiklikleri Arac_Satis.Hasar_Kaydi alanı ile senkronize tutar.
 - trg_Arac_Satis_Log: Arac_Satis tablosundaki INSERT, UPDATE ve DELETE hareketlerini Arac_Satis_Log tablosuna kaydeder.
 
-Stored Procedure Yapıları: Tablolar için temel Select, Insert, Update ve Delete prosedürleri ile onaylanan takasları otomatik ilana dönüştüren sp_Takas_OnaylaVeAktar prosedürü yer alır.
+Stored Procedure Yapıları: Tablolar için temel Select, Insert, Update ve Delete prosedürleri ile onaylanan takasları otomatik ilana dönüştüren sp_Takas_OnaylaVeAktar prosedürü yer alır. Uygulamadaki veritabanı işlemleri de bu stored procedure'ler üzerinden yürütülür.
 
 İndeksler: IX_Arac_Satis_Fiyat, IX_Arac_Satis_Marka, IX_Arac_Satis_Marka_Fiyat, IX_Arac_Satis_Sube_Durum, IX_Arac_Satis_Yil_KM, IX_Musteri_AdSoyad, IX_Randevular_Musteri_Tarih, IX_Randevular_Satis, IX_Arac_Randevu_Satis_id, IX_Takas_Teklifleri_Arac_Teklif, IX_Takas_Teklifleri_Durum_Arac
 
  Kurulum ve Çalıştırma
 
-1. SSMS üzerinden proje klasöründeki SQL scriptini çalıştırarak Oto_Satis veritabanını, tablolarını ve diğer nesnelerini oluşturun.
+1. SSMS üzerinden proje klasöründeki `otosatis_son.sql` scriptini çalıştırarak Oto_Satis veritabanını, tablolarını ve diğer nesnelerini oluşturun.
 2. C# projesini Visual Studio ile açın ve bağlantı cümlesindeki (Server=...;Database=Oto_Satis;...) sunucu adını kendi SQL Server örneğinize göre düzenleyin. Varsayılan olarak localhost\SQLEXPRESS ayarlıdır.
 3. Projeyi derleyip çalıştırın.
 
-NOT: Veritabanı Diyagramı ekte paylaşılmıştır.
-
+NOT: Veritabanı Diyagramı ekte paylaşılmıştır (`diyagram.png`).
