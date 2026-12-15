@@ -51,9 +51,8 @@ namespace Otosatis_Proje
             try
             {
                 using (SqlConnection baglanti = new SqlConnection(_baglantiCumlesi))
-                using (SqlCommand komut = new SqlCommand("dbo.sp_Arac_Satis_SelectDetay", baglanti))
+                using (SqlCommand komut = new SqlCommand("SELECT * FROM dbo.vw_Arac_Satis_Detay", baglanti))
                 {
-                    komut.CommandType = CommandType.StoredProcedure;
                     SqlDataAdapter da = new SqlDataAdapter(komut);
                     DataTable dt = new DataTable();
                     da.Fill(dt);
