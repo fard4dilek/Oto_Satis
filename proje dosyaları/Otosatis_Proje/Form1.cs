@@ -83,31 +83,11 @@ namespace Otosatis_Proje
         private bool SayisalAlanlarGecerliMi(int km, int yil, int beygir, int motorCc, decimal fiyat)
         {
             int maxYil = DateTime.Now.Year + 1;
-            if (yil < 1950 || yil > maxYil)
-            {
-                MessageBox.Show($"Yıl değeri 1950 ile {maxYil} arasında olmalıdır.");
-                return false;
-            }
-            if (km < 0)
-            {
-                MessageBox.Show("Kilometre değeri 0 veya pozitif olmalıdır.");
-                return false;
-            }
-            if (fiyat <= 0)
-            {
-                MessageBox.Show("Fiyat değeri 0'dan büyük olmalıdır.");
-                return false;
-            }
-            if (beygir <= 0)
-            {
-                MessageBox.Show("Beygir değeri 0'dan büyük olmalıdır.");
-                return false;
-            }
-            if (motorCc <= 0)
-            {
-                MessageBox.Show("Motor (CC) değeri 0'dan büyük olmalıdır.");
-                return false;
-            }
+            if (yil < 1950 || yil > maxYil) { MessageBox.Show($"yıl değerini doğru gir"); return false; }
+            if (km < 0) { MessageBox.Show("sayısal değer gir"); return false; }
+            if (fiyat <= 0) { MessageBox.Show("Fiyat değeri 0'dan büyük olmalıdır."); return false; }
+            if (beygir <= 0) { MessageBox.Show("Beygir değeri 0'dan büyük olmalıdır."); return false; }
+            if (motorCc <= 0) { MessageBox.Show("Motor (CC) değeri 0'dan büyük olmalıdır."); return false; }
             return true;
         }
 
@@ -121,8 +101,7 @@ namespace Otosatis_Proje
                     foreach (var adayAd in new[] { "arka_plan", "arkaplan", "background", "bg" })
                     {
                         var prop = resType.GetProperty(adayAd, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-                        if (prop?.GetValue(null) is Image img)
-                            return (Image)img.Clone();
+                        if (prop?.GetValue(null) is Image img) return (Image)img.Clone();
                     }
                 }
             }
@@ -130,11 +109,11 @@ namespace Otosatis_Proje
 
             string[] dosyaAdaylari =
             {
-                Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "arka_plan.jpg"),
-                Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "arka_plan.png"),
-                Path.Combine(Application.StartupPath, "arka_plan.jpg"),
-                Path.Combine(Application.StartupPath, "arka_plan.png")
-            };
+Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "arka_plan.jpg"),
+Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "arka_plan.png"),
+Path.Combine(Application.StartupPath, "arka_plan.jpg"),
+Path.Combine(Application.StartupPath, "arka_plan.png")
+};
 
             foreach (var yol in dosyaAdaylari)
             {
@@ -164,10 +143,7 @@ namespace Otosatis_Proje
 
             foreach (Control c in this.Controls)
             {
-                if (c is Panel pnl)
-                {
-                    PanelStiliniUygula(pnl);
-                }
+                if (c is Panel pnl) PanelStiliniUygula(pnl);
             }
 
             OkunabilirlikAyarlariniUygula(this);
@@ -177,8 +153,7 @@ namespace Otosatis_Proje
         {
             if (pnl == null) return;
 
-            typeof(Control).GetProperty("DoubleBuffered", BindingFlags.Instance | BindingFlags.NonPublic)
-                ?.SetValue(pnl, true, null);
+            typeof(Control).GetProperty("DoubleBuffered", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(pnl, true, null);
 
             pnl.BackgroundImage = null;
             pnl.BackColor = Color.FromArgb(18, 42, 78);
@@ -190,16 +165,8 @@ namespace Otosatis_Proje
         {
             foreach (Control ctrl in parent.Controls)
             {
-                if (ctrl is Label lbl)
-                {
-                    lbl.BackColor = Color.Transparent;
-                    lbl.ForeColor = Color.White;
-                }
-                else if (ctrl is GroupBox gb)
-                {
-                    gb.BackColor = Color.FromArgb(24, 52, 94);
-                    gb.ForeColor = Color.White;
-                }
+                if (ctrl is Label lbl) { lbl.BackColor = Color.Transparent; lbl.ForeColor = Color.White; }
+                else if (ctrl is GroupBox gb) { gb.BackColor = Color.FromArgb(24, 52, 94); gb.ForeColor = Color.White; }
                 else if (ctrl is Button btn)
                 {
                     btn.BackColor = Color.FromArgb(240, 244, 248);
@@ -217,10 +184,7 @@ namespace Otosatis_Proje
                     dgv.DefaultCellStyle.SelectionForeColor = Color.White;
                 }
 
-                if (ctrl.HasChildren)
-                {
-                    OkunabilirlikAyarlariniUygula(ctrl);
-                }
+                if (ctrl.HasChildren) OkunabilirlikAyarlariniUygula(ctrl);
             }
         }
 
@@ -230,10 +194,7 @@ namespace Otosatis_Proje
 
             foreach (Control c in this.Controls)
             {
-                if (c is Panel pnl && pnl.Visible)
-                {
-                    PanelIceriginiOrtala(pnl);
-                }
+                if (c is Panel pnl && pnl.Visible) PanelIceriginiOrtala(pnl);
             }
         }
 
@@ -257,27 +218,17 @@ namespace Otosatis_Proje
                 {
                     string txt = (b.Text ?? "").Trim().ToLowerInvariant();
                     string name = (b.Name ?? "").Trim().ToLowerInvariant();
-                    if (txt == "geri" || name.Contains("geri"))
-                    {
-                        b.Location = new Point(12, 12);
-                    }
-                    else if (txt == "ileri" || name.Contains("ileri"))
-                    {
-                        b.Location = new Point(95, 12);
-                    }
+                    if (txt == "geri" || name.Contains("geri")) b.Location = new Point(12, 12);
+                    else if (txt == "ileri" || name.Contains("ileri")) b.Location = new Point(95, 12);
                 }
             }
 
             var hedefler = pnl.Controls.Cast<Control>()
-                .Where(x => x.Visible && x.Width > 0 && x.Height > 0 && !SabitKoseButonuMu(x))
-                .Where(x => !(x is PictureBox pb && pb.Image == null && pb.BackgroundImage == null))
-                .ToList();
+            .Where(x => x.Visible && x.Width > 0 && x.Height > 0 && !SabitKoseButonuMu(x))
+            .Where(x => !(x is PictureBox pb && pb.Image == null && pb.BackgroundImage == null))
+            .ToList();
 
-            if (hedefler.Count == 0)
-            {
-                pnl.ResumeLayout();
-                return;
-            }
+            if (hedefler.Count == 0) { pnl.ResumeLayout(); return; }
 
             int minX = hedefler.Min(x => x.Left);
             int minY = hedefler.Min(x => x.Top);
@@ -295,10 +246,7 @@ namespace Otosatis_Proje
 
             if (farkX != 0 || farkY != 0)
             {
-                foreach (var ctrl in hedefler)
-                {
-                    ctrl.Location = new Point(ctrl.Left + farkX, ctrl.Top + farkY);
-                }
+                foreach (var ctrl in hedefler) ctrl.Location = new Point(ctrl.Left + farkX, ctrl.Top + farkY);
             }
 
             OkunabilirlikAyarlariniUygula(pnl);
@@ -315,45 +263,36 @@ namespace Otosatis_Proje
 
                     int toplamIlan = 0;
                     using (var cmdToplam = new SqlCommand("SELECT COUNT(*) FROM dbo.Arac_Satis;", baglanti))
-                    {
                         toplamIlan = Convert.ToInt32(cmdToplam.ExecuteScalar());
-                    }
 
                     var markaSatirlari = new List<string>();
                     using (var cmdMarka = new SqlCommand(@"
-                        SELECT
-                            ISNULL(m.MarkaAdi, N'Belirtilmemiş') AS MarkaAdi,
-                            COUNT(*) AS Adet
-                        FROM dbo.Arac_Satis s
-                        LEFT JOIN dbo.Arac_Marka m ON s.Arac_Marka = m.Marka_id
-                        GROUP BY ISNULL(m.MarkaAdi, N'Belirtilmemiş')
-                        ORDER BY Adet DESC, MarkaAdi ASC;", baglanti))
+SELECT
+ISNULL(m.MarkaAdi, N'Belirtilmemiş') AS MarkaAdi,
+COUNT(*) AS Adet
+FROM dbo.Arac_Satis s
+LEFT JOIN dbo.Arac_Marka m ON s.Arac_Marka = m.Marka_id
+GROUP BY ISNULL(m.MarkaAdi, N'Belirtilmemiş')
+ORDER BY Adet DESC, MarkaAdi ASC;", baglanti))
                     using (var dr = cmdMarka.ExecuteReader())
                     {
-                        while (dr.Read())
-                        {
-                            markaSatirlari.Add($"  • {dr["MarkaAdi"]}: {dr["Adet"]} ilan");
-                        }
+                        while (dr.Read()) markaSatirlari.Add($"  • {dr["MarkaAdi"]}: {dr["Adet"]} ilan");
                     }
 
                     int takasBekleyen = 0;
                     using (var cmdTakas = new SqlCommand(@"
-                        SELECT COUNT(*)
-                        FROM dbo.Takas_Teklifleri
-                        WHERE Teklif_Durumu = N'Beklemede';", baglanti))
-                    {
+SELECT COUNT(*)
+FROM dbo.Takas_Teklifleri
+WHERE Teklif_Durumu = N'Beklemede';", baglanti))
                         takasBekleyen = Convert.ToInt32(cmdTakas.ExecuteScalar());
-                    }
 
                     int agirHasarli = 0;
                     using (var cmdHasar = new SqlCommand(@"
-                        SELECT COUNT(DISTINCT h.Satis_id)
-                        FROM dbo.Arac_Hasar h
-                        INNER JOIN dbo.Arac_Satis s ON h.Satis_id = s.Satis_id
-                        WHERE h.Agir_Hasar_Kaydi = N'Evet';", baglanti))
-                    {
+SELECT COUNT(DISTINCT h.Satis_id)
+FROM dbo.Arac_Hasar h
+INNER JOIN dbo.Arac_Satis s ON h.Satis_id = s.Satis_id
+WHERE h.Agir_Hasar_Kaydi = N'Evet';", baglanti))
                         agirHasarli = Convert.ToInt32(cmdHasar.ExecuteScalar());
-                    }
 
                     var sb = new StringBuilder();
                     sb.AppendLine($"Toplam İlan Sayısı: {toplamIlan}");
@@ -361,24 +300,17 @@ namespace Otosatis_Proje
                     sb.AppendLine("Marka Bazlı İlan Dağılımı:");
                     if (markaSatirlari.Count > 0)
                     {
-                        foreach (var satir in markaSatirlari)
-                            sb.AppendLine(satir);
+                        foreach (var satir in markaSatirlari) sb.AppendLine(satir);
                     }
-                    else
-                    {
-                        sb.AppendLine("  • Kayıtlı ilan yok");
-                    }
+                    else sb.AppendLine("  • Kayıtlı ilan yok");
                     sb.AppendLine();
-                    sb.AppendLine($"Takas Bekleyen Araç Sayısı: {takasBekleyen}");
-                    sb.AppendLine($"Ağır Hasar Kayıtlı Araç Sayısı: {agirHasarli}");
+                    sb.AppendLine($"Takas teklifleri: {takasBekleyen}");
+                    sb.AppendLine($"Ağır Kayıtlı Araç Sayısı: {agirHasarli}");
 
-                    MessageBox.Show(sb.ToString(), "İlan Kontrol Özeti", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(sb.ToString(), "İlan özetleri", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("İlan kontrolü yapılırken hata oluştu: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("İlan kontrolü yapılırken hata oluştu: " + ex.Message); }
         }
 
         private string IlanTakasDurumuGetir(int satisId)
@@ -387,24 +319,22 @@ namespace Otosatis_Proje
             {
                 using (var baglanti = new SqlConnection(_baglantiCumlesi))
                 using (var komut = new SqlCommand(@"
-                    SELECT TOP 1
-                        CAST(s.Arac_Takas AS NVARCHAR(50)) AS TakasDeger
-                    FROM dbo.Arac_Satis s
-                    WHERE s.Satis_id = @Satis_id;", baglanti))
+SELECT TOP 1
+CAST(s.Arac_Takas AS NVARCHAR(50)) AS TakasDeger
+FROM dbo.Arac_Satis s
+WHERE s.Satis_id = @Satis_id;", baglanti))
                 {
                     komut.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
                     baglanti.Open();
 
                     var raw = komut.ExecuteScalar()?.ToString()?.Trim() ?? "";
-                    if (string.Equals(raw, "Evet", StringComparison.OrdinalIgnoreCase) || raw == "1" || string.Equals(raw, "True", StringComparison.OrdinalIgnoreCase))
-                        return "Evet";
-                    if (string.Equals(raw, "Hayır", StringComparison.OrdinalIgnoreCase) || string.Equals(raw, "Hayir", StringComparison.OrdinalIgnoreCase) || raw == "2" || raw == "0" || string.Equals(raw, "False", StringComparison.OrdinalIgnoreCase))
-                        return "Hayır";
+                    if (string.Equals(raw, "Evet", StringComparison.OrdinalIgnoreCase) || raw == "1" || string.Equals(raw, "True", StringComparison.OrdinalIgnoreCase)) return "Evet";
+                    if (string.Equals(raw, "Hayır", StringComparison.OrdinalIgnoreCase) || string.Equals(raw, "Hayir", StringComparison.OrdinalIgnoreCase) || raw == "2" || raw == "0" || string.Equals(raw, "False", StringComparison.OrdinalIgnoreCase)) return "Hayır";
 
                     using (var lookupCmd = new SqlCommand(@"
-                        SELECT TOP 1 *
-                        FROM dbo.Arac_Takas
-                        WHERE Takas_id = @Id;", baglanti))
+SELECT TOP 1 *
+FROM dbo.Arac_Takas
+WHERE Takas_id = @Id;", baglanti))
                     {
                         if (int.TryParse(raw, out int takasId))
                         {
@@ -432,33 +362,20 @@ namespace Otosatis_Proje
 
         private void TakasKuraliniUygula()
         {
-            if (cmbTakasIstenenArac == null || cmbTakasIstenenArac.SelectedValue == null || cmbTakasIstenenArac.SelectedValue is DataRowView)
-                return;
-
-            if (!int.TryParse(cmbTakasIstenenArac.SelectedValue.ToString(), out int satisId))
-                return;
+            if (cmbTakasIstenenArac == null || cmbTakasIstenenArac.SelectedValue == null || cmbTakasIstenenArac.SelectedValue is DataRowView) return;
+            if (!int.TryParse(cmbTakasIstenenArac.SelectedValue.ToString(), out int satisId)) return;
 
             string takasDurumu = IlanTakasDurumuGetir(satisId);
 
             if (string.Equals(takasDurumu, "Evet", StringComparison.OrdinalIgnoreCase))
             {
-                if (lblTakasDurumBilgi != null)
-                    lblTakasDurumBilgi.Text = "İlan Takas Durumu: EVET -> Takas teklifi aktif (teklif girebilir veya mevcut teklifleri yönetebilirsin).";
-                if (btnTakasEkle != null)
-                {
-                    btnTakasEkle.Enabled = true;
-                    btnTakasEkle.Text = "Teklif Ver";
-                }
+                if (lblTakasDurumBilgi != null) lblTakasDurumBilgi.Text = "İlan Takas Durumu: EVET -> Takas teklifi aktif.";
+                if (btnTakasEkle != null) { btnTakasEkle.Enabled = true; btnTakasEkle.Text = "Teklif Ver"; }
             }
             else
             {
-                if (lblTakasDurumBilgi != null)
-                    lblTakasDurumBilgi.Text = "İlan Takas Durumu: HAYIR -> Araca takas teklifi yapılabilir (yeni takas teklifi oluşturabilirsin).";
-                if (btnTakasEkle != null)
-                {
-                    btnTakasEkle.Enabled = true;
-                    btnTakasEkle.Text = "Teklif Yap";
-                }
+                if (lblTakasDurumBilgi != null) lblTakasDurumBilgi.Text = "İlan Takas Durumu: HAYIR -> Araca takas teklifi yapılabilir.";
+                if (btnTakasEkle != null) { btnTakasEkle.Enabled = true; btnTakasEkle.Text = "Teklif Yap"; }
             }
         }
 
@@ -552,34 +469,25 @@ namespace Otosatis_Proje
             btnTakasTemizle.Click += btnTakasTemizle_Click;
 
             takasPanel.Controls.AddRange(new Control[] {
-                btnTakasGeri, lblBaslik, dgvTakasTeklifleri, lblTakasDurumBilgi, lblTakasSeciliKayit,
-                btnTakasEkle, btnTakasGuncelle, btnTakasSil, btnTakasTemizle
-            });
+btnTakasGeri, lblBaslik, dgvTakasTeklifleri, lblTakasDurumBilgi, lblTakasSeciliKayit,
+btnTakasEkle, btnTakasGuncelle, btnTakasSil, btnTakasTemizle
+});
 
             this.Controls.Add(takasPanel);
             TakasTuruDurumuAyarla();
         }
 
-        private void cmbTakasIstenenArac_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            TakasKuraliniUygula();
-        }
+        private void cmbTakasIstenenArac_SelectedIndexChanged(object sender, EventArgs e) { TakasKuraliniUygula(); }
 
         private void TakasTuruDurumuAyarla()
         {
             if (cmbTakasTuru == null || txtTakasUsteFiyat == null) return;
             bool ustePara = string.Equals(cmbTakasTuru.Text, "Üste Para", StringComparison.OrdinalIgnoreCase);
             txtTakasUsteFiyat.Enabled = ustePara;
-            if (!ustePara)
-            {
-                txtTakasUsteFiyat.Text = "0";
-            }
+            if (!ustePara) txtTakasUsteFiyat.Text = "0";
         }
 
-        private void cmbTakasTuru_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            TakasTuruDurumuAyarla();
-        }
+        private void cmbTakasTuru_SelectedIndexChanged(object sender, EventArgs e) { TakasTuruDurumuAyarla(); }
 
         private void TakasIlanlariniYukle()
         {
@@ -588,12 +496,12 @@ namespace Otosatis_Proje
                 using (var baglanti = new SqlConnection(_baglantiCumlesi))
                 {
                     string sql = @"
-                        SELECT
-                            a.Satis_id,
-                            ISNULL(m.MarkaAdi, N'') + N' ' + a.Arac_Model + N' (' + CAST(CAST(a.Arac_Fiyat AS BIGINT) AS NVARCHAR(20)) + N' TL)' AS IlanBaslik
-                        FROM dbo.Arac_Satis a
-                        LEFT JOIN dbo.Arac_Marka m ON a.Arac_Marka = m.Marka_id
-                        ORDER BY a.Satis_id DESC;";
+SELECT
+a.Satis_id,
+ISNULL(m.MarkaAdi, N'') + N' ' + a.Arac_Model + N' (' + CAST(CAST(a.Arac_Fiyat AS BIGINT) AS NVARCHAR(20)) + N' TL)' AS IlanBaslik
+FROM dbo.Arac_Satis a
+LEFT JOIN dbo.Arac_Marka m ON a.Arac_Marka = m.Marka_id
+ORDER BY a.Satis_id DESC;";
 
                     var da = new SqlDataAdapter(sql, baglanti);
                     var dt = new DataTable();
@@ -608,10 +516,7 @@ namespace Otosatis_Proje
                     TakasKuraliniUygula();
                 }
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Takas ilan listesi yüklenemedi: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("Takas ilan listesi yüklenemedi: " + ex.Message); }
         }
 
         private void TakasListesiniYukle()
@@ -628,10 +533,7 @@ namespace Otosatis_Proje
                     dgvTakasTeklifleri.DataSource = dt;
                 }
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Takas teklifleri listelenemedi: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("Takas teklifleri listelenemedi: " + ex.Message); }
         }
 
         private void dgvTakasTeklifleri_CellClick(object sender, DataGridViewCellEventArgs e)
@@ -644,9 +546,7 @@ namespace Otosatis_Proje
             _seciliTakasId = Convert.ToInt32(r.Cells["Takas_ID"].Value);
 
             if (r.Cells["Takas_Istenen_Arac_ID"].Value != null && r.Cells["Takas_Istenen_Arac_ID"].Value != DBNull.Value)
-            {
                 cmbTakasIstenenArac.SelectedValue = Convert.ToInt32(r.Cells["Takas_Istenen_Arac_ID"].Value);
-            }
 
             txtTakasMusteriAdSoyad.Text = r.Cells["Musteri_Ad_Soyad"].Value?.ToString() ?? "";
             txtTakasTelefon.Text = r.Cells["Musteri_Telefon"].Value?.ToString() ?? "";
@@ -668,21 +568,15 @@ namespace Otosatis_Proje
         private void btnTakasEkle_Click(object sender, EventArgs e)
         {
             if (cmbTakasIstenenArac.SelectedValue == null ||
-                string.IsNullOrWhiteSpace(txtTakasMusteriAdSoyad.Text) ||
-                string.IsNullOrWhiteSpace(txtTakasTelefon.Text) ||
-                string.IsNullOrWhiteSpace(txtTakasMusteriArac.Text))
-            {
-                MessageBox.Show("İstenen ilan, müşteri ad soyad, telefon ve müşteri aracı alanlarını doldur.");
-                return;
-            }
+            string.IsNullOrWhiteSpace(txtTakasMusteriAdSoyad.Text) ||
+            string.IsNullOrWhiteSpace(txtTakasTelefon.Text) ||
+            string.IsNullOrWhiteSpace(txtTakasMusteriArac.Text))
+            { MessageBox.Show("İstenen bilgileri doldurun."); return; }
 
             if (!int.TryParse(txtTakasMusteriYil.Text.Trim(), out int yil) ||
-                !int.TryParse(txtTakasMusteriKM.Text.Trim(), out int km) ||
-                !decimal.TryParse(txtTakasUsteFiyat.Text.Trim(), out decimal usteFiyat))
-            {
-                MessageBox.Show("Yıl, kilometre ve üste fiyat alanlarına geçerli sayı gir.");
-                return;
-            }
+            !int.TryParse(txtTakasMusteriKM.Text.Trim(), out int km) ||
+            !decimal.TryParse(txtTakasUsteFiyat.Text.Trim(), out decimal usteFiyat))
+            { MessageBox.Show("Alanlara geçerli sayı gir."); return; }
 
             int istenenSatisId = Convert.ToInt32(cmbTakasIstenenArac.SelectedValue);
             string ilanTakasDurumu = IlanTakasDurumuGetir(istenenSatisId);
@@ -690,17 +584,10 @@ namespace Otosatis_Proje
             string durum = cmbTakasDurumu.SelectedItem?.ToString() ?? "Beklemede";
 
             if (string.Equals(tur, "Üste Para", StringComparison.OrdinalIgnoreCase) && usteFiyat <= 0)
-            {
-                MessageBox.Show("'Üste Para' seçildiğinde üste verilecek tutar 0'dan büyük olmalıdır.");
-                return;
-            }
+            { MessageBox.Show("Girilen değer 0'dan büyük olmalıdır."); return; }
 
             if (string.Equals(durum, "Reddedildi", StringComparison.OrdinalIgnoreCase))
-            {
-                MessageBox.Show("Reddedilen takas teklifi sisteme kaydedilmeden doğrudan düşürüldü.");
-                TakasFormuTemizle();
-                return;
-            }
+            { MessageBox.Show("Takas teklifi reddedildi ve silindi."); TakasFormuTemizle(); return; }
 
             try
             {
@@ -721,13 +608,12 @@ namespace Otosatis_Proje
                         komut.Parameters.Add("@Teklif_Turu", SqlDbType.NVarChar, 20).Value = tur;
 
                         var pFiyat = komut.Parameters.Add("@Uste_Verilen_Fiyat", SqlDbType.Decimal);
-                        pFiyat.Precision = 12;
-                        pFiyat.Scale = 0;
+                        pFiyat.Precision = 12; pFiyat.Scale = 0;
                         pFiyat.Value = string.Equals(tur, "Kafa Kafaya", StringComparison.OrdinalIgnoreCase) ? 0m : usteFiyat;
 
                         komut.Parameters.Add("@Teklif_Durumu", SqlDbType.NVarChar, 30).Value = durum;
                         komut.Parameters.Add("@Aciklama", SqlDbType.NVarChar, 250).Value =
-                            string.IsNullOrWhiteSpace(txtTakasAciklama.Text) ? (object)DBNull.Value : txtTakasAciklama.Text.Trim();
+                        string.IsNullOrWhiteSpace(txtTakasAciklama.Text) ? (object)DBNull.Value : txtTakasAciklama.Text.Trim();
 
                         komut.ExecuteNonQuery();
                     }
@@ -736,9 +622,7 @@ namespace Otosatis_Proje
                     {
                         int sonTakasId;
                         using (var idCmd = new SqlCommand("SELECT TOP 1 Takas_ID FROM dbo.Takas_Teklifleri ORDER BY Takas_ID DESC", baglanti))
-                        {
                             sonTakasId = Convert.ToInt32(idCmd.ExecuteScalar());
-                        }
 
                         using (var onayCmd = new SqlCommand("dbo.sp_Takas_OnaylaVeAktar", baglanti))
                         {
@@ -747,14 +631,14 @@ namespace Otosatis_Proje
                             onayCmd.ExecuteNonQuery();
                         }
 
-                        MessageBox.Show("Takas onaylandı! Verilen araç ilandan kaldırıldı, yerine müşterinin aracı eklendi.");
+                        MessageBox.Show("Takas onaylandı. Müşteri aracı sisteme eklendi");
                     }
                     else
                     {
                         if (string.Equals(ilanTakasDurumu, "Evet", StringComparison.OrdinalIgnoreCase))
                             MessageBox.Show("İlanda takas açık olduğu için takas teklifi kaydedildi.");
                         else
-                            MessageBox.Show("İlanda takas 'Hayır' görünmesine rağmen araca takas teklifi başarıyla eklendi.");
+                            MessageBox.Show("araca takas teklifi başarıyla eklendi.");
                     }
                 }
 
@@ -762,34 +646,19 @@ namespace Otosatis_Proje
                 TakasListesiniYukle();
                 TakasFormuTemizle();
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Takas teklifi eklenirken hata oluştu: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("Takas teklifi eklenirken hata oluştu: " + ex.Message); }
         }
 
         private void btnTakasGuncelle_Click(object sender, EventArgs e)
         {
-            if (!_seciliTakasId.HasValue)
-            {
-                MessageBox.Show("Önce listeden güncellenecek bir takas teklifi seç.");
-                return;
-            }
-
-            if (!decimal.TryParse(txtTakasUsteFiyat.Text.Trim(), out decimal usteFiyat))
-            {
-                MessageBox.Show("Geçerli bir üste fiyat değeri gir.");
-                return;
-            }
+            if (!_seciliTakasId.HasValue) { MessageBox.Show("Önce listeden güncellenecek bir takas teklifi seç."); return; }
+            if (!decimal.TryParse(txtTakasUsteFiyat.Text.Trim(), out decimal usteFiyat)) { MessageBox.Show("Geçerli bir fiyat değeri gir."); return; }
 
             string tur = cmbTakasTuru.SelectedItem?.ToString() ?? "Kafa Kafaya";
             string durum = cmbTakasDurumu.SelectedItem?.ToString() ?? "Beklemede";
 
             if (string.Equals(tur, "Üste Para", StringComparison.OrdinalIgnoreCase) && usteFiyat <= 0)
-            {
-                MessageBox.Show("'Üste Para' seçildiğinde üste verilecek tutar 0'dan büyük olmalıdır.");
-                return;
-            }
+            { MessageBox.Show("Değer 0'dan büyük olmalıdır."); return; }
 
             try
             {
@@ -801,48 +670,37 @@ namespace Otosatis_Proje
                     komut.Parameters.Add("@Teklif_Turu", SqlDbType.NVarChar, 20).Value = tur;
 
                     var pFiyat = komut.Parameters.Add("@Uste_Verilen_Fiyat", SqlDbType.Decimal);
-                    pFiyat.Precision = 12;
-                    pFiyat.Scale = 0;
+                    pFiyat.Precision = 12; pFiyat.Scale = 0;
                     pFiyat.Value = string.Equals(tur, "Kafa Kafaya", StringComparison.OrdinalIgnoreCase) ? 0m : usteFiyat;
 
                     komut.Parameters.Add("@Teklif_Durumu", SqlDbType.NVarChar, 30).Value = durum;
                     komut.Parameters.Add("@Aciklama", SqlDbType.NVarChar, 250).Value =
-                        string.IsNullOrWhiteSpace(txtTakasAciklama.Text) ? (object)DBNull.Value : txtTakasAciklama.Text.Trim();
+                    string.IsNullOrWhiteSpace(txtTakasAciklama.Text) ? (object)DBNull.Value : txtTakasAciklama.Text.Trim();
 
                     baglanti.Open();
                     komut.ExecuteNonQuery();
                 }
 
-                if (string.Equals(durum, "Onaylandı", StringComparison.OrdinalIgnoreCase))
-                    MessageBox.Show("Takas onaylandı! Verilen araç ilandan silindi, müşterinin aracı ilanlara eklendi.");
-                else if (string.Equals(durum, "Reddedildi", StringComparison.OrdinalIgnoreCase))
-                    MessageBox.Show("Takas teklifi reddedildi ve listeden düşürüldü.");
-                else
-                    MessageBox.Show("Takas teklifi 'Beklemede' olarak güncellendi.");
+                if (string.Equals(durum, "Onaylandı", StringComparison.OrdinalIgnoreCase)) MessageBox.Show("Takas onaylandı! Müşterinin aracı ilanlara eklendi.");
+                else if (string.Equals(durum, "Reddedildi", StringComparison.OrdinalIgnoreCase)) MessageBox.Show("Takas teklifi reddedildi.");
+                else MessageBox.Show("Takas teklifi 'Beklemede' olarak güncellendi.");
 
                 TakasIlanlariniYukle();
                 TakasListesiniYukle();
                 TakasFormuTemizle();
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Takas teklifi güncellenirken hata oluştu: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("Takas teklifi güncellenirken hata oluştu: " + ex.Message); }
         }
 
         private void btnTakasSil_Click(object sender, EventArgs e)
         {
-            if (!_seciliTakasId.HasValue)
-            {
-                MessageBox.Show("Önce listeden silinecek bir takas teklifi seç.");
-                return;
-            }
+            if (!_seciliTakasId.HasValue) { MessageBox.Show("Önce listeden silinecek bir takas teklifi seç."); return; }
 
             var onay = MessageBox.Show(
-                $"#{_seciliTakasId.Value} numaralı takas teklifini silmek istediğine emin misin?",
-                "Takas Teklifi Silme Onayı",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning);
+            $"#{_seciliTakasId.Value} numaralı takas teklifini silmek istediğine emin misin?",
+            "Takas Teklifi Silme Onayı",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Warning);
 
             if (onay != DialogResult.Yes) return;
 
@@ -862,27 +720,17 @@ namespace Otosatis_Proje
                 TakasListesiniYukle();
                 TakasFormuTemizle();
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Takas teklifi silinirken hata oluştu: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("Takas teklifi silinirken hata oluştu: " + ex.Message); }
         }
 
-        private void btnTakasTemizle_Click(object sender, EventArgs e)
-        {
-            TakasFormuTemizle();
-        }
+        private void btnTakasTemizle_Click(object sender, EventArgs e) { TakasFormuTemizle(); }
 
         private void TakasFormuTemizle()
         {
             _seciliTakasId = null;
-            txtTakasMusteriAdSoyad.Clear();
-            txtTakasTelefon.Clear();
-            txtTakasMusteriArac.Clear();
-            txtTakasMusteriYil.Text = "2016";
-            txtTakasMusteriKM.Text = "120000";
-            cmbTakasTuru.SelectedIndex = 0;
-            TakasTuruDurumuAyarla();
+            txtTakasMusteriAdSoyad.Clear(); txtTakasTelefon.Clear(); txtTakasMusteriArac.Clear();
+            txtTakasMusteriYil.Text = "2016"; txtTakasMusteriKM.Text = "120000";
+            cmbTakasTuru.SelectedIndex = 0; TakasTuruDurumuAyarla();
             txtTakasUsteFiyat.Text = "0";
             cmbTakasDurumu.SelectedIndex = 0;
             txtTakasAciklama.Clear();
@@ -894,7 +742,7 @@ namespace Otosatis_Proje
         {
             int? mevcutId = null;
             using (var checkCmd = new SqlCommand(
-                "SELECT TOP 1 Hasar_id FROM dbo.Arac_Hasar WHERE Satis_id = @Satis_id ORDER BY Hasar_id DESC", baglanti))
+            "SELECT TOP 1 Hasar_id FROM dbo.Arac_Hasar WHERE Satis_id = @Satis_id ORDER BY Hasar_id DESC", baglanti))
             {
                 checkCmd.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
                 var res = checkCmd.ExecuteScalar();
@@ -905,13 +753,13 @@ namespace Otosatis_Proje
             if (mevcutId.HasValue)
             {
                 using (var updCmd = new SqlCommand(@"
-                    UPDATE dbo.Arac_Hasar
-                    SET Arac_Marka = @Arac_Marka,
-                        Arac_Model = @Arac_Model,
-                        Agir_Hasar_Kaydi = N'Hayır',
-                        Hasar_Aciklamasi = N'Hatasız',
-                        Tramer_Tutari = 0
-                    WHERE Hasar_id = @Hasar_id;", baglanti))
+UPDATE dbo.Arac_Hasar
+SET Arac_Marka = @Arac_Marka,
+Arac_Model = @Arac_Model,
+Agir_Hasar_Kaydi = N'Hayır',
+Hasar_Aciklamasi = N'Hatasız',
+Tramer_Tutari = 0
+WHERE Hasar_id = @Hasar_id;", baglanti))
                 {
                     updCmd.Parameters.Add("@Hasar_id", SqlDbType.Int).Value = mevcutId.Value;
                     updCmd.Parameters.Add("@Arac_Marka", SqlDbType.NVarChar, 100).Value = marka ?? "";
@@ -923,11 +771,11 @@ namespace Otosatis_Proje
             else
             {
                 using (var insCmd = new SqlCommand(@"
-                    INSERT INTO dbo.Arac_Hasar
-                        (Satis_id, Arac_Marka, Arac_Model, Agir_Hasar_Kaydi, Hasar_Aciklamasi, Tramer_Tutari)
-                    VALUES
-                        (@Satis_id, @Arac_Marka, @Arac_Model, N'Hayır', N'Hatasız', 0);
-                    SELECT CAST(SCOPE_IDENTITY() AS INT);", baglanti))
+INSERT INTO dbo.Arac_Hasar
+(Satis_id, Arac_Marka, Arac_Model, Agir_Hasar_Kaydi, Hasar_Aciklamasi, Tramer_Tutari)
+VALUES
+(@Satis_id, @Arac_Marka, @Arac_Model, N'Hayır', N'Hatasız', 0);
+SELECT CAST(SCOPE_IDENTITY() AS INT);", baglanti))
                 {
                     insCmd.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
                     insCmd.Parameters.Add("@Arac_Marka", SqlDbType.NVarChar, 100).Value = marka ?? "";
@@ -937,7 +785,7 @@ namespace Otosatis_Proje
             }
 
             using (var updSatis = new SqlCommand(
-                "UPDATE dbo.Arac_Satis SET Hasar_Kaydi = @Hasar_Kaydi WHERE Satis_id = @Satis_id", baglanti))
+            "UPDATE dbo.Arac_Satis SET Hasar_Kaydi = @Hasar_Kaydi WHERE Satis_id = @Satis_id", baglanti))
             {
                 updSatis.Parameters.Add("@Hasar_Kaydi", SqlDbType.Int).Value = hId;
                 updSatis.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
@@ -957,32 +805,26 @@ namespace Otosatis_Proje
 
                     var sifirKmListesi = new List<(int SatisId, string Marka, string Model)>();
                     using (var selCmd = new SqlCommand(@"
-                        SELECT s.Satis_id, ISNULL(m.MarkaAdi, N'') AS MarkaAdi, ISNULL(s.Arac_Model, N'') AS Arac_Model
-                        FROM dbo.Arac_Satis s
-                        LEFT JOIN dbo.Arac_Marka m ON s.Arac_Marka = m.Marka_id
-                        WHERE s.Arac_Kilometre = 0;", baglanti))
+SELECT s.Satis_id, ISNULL(m.MarkaAdi, N'') AS MarkaAdi, ISNULL(s.Arac_Model, N'') AS Arac_Model
+FROM dbo.Arac_Satis s
+LEFT JOIN dbo.Arac_Marka m ON s.Arac_Marka = m.Marka_id
+WHERE s.Arac_Kilometre = 0;", baglanti))
                     using (var dr = selCmd.ExecuteReader())
                     {
                         while (dr.Read())
                         {
                             sifirKmListesi.Add((
-                                Convert.ToInt32(dr["Satis_id"]),
-                                dr["MarkaAdi"].ToString(),
-                                dr["Arac_Model"].ToString()
+                            Convert.ToInt32(dr["Satis_id"]),
+                            dr["MarkaAdi"].ToString(),
+                            dr["Arac_Model"].ToString()
                             ));
                         }
                     }
 
-                    foreach (var x in sifirKmListesi)
-                    {
-                        SifirKmHasarKaydiYaz(baglanti, x.SatisId, x.Marka, x.Model);
-                    }
+                    foreach (var x in sifirKmListesi) SifirKmHasarKaydiYaz(baglanti, x.SatisId, x.Marka, x.Model);
                 }
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("0 km araç hasar eşitleme sırasında hata oluştu: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("0 km araç hasar eşitleme sırasında hata oluştu: " + ex.Message); }
         }
 
         private void HasarPaneliOlustur()
@@ -1042,9 +884,9 @@ namespace Otosatis_Proje
             btnHasarSorgula.Click += btnHasarSorgula_Click;
 
             hasarPanel.Controls.AddRange(new Control[] {
-                btnHasarGeri, lblBaslik, dgvHasarAraclar, lblHasarSeciliArac,
-                lblAgir, cmbHasarAgirKaydi, btnEksperKaydet, btnHasarSorgula
-            });
+btnHasarGeri, lblBaslik, dgvHasarAraclar, lblHasarSeciliArac,
+lblAgir, cmbHasarAgirKaydi, btnEksperKaydet, btnHasarSorgula
+});
 
             this.Controls.Add(hasarPanel);
         }
@@ -1056,21 +898,21 @@ namespace Otosatis_Proje
                 SifirKmAraclariEsitle();
 
                 string sql = @"
-                    SELECT
-                        s.Satis_id,
-                        m.MarkaAdi AS Marka,
-                        s.Arac_Model AS Model,
-                        s.Arac_Yil AS Yil,
-                        s.Arac_Kilometre AS Kilometre,
-                        s.Arac_Fiyat AS Fiyat,
-                        h.Hasar_id,
-                        ISNULL(h.Agir_Hasar_Kaydi, N'Kayıt Yok') AS Agir_Hasar_Kaydi,
-                        ISNULL(h.Tramer_Tutari, 0) AS Tramer_Tutari,
-                        ISNULL(h.Hasar_Aciklamasi, N'Eksper kaydı girilmemiş') AS Hasar_Aciklamasi
-                    FROM dbo.Arac_Satis s
-                    LEFT JOIN dbo.Arac_Marka m ON s.Arac_Marka = m.Marka_id
-                    LEFT JOIN dbo.Arac_Hasar h ON h.Satis_id = s.Satis_id
-                    ORDER BY s.Satis_id DESC;";
+SELECT
+s.Satis_id,
+m.MarkaAdi AS Marka,
+s.Arac_Model AS Model,
+s.Arac_Yil AS Yil,
+s.Arac_Kilometre AS Kilometre,
+s.Arac_Fiyat AS Fiyat,
+h.Hasar_id,
+ISNULL(h.Agir_Hasar_Kaydi, N'Kayıt Yok') AS Agir_Hasar_Kaydi,
+ISNULL(h.Tramer_Tutari, 0) AS Tramer_Tutari,
+ISNULL(h.Hasar_Aciklamasi, N'Eksper kaydı girilmemiş') AS Hasar_Aciklamasi
+FROM dbo.Arac_Satis s
+LEFT JOIN dbo.Arac_Marka m ON s.Arac_Marka = m.Marka_id
+LEFT JOIN dbo.Arac_Hasar h ON h.Satis_id = s.Satis_id
+ORDER BY s.Satis_id DESC;";
 
                 using (var baglanti = new SqlConnection(_baglantiCumlesi))
                 using (var komut = new SqlCommand(sql, baglanti))
@@ -1081,10 +923,7 @@ namespace Otosatis_Proje
                     dgvHasarAraclar.DataSource = dt;
                 }
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Hasar listesi yüklenemedi: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("Hasar listesi yüklenemedi: " + ex.Message); }
         }
 
         private void dgvHasarAraclar_CellClick(object sender, DataGridViewCellEventArgs e)
@@ -1093,13 +932,13 @@ namespace Otosatis_Proje
             var r = dgvHasarAraclar.Rows[e.RowIndex];
 
             _hasarSeciliSatisId = (r.Cells["Satis_id"].Value != null && r.Cells["Satis_id"].Value != DBNull.Value)
-                ? Convert.ToInt32(r.Cells["Satis_id"].Value) : (int?)null;
+            ? Convert.ToInt32(r.Cells["Satis_id"].Value) : (int?)null;
 
             _hasarSeciliHasarId = (r.Cells["Hasar_id"].Value != null && r.Cells["Hasar_id"].Value != DBNull.Value)
-                ? Convert.ToInt32(r.Cells["Hasar_id"].Value) : (int?)null;
+            ? Convert.ToInt32(r.Cells["Hasar_id"].Value) : (int?)null;
 
             int km = (r.Cells["Kilometre"].Value != null && r.Cells["Kilometre"].Value != DBNull.Value)
-                ? Convert.ToInt32(r.Cells["Kilometre"].Value) : -1;
+            ? Convert.ToInt32(r.Cells["Kilometre"].Value) : -1;
 
             string marka = r.Cells["Marka"].Value?.ToString() ?? "";
             string model = r.Cells["Model"].Value?.ToString() ?? "";
@@ -1123,17 +962,14 @@ namespace Otosatis_Proje
             }
 
             lblHasarSeciliArac.Text = _hasarSeciliSatisId.HasValue
-                ? $"Seçili Araç: #{_hasarSeciliSatisId.Value} - {marka} {model} ({km} KM)"
-                : "Seçili Araç: Yok";
+            ? $"Seçili Araç: #{_hasarSeciliSatisId.Value} - {marka} {model} ({km} KM)"
+            : "Seçili Araç: Yok";
         }
 
         private void btnEksperKaydet_Click(object sender, EventArgs e)
         {
             if (!_hasarSeciliSatisId.HasValue)
-            {
-                MessageBox.Show("Önce üstteki listeden eksper/hasar kaydı ekleyeceğin veya güncelleyeceğin aracı seç.");
-                return;
-            }
+            { MessageBox.Show("Önce üstteki listeden eksper/hasar kaydı ekleyeceğin veya güncelleyeceğin aracı seç."); return; }
 
             string marka = txtHasarMarka.Text.Trim(), model = txtHasarModel.Text.Trim();
 
@@ -1145,7 +981,7 @@ namespace Otosatis_Proje
 
                     int aracKm = -1;
                     using (var kmCmd = new SqlCommand(
-                        "SELECT TOP 1 Arac_Kilometre FROM dbo.Arac_Satis WHERE Satis_id = @Satis_id", baglanti))
+                    "SELECT TOP 1 Arac_Kilometre FROM dbo.Arac_Satis WHERE Satis_id = @Satis_id", baglanti))
                     {
                         kmCmd.Parameters.Add("@Satis_id", SqlDbType.Int).Value = _hasarSeciliSatisId.Value;
                         var kmObj = kmCmd.ExecuteScalar();
@@ -1167,20 +1003,14 @@ namespace Otosatis_Proje
                     string aciklama = txtHasarAciklama.Text.Trim();
 
                     if (string.IsNullOrWhiteSpace(marka) || string.IsNullOrWhiteSpace(model) || string.IsNullOrWhiteSpace(aciklama))
-                    {
-                        MessageBox.Show("Marka, Model ve Hasar Açıklaması alanlarını doldur.");
-                        return;
-                    }
+                    { MessageBox.Show("Marka, Model ve Hasar Açıklaması alanlarını doldur."); return; }
 
                     if (!decimal.TryParse(txtHasarTramer.Text.Trim(), out decimal tramer) || tramer < 0)
-                    {
-                        MessageBox.Show("Tramer tutarına 0 veya pozitif bir sayı gir.");
-                        return;
-                    }
+                    { MessageBox.Show("Tramer tutarına 0 veya pozitif bir sayı gir."); return; }
 
                     int? mevcutHasarId = null;
                     using (var checkCmd = new SqlCommand(
-                        "SELECT TOP 1 Hasar_id FROM dbo.Arac_Hasar WHERE Satis_id = @Satis_id ORDER BY Hasar_id DESC", baglanti))
+                    "SELECT TOP 1 Hasar_id FROM dbo.Arac_Hasar WHERE Satis_id = @Satis_id ORDER BY Hasar_id DESC", baglanti))
                     {
                         checkCmd.Parameters.Add("@Satis_id", SqlDbType.Int).Value = _hasarSeciliSatisId.Value;
                         var res = checkCmd.ExecuteScalar();
@@ -1191,13 +1021,13 @@ namespace Otosatis_Proje
                     if (mevcutHasarId.HasValue)
                     {
                         string updSql = @"
-                            UPDATE dbo.Arac_Hasar
-                            SET Arac_Marka = @Arac_Marka,
-                                Arac_Model = @Arac_Model,
-                                Agir_Hasar_Kaydi = @Agir_Hasar_Kaydi,
-                                Hasar_Aciklamasi = @Hasar_Aciklamasi,
-                                Tramer_Tutari = @Tramer_Tutari
-                            WHERE Hasar_id = @Hasar_id;";
+UPDATE dbo.Arac_Hasar
+SET Arac_Marka = @Arac_Marka,
+Arac_Model = @Arac_Model,
+Agir_Hasar_Kaydi = @Agir_Hasar_Kaydi,
+Hasar_Aciklamasi = @Hasar_Aciklamasi,
+Tramer_Tutari = @Tramer_Tutari
+WHERE Hasar_id = @Hasar_id;";
 
                         using (var updCmd = new SqlCommand(updSql, baglanti))
                         {
@@ -1217,11 +1047,11 @@ namespace Otosatis_Proje
                     else
                     {
                         string insSql = @"
-                            INSERT INTO dbo.Arac_Hasar
-                                (Satis_id, Arac_Marka, Arac_Model, Agir_Hasar_Kaydi, Hasar_Aciklamasi, Tramer_Tutari)
-                            VALUES
-                                (@Satis_id, @Arac_Marka, @Arac_Model, @Agir_Hasar_Kaydi, @Hasar_Aciklamasi, @Tramer_Tutari);
-                            SELECT CAST(SCOPE_IDENTITY() AS INT);";
+INSERT INTO dbo.Arac_Hasar
+(Satis_id, Arac_Marka, Arac_Model, Agir_Hasar_Kaydi, Hasar_Aciklamasi, Tramer_Tutari)
+VALUES
+(@Satis_id, @Arac_Marka, @Arac_Model, @Agir_Hasar_Kaydi, @Hasar_Aciklamasi, @Tramer_Tutari);
+SELECT CAST(SCOPE_IDENTITY() AS INT);";
 
                         using (var insCmd = new SqlCommand(insSql, baglanti))
                         {
@@ -1239,7 +1069,7 @@ namespace Otosatis_Proje
                     }
 
                     using (var updSatis = new SqlCommand(
-                        "UPDATE dbo.Arac_Satis SET Hasar_Kaydi = @Hasar_Kaydi WHERE Satis_id = @Satis_id", baglanti))
+                    "UPDATE dbo.Arac_Satis SET Hasar_Kaydi = @Hasar_Kaydi WHERE Satis_id = @Satis_id", baglanti))
                     {
                         updSatis.Parameters.Add("@Hasar_Kaydi", SqlDbType.Int).Value = kaydedilenId;
                         updSatis.Parameters.Add("@Satis_id", SqlDbType.Int).Value = _hasarSeciliSatisId.Value;
@@ -1252,19 +1082,13 @@ namespace Otosatis_Proje
                 MessageBox.Show("Eksper sonucu kaydedildi/güncellendi.");
                 HasarListesiniYukle();
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Eksper sonucu kaydedilirken hata oluştu: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("Eksper sonucu kaydedilirken hata oluştu: " + ex.Message); }
         }
 
         private void btnHasarSorgula_Click(object sender, EventArgs e)
         {
             if (!_hasarSeciliSatisId.HasValue)
-            {
-                MessageBox.Show("Önce üstteki listeden hasar durumunu sorgulayacağın aracı seç.");
-                return;
-            }
+            { MessageBox.Show("Önce üstteki listeden hasar durumunu sorgulayacağın aracı seç."); return; }
 
             try
             {
@@ -1275,31 +1099,27 @@ namespace Otosatis_Proje
                     baglanti.Open();
 
                     string sql = @"
-                        SELECT TOP 1
-                            s.Satis_id,
-                            s.Arac_Kilometre,
-                            ISNULL(h.Arac_Marka, m.MarkaAdi) AS Marka,
-                            ISNULL(h.Arac_Model, s.Arac_Model) AS Model,
-                            h.Hasar_id,
-                            h.Agir_Hasar_Kaydi,
-                            h.Tramer_Tutari,
-                            h.Hasar_Aciklamasi
-                        FROM dbo.Arac_Satis s
-                        LEFT JOIN dbo.Arac_Marka m ON s.Arac_Marka = m.Marka_id
-                        LEFT JOIN dbo.Arac_Hasar h ON h.Satis_id = s.Satis_id
-                        WHERE s.Satis_id = @Satis_id
-                        ORDER BY h.Hasar_id DESC;";
+SELECT TOP 1
+s.Satis_id,
+s.Arac_Kilometre,
+ISNULL(h.Arac_Marka, m.MarkaAdi) AS Marka,
+ISNULL(h.Arac_Model, s.Arac_Model) AS Model,
+h.Hasar_id,
+h.Agir_Hasar_Kaydi,
+h.Tramer_Tutari,
+h.Hasar_Aciklamasi
+FROM dbo.Arac_Satis s
+LEFT JOIN dbo.Arac_Marka m ON s.Arac_Marka = m.Marka_id
+LEFT JOIN dbo.Arac_Hasar h ON h.Satis_id = s.Satis_id
+WHERE s.Satis_id = @Satis_id
+ORDER BY h.Hasar_id DESC;";
 
                     using (var komut = new SqlCommand(sql, baglanti))
                     {
                         komut.Parameters.Add("@Satis_id", SqlDbType.Int).Value = _hasarSeciliSatisId.Value;
                         using (var dr = komut.ExecuteReader())
                         {
-                            if (!dr.Read())
-                            {
-                                MessageBox.Show("Seçilen araç kaydı bulunamadı.");
-                                return;
-                            }
+                            if (!dr.Read()) { MessageBox.Show("Seçilen araç kaydı bulunamadı."); return; }
 
                             string marka = dr["Marka"]?.ToString() ?? "";
                             string model = dr["Model"]?.ToString() ?? "";
@@ -1307,10 +1127,10 @@ namespace Otosatis_Proje
                             if (dr["Hasar_id"] == DBNull.Value)
                             {
                                 MessageBox.Show(
-                                    $"Araç: {marka} {model} (Satış ID: #{_hasarSeciliSatisId.Value})\n\nBu araç için henüz eksper / hasar kaydı girilmemiş.",
-                                    "Hasar Durumu Sorgulama",
-                                    MessageBoxButtons.OK,
-                                    MessageBoxIcon.Information);
+                                $"Araç: {marka} {model} (Satış ID: #{_hasarSeciliSatisId.Value})\n\nBu araç için henüz eksper / hasar kaydı girilmemiş.",
+                                "Hasar Durumu Sorgulama",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Information);
                                 return;
                             }
 
@@ -1319,20 +1139,17 @@ namespace Otosatis_Proje
                             string aciklama = dr["Hasar_Aciklamasi"]?.ToString() ?? "Açıklama yok";
 
                             string msg =
-                                $"Araç: {marka} {model} (Satış ID: #{_hasarSeciliSatisId.Value})\n" +
-                                $"Ağır Hasar Kaydı: {agir}\n" +
-                                $"Tramer Tutarı: {tramer:N0} TL\n" +
-                                $"Boya / Değişen / Eksper Açıklaması: {aciklama}";
+                            $"Araç: {marka} {model} (Satış ID: #{_hasarSeciliSatisId.Value})\n" +
+                            $"Ağır Hasar Kaydı: {agir}\n" +
+                            $"Tramer Tutarı: {tramer:N0} TL\n" +
+                            $"Boya / Değişen / Eksper Açıklaması: {aciklama}";
 
                             MessageBox.Show(msg, "Hasar Durumu Sorgulama", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         }
                     }
                 }
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Hasar sorgulanırken hata oluştu: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("Hasar sorgulanırken hata oluştu: " + ex.Message); }
         }
 
         private void IlanEklePaneliOlustur()
@@ -1429,8 +1246,8 @@ namespace Otosatis_Proje
             };
 
             ilanKaldirPanel.Controls.AddRange(new Control[] {
-                btnKaldirGeri, lblBaslik, dgvKaldirIlanlar, lblSatisId, txtSilSatisId, btnIlanKaldir, lblSilOnizleme
-            });
+btnKaldirGeri, lblBaslik, dgvKaldirIlanlar, lblSatisId, txtSilSatisId, btnIlanKaldir, lblSilOnizleme
+});
 
             this.Controls.Add(ilanKaldirPanel);
         }
@@ -1497,8 +1314,8 @@ namespace Otosatis_Proje
             btnGuncelleKaydet.Click += btnGuncelleKaydet_Click;
 
             ilanGuncellePanel.Controls.AddRange(new Control[] {
-                btnGuncelleGeri, lblBaslik, lblSeciliSatisId, dgvGuncelleIlanlar, btnGuncelleKaydet
-            });
+btnGuncelleGeri, lblBaslik, lblSeciliSatisId, dgvGuncelleIlanlar, btnGuncelleKaydet
+});
 
             this.Controls.Add(ilanGuncellePanel);
         }
@@ -1579,37 +1396,35 @@ namespace Otosatis_Proje
             btnRandevuSil.Click += btnRandevuSil_Click;
 
             randevuPanel.Controls.AddRange(new Control[] {
-                btnRandevuGeri, lblRandevuluBaslik, dgvRandevuluAraclar,
-                lblRandevusuzBaslik, dgvRandevusuzAraclar, lblRandevuSeciliArac,
-                btnRandevuOlustur, btnRandevuGuncelle, btnRandevuSil
-            });
+btnRandevuGeri, lblRandevuluBaslik, dgvRandevuluAraclar,
+lblRandevusuzBaslik, dgvRandevusuzAraclar, lblRandevuSeciliArac,
+btnRandevuOlustur, btnRandevuGuncelle, btnRandevuSil
+});
 
             this.Controls.Add(randevuPanel);
         }
 
         private ComboBox SecimEkle(Panel hedefPanel, string etiket, int lblX, int ctlX, int y,
-            int lblGenislik = 115, int ctlGenislik = 190, int ctlYukseklik = 23)
+        int lblGenislik = 115, int ctlGenislik = 190, int ctlYukseklik = 23)
         {
             var lbl = new Label { Text = etiket, ForeColor = Color.White, BackColor = Color.Transparent, Location = new Point(lblX, y + 3), Size = new Size(lblGenislik, 20) };
             var cmb = new ComboBox { Location = new Point(ctlX, y), Size = new Size(ctlGenislik, ctlYukseklik), DropDownStyle = ComboBoxStyle.DropDownList };
-            hedefPanel.Controls.Add(lbl);
-            hedefPanel.Controls.Add(cmb);
+            hedefPanel.Controls.Add(lbl); hedefPanel.Controls.Add(cmb);
             return cmb;
         }
 
         private TextBox MetinEkle(Panel hedefPanel, string etiket, int lblX, int ctlX, int y, string varsayilan,
-            int lblGenislik = 115, int ctlGenislik = 190, int ctlYukseklik = 23)
+        int lblGenislik = 115, int ctlGenislik = 190, int ctlYukseklik = 23)
         {
             var lbl = new Label { Text = etiket, ForeColor = Color.White, BackColor = Color.Transparent, Location = new Point(lblX, y + 3), Size = new Size(lblGenislik, 20) };
             var txt = new TextBox { Text = varsayilan, Location = new Point(ctlX, y), Size = new Size(ctlGenislik, ctlYukseklik) };
-            hedefPanel.Controls.Add(lbl);
-            hedefPanel.Controls.Add(txt);
+            hedefPanel.Controls.Add(lbl); hedefPanel.Controls.Add(txt);
             return txt;
         }
 
         private void SecenekleriYukle(
-            ComboBox m, ComboBox v, ComboBox y, ComboBox k, ComboBox h, ComboBox s,
-            ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
+ComboBox m, ComboBox v, ComboBox y, ComboBox k, ComboBox h, ComboBox s,
+ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
         {
             try
             {
@@ -1630,10 +1445,7 @@ namespace Otosatis_Proje
                     ComboBoxBagla(baglanti, dr, "Arac_Durum", "Durum_id");
                 }
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Seçenekler yüklenirken hata oluştu: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("Seçenekler yüklenirken hata oluştu: " + ex.Message); }
         }
 
         private void ComboBoxBagla(SqlConnection baglanti, ComboBox cmb, string tabloAdi, string idSutun)
@@ -1644,9 +1456,9 @@ namespace Otosatis_Proje
                 da.Fill(dt);
 
                 var gorunenKolon = dt.Columns
-                    .Cast<DataColumn>()
-                    .FirstOrDefault(c => !string.Equals(c.ColumnName, idSutun, StringComparison.OrdinalIgnoreCase))
-                    ?? dt.Columns[idSutun];
+                .Cast<DataColumn>()
+                .FirstOrDefault(c => !string.Equals(c.ColumnName, idSutun, StringComparison.OrdinalIgnoreCase))
+                ?? dt.Columns[idSutun];
 
                 cmb.DataSource = dt;
                 cmb.ValueMember = idSutun;
@@ -1670,12 +1482,12 @@ namespace Otosatis_Proje
                     }
 
                     using (var daRandevusuz = new SqlDataAdapter(@"
-                        SELECT v.*
-                        FROM dbo.vw_Arac_Satis_Detay v
-                        WHERE NOT EXISTS (
-                            SELECT 1 FROM dbo.Arac_Randevu ar WHERE ar.Satis_id = v.Satis_id
-                        )
-                        ORDER BY v.Satis_id DESC", baglanti))
+SELECT v.*
+FROM dbo.vw_Arac_Satis_Detay v
+WHERE NOT EXISTS (
+SELECT 1 FROM dbo.Arac_Randevu ar WHERE ar.Satis_id = v.Satis_id
+)
+ORDER BY v.Satis_id DESC", baglanti))
                     {
                         var dtRandevusuz = new DataTable();
                         daRandevusuz.Fill(dtRandevusuz);
@@ -1683,10 +1495,7 @@ namespace Otosatis_Proje
                     }
                 }
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Randevu listeleri yüklenemedi: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("Randevu listeleri yüklenemedi: " + ex.Message); }
         }
 
         private void dgvRandevuluAraclar_CellClick(object sender, DataGridViewCellEventArgs e)
@@ -1695,10 +1504,10 @@ namespace Otosatis_Proje
             var r = dgvRandevuluAraclar.Rows[e.RowIndex];
 
             _silinecekRandevuId = (r.Cells["Arac_Randevu_id"].Value != null && r.Cells["Arac_Randevu_id"].Value != DBNull.Value)
-                ? Convert.ToInt32(r.Cells["Arac_Randevu_id"].Value) : (int?)null;
+            ? Convert.ToInt32(r.Cells["Arac_Randevu_id"].Value) : (int?)null;
 
             _silinecekSatisId = (r.Cells["Satis_id"].Value != null && r.Cells["Satis_id"].Value != DBNull.Value)
-                ? Convert.ToInt32(r.Cells["Satis_id"].Value) : (int?)null;
+            ? Convert.ToInt32(r.Cells["Satis_id"].Value) : (int?)null;
 
             _guncellenecekRandevuId = _silinecekRandevuId;
             _guncellenecekSatisId = _silinecekSatisId;
@@ -1709,9 +1518,7 @@ namespace Otosatis_Proje
             string tel = r.Cells["Iletisim_No"].Value?.ToString() ?? "";
             string notu = r.Cells["Randevu_Notu"].Value?.ToString() ?? "";
 
-            txtRandevuAdSoyad.Text = adSoyad;
-            txtRandevuTelefon.Text = tel;
-            txtRandevuNotu.Text = notu;
+            txtRandevuAdSoyad.Text = adSoyad; txtRandevuTelefon.Text = tel; txtRandevuNotu.Text = notu;
 
             lblRandevuSeciliArac.Text = $"Randevulu Kayıt -> Satis_id: {_silinecekSatisId} | {marka} {model} | {adSoyad} ({tel})";
         }
@@ -1733,18 +1540,12 @@ namespace Otosatis_Proje
         private void btnRandevuOlustur_Click(object sender, EventArgs e)
         {
             if (!_randevuSeciliSatisId.HasValue)
-            {
-                MessageBox.Show("Önce alttaki Randevusuz Araçlar listesinden bir araç seç.");
-                return;
-            }
+            { MessageBox.Show("Önce alttaki Randevusuz Araçlar listesinden bir araç seç."); return; }
 
             string adSoyad = txtRandevuAdSoyad.Text.Trim(), tel = txtRandevuTelefon.Text.Trim(), girilenNot = txtRandevuNotu.Text.Trim();
 
             if (string.IsNullOrWhiteSpace(adSoyad) || string.IsNullOrWhiteSpace(tel))
-            {
-                MessageBox.Show("İsim Soyisim ve İletişim No alanlarını doldur.");
-                return;
-            }
+            { MessageBox.Show("İsim Soyisim ve İletişim No alanlarını doldur."); return; }
 
             var parcalar = adSoyad.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             string ad = parcalar.Length > 0 ? parcalar[0] : adSoyad;
@@ -1753,10 +1554,10 @@ namespace Otosatis_Proje
             string randevuNotu = string.IsNullOrWhiteSpace(girilenNot) ? $"{adSoyad} ({tel})" : girilenNot;
 
             var onay = MessageBox.Show(
-                $"#{_randevuSeciliSatisId.Value} ({_randevuSeciliMarka} {_randevuSeciliModel}) için {adSoyad} adına randevu oluşturulsun mu?",
-                "Randevu Onayı",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
+            $"#{_randevuSeciliSatisId.Value} ({_randevuSeciliMarka} {_randevuSeciliModel}) için {adSoyad} adına randevu oluşturulsun mu?",
+            "Randevu Onayı",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question);
 
             if (onay != DialogResult.Yes) return;
 
@@ -1767,25 +1568,21 @@ namespace Otosatis_Proje
                     baglanti.Open();
 
                     string musteriTablo = MusteriTablosunuBul(baglanti);
-                    if (string.IsNullOrEmpty(musteriTablo))
-                    {
-                        MessageBox.Show("Müşteri tablosu bulunamadı.");
-                        return;
-                    }
+                    if (string.IsNullOrEmpty(musteriTablo)) { MessageBox.Show("Müşteri tablosu bulunamadı."); return; }
 
                     int musteriId = MusteriGetirVeyaEkle(baglanti, musteriTablo, ad, soyad, tel);
                     int? siradakiRandevuId = SiradakiRandevuIdGetir(baglanti);
                     bool randevuIdKolonuVar = KolonVarMi(baglanti, "Arac_Randevu", "Randevu_id");
 
                     string insertSql = randevuIdKolonuVar && siradakiRandevuId.HasValue
-                        ? @"INSERT INTO dbo.Arac_Randevu
-                            (Satis_id, Musteri_id, Randevu_id, Arac_Marka, Arac_Model, Arac_Yil, Musteri_Ad_Soyad, Iletisim_No, Randevu_Notu)
-                            VALUES
-                            (@Satis_id, @Musteri_id, @Randevu_id, @Arac_Marka, @Arac_Model, @Arac_Yil, @Musteri_Ad_Soyad, @Iletisim_No, @Randevu_Notu)"
-                        : @"INSERT INTO dbo.Arac_Randevu
-                            (Satis_id, Musteri_id, Arac_Marka, Arac_Model, Arac_Yil, Musteri_Ad_Soyad, Iletisim_No, Randevu_Notu)
-                            VALUES
-                            (@Satis_id, @Musteri_id, @Arac_Marka, @Arac_Model, @Arac_Yil, @Musteri_Ad_Soyad, @Iletisim_No, @Randevu_Notu)";
+                    ? @"INSERT INTO dbo.Arac_Randevu
+(Satis_id, Musteri_id, Randevu_id, Arac_Marka, Arac_Model, Arac_Yil, Musteri_Ad_Soyad, Iletisim_No, Randevu_Notu)
+VALUES
+(@Satis_id, @Musteri_id, @Randevu_id, @Arac_Marka, @Arac_Model, @Arac_Yil, @Musteri_Ad_Soyad, @Iletisim_No, @Randevu_Notu)"
+                    : @"INSERT INTO dbo.Arac_Randevu
+(Satis_id, Musteri_id, Arac_Marka, Arac_Model, Arac_Yil, Musteri_Ad_Soyad, Iletisim_No, Randevu_Notu)
+VALUES
+(@Satis_id, @Musteri_id, @Arac_Marka, @Arac_Model, @Arac_Yil, @Musteri_Ad_Soyad, @Iletisim_No, @Randevu_Notu)";
 
                     using (var insertCmd = new SqlCommand(insertSql, baglanti))
                     {
@@ -1803,7 +1600,7 @@ namespace Otosatis_Proje
                     }
 
                     using (var updateSatis = new SqlCommand(
-                        "UPDATE dbo.Arac_Satis SET Randevulu = @Randevulu WHERE Satis_id = @Satis_id", baglanti))
+                    "UPDATE dbo.Arac_Satis SET Randevulu = @Randevulu WHERE Satis_id = @Satis_id", baglanti))
                     {
                         updateSatis.Parameters.Add("@Randevulu", SqlDbType.NVarChar, 400).Value = randevuNotu;
                         updateSatis.Parameters.Add("@Satis_id", SqlDbType.Int).Value = _randevuSeciliSatisId.Value;
@@ -1817,35 +1614,26 @@ namespace Otosatis_Proje
                 lblRandevuSeciliArac.Text = "Seçili Araç: Yok";
                 RandevuListeleriniYukle();
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Randevu oluşturulurken hata oluştu: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("Randevu oluşturulurken hata oluştu: " + ex.Message); }
         }
 
         private void btnRandevuGuncelle_Click(object sender, EventArgs e)
         {
             if (!_guncellenecekRandevuId.HasValue && !_guncellenecekSatisId.HasValue)
-            {
-                MessageBox.Show("Önce üstteki Randevulu Araçlar listesinden güncellenecek randevuyu seç.");
-                return;
-            }
+            { MessageBox.Show("Önce üstteki Randevulu Araçlar listesinden güncellenecek randevuyu seç."); return; }
 
             string adSoyad = txtRandevuAdSoyad.Text.Trim(), tel = txtRandevuTelefon.Text.Trim(), girilenNot = txtRandevuNotu.Text.Trim();
 
             if (string.IsNullOrWhiteSpace(adSoyad) || string.IsNullOrWhiteSpace(tel))
-            {
-                MessageBox.Show("İsim Soyisim ve İletişim No alanlarını doldur.");
-                return;
-            }
+            { MessageBox.Show("İsim Soyisim ve İletişim No alanlarını doldur."); return; }
 
             string randevuNotu = string.IsNullOrWhiteSpace(girilenNot) ? $"{adSoyad} ({tel})" : girilenNot;
 
             var onay = MessageBox.Show(
-                "Seçili randevu bilgilerini ve notunu güncellemek istiyor musun?",
-                "Randevu Güncelleme Onayı",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
+            "Seçili randevu bilgilerini ve notunu güncellemek istiyor musun?",
+            "Randevu Güncelleme Onayı",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question);
 
             if (onay != DialogResult.Yes) return;
 
@@ -1859,7 +1647,7 @@ namespace Otosatis_Proje
                     if (!hedefSatisId.HasValue && _guncellenecekRandevuId.HasValue)
                     {
                         using (var getSatisCmd = new SqlCommand(
-                            "SELECT TOP 1 Satis_id FROM dbo.Arac_Randevu WHERE Arac_Randevu_id = @Arac_Randevu_id", baglanti))
+                        "SELECT TOP 1 Satis_id FROM dbo.Arac_Randevu WHERE Arac_Randevu_id = @Arac_Randevu_id", baglanti))
                         {
                             getSatisCmd.Parameters.Add("@Arac_Randevu_id", SqlDbType.Int).Value = _guncellenecekRandevuId.Value;
                             var res = getSatisCmd.ExecuteScalar();
@@ -1868,16 +1656,16 @@ namespace Otosatis_Proje
                     }
 
                     string updRandevuSql = _guncellenecekRandevuId.HasValue
-                        ? @"UPDATE dbo.Arac_Randevu
-                            SET Musteri_Ad_Soyad = @Musteri_Ad_Soyad,
-                                Iletisim_No = @Iletisim_No,
-                                Randevu_Notu = @Randevu_Notu
-                            WHERE Arac_Randevu_id = @Id"
-                        : @"UPDATE dbo.Arac_Randevu
-                            SET Musteri_Ad_Soyad = @Musteri_Ad_Soyad,
-                                Iletisim_No = @Iletisim_No,
-                                Randevu_Notu = @Randevu_Notu
-                            WHERE Satis_id = @Id";
+                    ? @"UPDATE dbo.Arac_Randevu
+SET Musteri_Ad_Soyad = @Musteri_Ad_Soyad,
+Iletisim_No = @Iletisim_No,
+Randevu_Notu = @Randevu_Notu
+WHERE Arac_Randevu_id = @Id"
+                    : @"UPDATE dbo.Arac_Randevu
+SET Musteri_Ad_Soyad = @Musteri_Ad_Soyad,
+Iletisim_No = @Iletisim_No,
+Randevu_Notu = @Randevu_Notu
+WHERE Satis_id = @Id";
 
                     using (var updRandevuCmd = new SqlCommand(updRandevuSql, baglanti))
                     {
@@ -1891,7 +1679,7 @@ namespace Otosatis_Proje
                     if (hedefSatisId.HasValue)
                     {
                         using (var updSatisCmd = new SqlCommand(
-                            "UPDATE dbo.Arac_Satis SET Randevulu = @Randevulu WHERE Satis_id = @Satis_id", baglanti))
+                        "UPDATE dbo.Arac_Satis SET Randevulu = @Randevulu WHERE Satis_id = @Satis_id", baglanti))
                         {
                             updSatisCmd.Parameters.Add("@Randevulu", SqlDbType.NVarChar, 400).Value = randevuNotu;
                             updSatisCmd.Parameters.Add("@Satis_id", SqlDbType.Int).Value = hedefSatisId.Value;
@@ -1907,25 +1695,19 @@ namespace Otosatis_Proje
                 lblRandevuSeciliArac.Text = "Seçili Araç: Yok";
                 RandevuListeleriniYukle();
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Randevu güncellenirken hata oluştu: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("Randevu güncellenirken hata oluştu: " + ex.Message); }
         }
 
         private void btnRandevuSil_Click(object sender, EventArgs e)
         {
             if (!_silinecekSatisId.HasValue && !_silinecekRandevuId.HasValue)
-            {
-                MessageBox.Show("Önce üstteki Randevulu Araçlar listesinden silinecek randevuyu seç.");
-                return;
-            }
+            { MessageBox.Show("Önce üstteki Randevulu Araçlar listesinden silinecek randevuyu seç."); return; }
 
             var onay = MessageBox.Show(
-                "Seçili randevuyu silmek ve aracın randevu durumunu 'Randevu Yok' yapmak istiyor musun?",
-                "Randevu Silme Onayı",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning);
+            "Seçili randevuyu silmek ve aracın randevu durumunu 'Randevu Yok' yapmak istiyor musun?",
+            "Randevu Silme Onayı",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Warning);
 
             if (onay != DialogResult.Yes) return;
 
@@ -1939,7 +1721,7 @@ namespace Otosatis_Proje
                     if (!hedefSatisId.HasValue && _silinecekRandevuId.HasValue)
                     {
                         using (var getSatisCmd = new SqlCommand(
-                            "SELECT TOP 1 Satis_id FROM dbo.Arac_Randevu WHERE Arac_Randevu_id = @Arac_Randevu_id", baglanti))
+                        "SELECT TOP 1 Satis_id FROM dbo.Arac_Randevu WHERE Arac_Randevu_id = @Arac_Randevu_id", baglanti))
                         {
                             getSatisCmd.Parameters.Add("@Arac_Randevu_id", SqlDbType.Int).Value = _silinecekRandevuId.Value;
                             var res = getSatisCmd.ExecuteScalar();
@@ -1948,9 +1730,9 @@ namespace Otosatis_Proje
                     }
 
                     using (var delCmd = new SqlCommand(
-                        _silinecekRandevuId.HasValue
-                            ? "DELETE FROM dbo.Arac_Randevu WHERE Arac_Randevu_id = @Id"
-                            : "DELETE FROM dbo.Arac_Randevu WHERE Satis_id = @Id", baglanti))
+                    _silinecekRandevuId.HasValue
+                    ? "DELETE FROM dbo.Arac_Randevu WHERE Arac_Randevu_id = @Id"
+                    : "DELETE FROM dbo.Arac_Randevu WHERE Satis_id = @Id", baglanti))
                     {
                         delCmd.Parameters.Add("@Id", SqlDbType.Int).Value = _silinecekRandevuId ?? hedefSatisId.Value;
                         delCmd.ExecuteNonQuery();
@@ -1959,7 +1741,7 @@ namespace Otosatis_Proje
                     if (hedefSatisId.HasValue)
                     {
                         using (var updCmd = new SqlCommand(
-                            "UPDATE dbo.Arac_Satis SET Randevulu = 'Randevu Yok' WHERE Satis_id = @Satis_id", baglanti))
+                        "UPDATE dbo.Arac_Satis SET Randevulu = 'Randevu Yok' WHERE Satis_id = @Satis_id", baglanti))
                         {
                             updCmd.Parameters.Add("@Satis_id", SqlDbType.Int).Value = hedefSatisId.Value;
                             updCmd.ExecuteNonQuery();
@@ -1974,16 +1756,13 @@ namespace Otosatis_Proje
                 lblRandevuSeciliArac.Text = "Seçili Araç: Yok";
                 RandevuListeleriniYukle();
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Randevu silinirken hata oluştu: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("Randevu silinirken hata oluştu: " + ex.Message); }
         }
 
         private bool KolonVarMi(SqlConnection baglanti, string tabloAdi, string kolonAdi)
         {
             using (var cmd = new SqlCommand(
-                "SELECT CASE WHEN COL_LENGTH('dbo.' + QUOTENAME(@Tablo), @Kolon) IS NOT NULL THEN 1 ELSE 0 END", baglanti))
+            "SELECT CASE WHEN COL_LENGTH('dbo.' + QUOTENAME(@Tablo), @Kolon) IS NOT NULL THEN 1 ELSE 0 END", baglanti))
             {
                 cmd.Parameters.Add("@Tablo", SqlDbType.NVarChar, 128).Value = tabloAdi;
                 cmd.Parameters.Add("@Kolon", SqlDbType.NVarChar, 128).Value = kolonAdi;
@@ -2008,27 +1787,22 @@ namespace Otosatis_Proje
             if (string.IsNullOrEmpty(randevuTablo)) return null;
 
             var dt = new DataTable();
-            using (var da = new SqlDataAdapter($"SELECT * FROM dbo.[{randevuTablo}]", baglanti))
-            {
-                da.Fill(dt);
-            }
+            using (var da = new SqlDataAdapter($"SELECT * FROM dbo.[{randevuTablo}]", baglanti)) da.Fill(dt);
 
             if (dt.Rows.Count == 0) return null;
 
             string pkCol = dt.Columns[0].ColumnName;
             var ids = dt.Rows.Cast<DataRow>()
-                .Where(row => row[pkCol] != DBNull.Value)
-                .Select(row => Convert.ToInt32(row[pkCol]))
-                .OrderBy(val => val)
-                .ToList();
+            .Where(row => row[pkCol] != DBNull.Value)
+            .Select(row => Convert.ToInt32(row[pkCol]))
+            .OrderBy(val => val)
+            .ToList();
 
             if (ids.Count == 0) return null;
 
             int mevcutSayi;
             using (var cntCmd = new SqlCommand("SELECT COUNT(*) FROM dbo.Arac_Randevu", baglanti))
-            {
                 mevcutSayi = Convert.ToInt32(cntCmd.ExecuteScalar());
-            }
 
             return ids[mevcutSayi % ids.Count];
         }
@@ -2051,28 +1825,26 @@ namespace Otosatis_Proje
         {
             var semasi = new DataTable();
             using (var da = new SqlDataAdapter($"SELECT TOP 1 * FROM dbo.[{musteriTablo}]", baglanti))
-            {
                 da.FillSchema(semasi, SchemaType.Source);
-            }
 
             string pkCol = semasi.PrimaryKey.Length > 0 ? semasi.PrimaryKey[0].ColumnName : semasi.Columns[0].ColumnName;
 
             string adCol = semasi.Columns.Cast<DataColumn>()
-                .FirstOrDefault(c => c.ColumnName != pkCol &&
-                    (c.ColumnName.IndexOf("ad", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                     c.ColumnName.IndexOf("isim", StringComparison.OrdinalIgnoreCase) >= 0) &&
-                    c.ColumnName.IndexOf("soy", StringComparison.OrdinalIgnoreCase) < 0)?.ColumnName;
+            .FirstOrDefault(c => c.ColumnName != pkCol &&
+            (c.ColumnName.IndexOf("ad", StringComparison.OrdinalIgnoreCase) >= 0 ||
+            c.ColumnName.IndexOf("isim", StringComparison.OrdinalIgnoreCase) >= 0) &&
+            c.ColumnName.IndexOf("soy", StringComparison.OrdinalIgnoreCase) < 0)?.ColumnName;
 
             string soyadCol = semasi.Columns.Cast<DataColumn>()
-                .FirstOrDefault(c => c.ColumnName != pkCol && c.ColumnName.IndexOf("soy", StringComparison.OrdinalIgnoreCase) >= 0)?.ColumnName;
+            .FirstOrDefault(c => c.ColumnName != pkCol && c.ColumnName.IndexOf("soy", StringComparison.OrdinalIgnoreCase) >= 0)?.ColumnName;
 
             string telCol = semasi.Columns.Cast<DataColumn>()
-                .FirstOrDefault(c => c.ColumnName != pkCol &&
-                    (c.ColumnName.IndexOf("tel", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                     c.ColumnName.IndexOf("num", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                     c.ColumnName.IndexOf("iletisim", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                     c.ColumnName.IndexOf("gsm", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                     c.ColumnName.IndexOf("cep", StringComparison.OrdinalIgnoreCase) >= 0))?.ColumnName;
+            .FirstOrDefault(c => c.ColumnName != pkCol &&
+            (c.ColumnName.IndexOf("tel", StringComparison.OrdinalIgnoreCase) >= 0 ||
+            c.ColumnName.IndexOf("num", StringComparison.OrdinalIgnoreCase) >= 0 ||
+            c.ColumnName.IndexOf("iletisim", StringComparison.OrdinalIgnoreCase) >= 0 ||
+            c.ColumnName.IndexOf("gsm", StringComparison.OrdinalIgnoreCase) >= 0 ||
+            c.ColumnName.IndexOf("cep", StringComparison.OrdinalIgnoreCase) >= 0))?.ColumnName;
 
             if (!string.IsNullOrEmpty(adCol) && !string.IsNullOrEmpty(soyadCol))
             {
@@ -2125,10 +1897,7 @@ namespace Otosatis_Proje
                     dgvKaldirIlanlar.DataSource = dt;
                 }
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("İlan listesi yüklenemedi: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("İlan listesi yüklenemedi: " + ex.Message); }
         }
 
         private void dgvKaldirIlanlar_CellClick(object sender, DataGridViewCellEventArgs e)
@@ -2155,10 +1924,7 @@ namespace Otosatis_Proje
                     dgvGuncelleIlanlar.DataSource = dt;
                 }
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("İlan listesi yüklenemedi: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("İlan listesi yüklenemedi: " + ex.Message); }
         }
 
         private void dgvGuncelleIlanlar_CellClick(object sender, DataGridViewCellEventArgs e)
@@ -2183,11 +1949,7 @@ namespace Otosatis_Proje
 
                     using (var dr = komut.ExecuteReader())
                     {
-                        if (!dr.Read())
-                        {
-                            MessageBox.Show("Seçilen ilan bulunamadı.");
-                            return;
-                        }
+                        if (!dr.Read()) { MessageBox.Show("Seçilen ilan bulunamadı."); return; }
 
                         _seciliSatisId = satisId;
                         lblSeciliSatisId.Text = $"Seçili İlan ID: {satisId}";
@@ -2214,78 +1976,61 @@ namespace Otosatis_Proje
                     }
                 }
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("İlan detayları çekilirken hata oluştu: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("İlan detayları çekilirken hata oluştu: " + ex.Message); }
         }
 
         private void btnGuncelleKaydet_Click(object sender, EventArgs e)
         {
-            if (!_seciliSatisId.HasValue)
-            {
-                MessageBox.Show("Önce yukarıdaki listeden güncellemek istediğin ilana tıkla.");
-                return;
-            }
+            if (!_seciliSatisId.HasValue) { MessageBox.Show("Önce yukarıdaki listeden güncellemek istediğin ilana tıkla."); return; }
 
             if (string.IsNullOrWhiteSpace(txtGuncelleModel.Text) || string.IsNullOrWhiteSpace(txtGuncelleRandevulu.Text))
-            {
-                MessageBox.Show("Model ve Randevu alanları boş bırakılamaz.");
-                return;
-            }
+            { MessageBox.Show("Model ve Randevu alanları boş bırakılamaz."); return; }
 
             if (cmbGuncelleMarka.SelectedValue == null || cmbGuncelleVites.SelectedValue == null || cmbGuncelleYakit.SelectedValue == null ||
-                cmbGuncelleKaroseri.SelectedValue == null || cmbGuncelleHasar.SelectedValue == null || cmbGuncelleSube.SelectedValue == null ||
-                cmbGuncelleMensei.SelectedValue == null || cmbGuncelleTakas.SelectedValue == null || cmbGuncelleKimden.SelectedValue == null ||
-                cmbGuncelleRenk.SelectedValue == null || cmbGuncelleCekis.SelectedValue == null || cmbGuncelleDurum.SelectedValue == null)
-            {
-                MessageBox.Show("Tüm seçim kutularından değer seçildiğinden emin ol.");
-                return;
-            }
+            cmbGuncelleKaroseri.SelectedValue == null || cmbGuncelleHasar.SelectedValue == null || cmbGuncelleSube.SelectedValue == null ||
+            cmbGuncelleMensei.SelectedValue == null || cmbGuncelleTakas.SelectedValue == null || cmbGuncelleKimden.SelectedValue == null ||
+            cmbGuncelleRenk.SelectedValue == null || cmbGuncelleCekis.SelectedValue == null || cmbGuncelleDurum.SelectedValue == null)
+            { MessageBox.Show("Tüm seçim kutularından değer seçildiğinden emin ol."); return; }
 
             if (!int.TryParse(txtGuncelleKm.Text.Trim(), out int km) ||
-                !int.TryParse(txtGuncelleYil.Text.Trim(), out int yil) ||
-                !int.TryParse(txtGuncelleBeygir.Text.Trim(), out int beygir) ||
-                !int.TryParse(txtGuncelleMotorCc.Text.Trim(), out int motorCc) ||
-                !decimal.TryParse(txtGuncelleFiyat.Text.Trim(), out decimal fiyat))
-            {
-                MessageBox.Show("Yıl, KM, Beygir, Motor CC ve Fiyat alanlarına geçerli sayı gir.");
-                return;
-            }
+            !int.TryParse(txtGuncelleYil.Text.Trim(), out int yil) ||
+            !int.TryParse(txtGuncelleBeygir.Text.Trim(), out int beygir) ||
+            !int.TryParse(txtGuncelleMotorCc.Text.Trim(), out int motorCc) ||
+            !decimal.TryParse(txtGuncelleFiyat.Text.Trim(), out decimal fiyat))
+            { MessageBox.Show("Yıl, KM, Beygir, Motor CC ve Fiyat alanlarına geçerli sayı gir."); return; }
 
-            if (!SayisalAlanlarGecerliMi(km, yil, beygir, motorCc, fiyat))
-                return;
+            if (!SayisalAlanlarGecerliMi(km, yil, beygir, motorCc, fiyat)) return;
 
             var onay = MessageBox.Show(
-                $"{_seciliSatisId.Value} numaralı ilanı güncellemek istediğinizden emin misiniz?",
-                "Güncelleme Onayı",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
+            $"{_seciliSatisId.Value} numaralı ilanı güncellemek istediğinizden emin misiniz?",
+            "Güncelleme Onayı",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question);
 
             if (onay != DialogResult.Yes) return;
 
             string sql = @"
-                UPDATE dbo.Arac_Satis SET
-                    Arac_Marka = @Arac_Marka,
-                    Arac_Model = @Arac_Model,
-                    Arac_Vites = @Arac_Vites,
-                    Arac_Yakit = @Arac_Yakit,
-                    Arac_Karoseri = @Arac_Karoseri,
-                    Hasar_Kaydi = @Hasar_Kaydi,
-                    Arac_konumu = @Arac_konumu,
-                    Arac_Mensei = @Arac_Mensei,
-                    Arac_Kilometre = @Arac_Kilometre,
-                    Arac_Yil = @Arac_Yil,
-                    Arac_Takas = @Arac_Takas,
-                    Arac_Kimden = @Arac_Kimden,
-                    Arac_Renk = @Arac_Renk,
-                    Arac_Cekis = @Arac_Cekis,
-                    Arac_Durum = @Arac_Durum,
-                    Arac_Fiyat = @Arac_Fiyat,
-                    Arac_Beygir = @Arac_Beygir,
-                    Arac_Motor_Hacim_Cc = @Arac_Motor_Hacim_Cc,
-                    Randevulu = @Randevulu
-                WHERE Satis_id = @Satis_id";
+UPDATE dbo.Arac_Satis SET
+Arac_Marka = @Arac_Marka,
+Arac_Model = @Arac_Model,
+Arac_Vites = @Arac_Vites,
+Arac_Yakit = @Arac_Yakit,
+Arac_Karoseri = @Arac_Karoseri,
+Hasar_Kaydi = @Hasar_Kaydi,
+Arac_konumu = @Arac_konumu,
+Arac_Mensei = @Arac_Mensei,
+Arac_Kilometre = @Arac_Kilometre,
+Arac_Yil = @Arac_Yil,
+Arac_Takas = @Arac_Takas,
+Arac_Kimden = @Arac_Kimden,
+Arac_Renk = @Arac_Renk,
+Arac_Cekis = @Arac_Cekis,
+Arac_Durum = @Arac_Durum,
+Arac_Fiyat = @Arac_Fiyat,
+Arac_Beygir = @Arac_Beygir,
+Arac_Motor_Hacim_Cc = @Arac_Motor_Hacim_Cc,
+Randevulu = @Randevulu
+WHERE Satis_id = @Satis_id";
 
             try
             {
@@ -2325,10 +2070,7 @@ namespace Otosatis_Proje
                 MessageBox.Show("İlan başarıyla güncellendi.");
                 GuncelleListesiniYukle();
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Güncelleme hatası: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("Güncelleme hatası: " + ex.Message); }
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -2337,8 +2079,7 @@ namespace Otosatis_Proje
             ilanpanel.Visible = false; ilanEklePanel.Visible = false; ilanKaldirPanel.Visible = false;
             ilanGuncellePanel.Visible = false; randevuPanel.Visible = false; hasarPanel.Visible = false;
             if (takasPanel != null) takasPanel.Visible = false;
-            mainpanel.Visible = true;
-            mainpanel.BringToFront();
+            mainpanel.Visible = true; mainpanel.BringToFront();
             _p = mainpanel;
             PanelIceriginiOrtala(mainpanel);
         }
@@ -2384,8 +2125,8 @@ namespace Otosatis_Proje
         private void add_Click(object sender, EventArgs e)
         {
             SecenekleriYukle(
-                cmbMarka, cmbVites, cmbYakit, cmbKaroseri, cmbHasar, cmbSube,
-                cmbMensei, cmbTakas, cmbKimden, cmbRenk, cmbCekis, cmbDurum);
+            cmbMarka, cmbVites, cmbYakit, cmbKaroseri, cmbHasar, cmbSube,
+            cmbMensei, cmbTakas, cmbKimden, cmbRenk, cmbCekis, cmbDurum);
             PanelAc(ilanEklePanel);
         }
 
@@ -2402,16 +2143,13 @@ namespace Otosatis_Proje
             _seciliSatisId = null;
             lblSeciliSatisId.Text = "Seçili İlan: Yok (Listeden bir ilana tıkla)";
             SecenekleriYukle(
-                cmbGuncelleMarka, cmbGuncelleVites, cmbGuncelleYakit, cmbGuncelleKaroseri, cmbGuncelleHasar, cmbGuncelleSube,
-                cmbGuncelleMensei, cmbGuncelleTakas, cmbGuncelleKimden, cmbGuncelleRenk, cmbGuncelleCekis, cmbGuncelleDurum);
+            cmbGuncelleMarka, cmbGuncelleVites, cmbGuncelleYakit, cmbGuncelleKaroseri, cmbGuncelleHasar, cmbGuncelleSube,
+            cmbGuncelleMensei, cmbGuncelleTakas, cmbGuncelleKimden, cmbGuncelleRenk, cmbGuncelleCekis, cmbGuncelleDurum);
             GuncelleListesiniYukle();
             PanelAc(ilanGuncellePanel);
         }
 
-        private void check_Click(object sender, EventArgs e)
-        {
-            IlanKontrolOzetiGoster();
-        }
+        private void check_Click(object sender, EventArgs e) { IlanKontrolOzetiGoster(); }
 
         private void stock_Click(object sender, EventArgs e)
         {
@@ -2427,9 +2165,9 @@ namespace Otosatis_Proje
             {
                 using (var baglanti = new SqlConnection(_baglantiCumlesi))
                 using (var komut = new SqlCommand(
-                    @"SELECT TOP 1 Marka, Model, Yil, Kilometre, Fiyat
-                      FROM dbo.vw_Arac_Satis_Detay
-                      WHERE Satis_id = @Satis_id", baglanti))
+                @"SELECT TOP 1 Marka, Model, Yil, Kilometre, Fiyat
+FROM dbo.vw_Arac_Satis_Detay
+WHERE Satis_id = @Satis_id", baglanti))
                 {
                     komut.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
                     baglanti.Open();
@@ -2439,20 +2177,14 @@ namespace Otosatis_Proje
                         if (dr.Read())
                         {
                             lblSilOnizleme.Text =
-                                $"ID: {satisId} | {dr["Marka"]} {dr["Model"]} ({dr["Yil"]})\n" +
-                                $"KM: {dr["Kilometre"]} | Fiyat: {dr["Fiyat"]}";
+                            $"ID: {satisId} | {dr["Marka"]} {dr["Model"]} ({dr["Yil"]})\n" +
+                            $"KM: {dr["Kilometre"]} | Fiyat: {dr["Fiyat"]}";
                         }
-                        else
-                        {
-                            lblSilOnizleme.Text = $"Satis_id = {satisId} olan ilan bulunamadı.";
-                        }
+                        else lblSilOnizleme.Text = $"Satis_id = {satisId} olan ilan bulunamadı.";
                     }
                 }
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("İlan bilgisi getirilemedi: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("İlan bilgisi getirilemedi: " + ex.Message); }
         }
 
         private void BagliKayitlariVeIlaniSil(SqlConnection baglanti, int satisId)
@@ -2465,7 +2197,7 @@ namespace Otosatis_Proje
                     if (KolonVarMi(baglanti, "Arac_Satis", "Hasar_Kaydi"))
                     {
                         using (var cmdClearFk = new SqlCommand(
-                            "UPDATE dbo.Arac_Satis SET Hasar_Kaydi = NULL WHERE Satis_id = @Satis_id;", baglanti, tr))
+                        "UPDATE dbo.Arac_Satis SET Hasar_Kaydi = NULL WHERE Satis_id = @Satis_id;", baglanti, tr))
                         {
                             cmdClearFk.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
                             cmdClearFk.ExecuteNonQuery();
@@ -2475,7 +2207,7 @@ namespace Otosatis_Proje
                     if (TabloVarMi(baglanti, "Arac_Randevu"))
                     {
                         using (var cmdRandevu = new SqlCommand(
-                            "DELETE FROM dbo.Arac_Randevu WHERE Satis_id = @Satis_id;", baglanti, tr))
+                        "DELETE FROM dbo.Arac_Randevu WHERE Satis_id = @Satis_id;", baglanti, tr))
                         {
                             cmdRandevu.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
                             cmdRandevu.ExecuteNonQuery();
@@ -2485,7 +2217,7 @@ namespace Otosatis_Proje
                     if (TabloVarMi(baglanti, "Arac_Hasar"))
                     {
                         using (var cmdHasar = new SqlCommand(
-                            "DELETE FROM dbo.Arac_Hasar WHERE Satis_id = @Satis_id;", baglanti, tr))
+                        "DELETE FROM dbo.Arac_Hasar WHERE Satis_id = @Satis_id;", baglanti, tr))
                         {
                             cmdHasar.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
                             cmdHasar.ExecuteNonQuery();
@@ -2495,7 +2227,7 @@ namespace Otosatis_Proje
                     if (TabloVarMi(baglanti, "Takas_Teklifleri") && KolonVarMi(baglanti, "Takas_Teklifleri", "Takas_Istenen_Arac_ID"))
                     {
                         using (var cmdTakas = new SqlCommand(
-                            "DELETE FROM dbo.Takas_Teklifleri WHERE Takas_Istenen_Arac_ID = @Satis_id;", baglanti, tr))
+                        "DELETE FROM dbo.Takas_Teklifleri WHERE Takas_Istenen_Arac_ID = @Satis_id;", baglanti, tr))
                         {
                             cmdTakas.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
                             cmdTakas.ExecuteNonQuery();
@@ -2503,7 +2235,7 @@ namespace Otosatis_Proje
                     }
 
                     using (var cmdSatis = new SqlCommand(
-                        "DELETE FROM dbo.Arac_Satis WHERE Satis_id = @Satis_id;", baglanti, tr))
+                    "DELETE FROM dbo.Arac_Satis WHERE Satis_id = @Satis_id;", baglanti, tr))
                     {
                         cmdSatis.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
                         cmdSatis.ExecuteNonQuery();
@@ -2511,18 +2243,14 @@ namespace Otosatis_Proje
 
                     tr.Commit();
                 }
-                catch
-                {
-                    tr.Rollback();
-                    throw;
-                }
+                catch { tr.Rollback(); throw; }
             }
         }
 
         private bool TabloVarMi(SqlConnection baglanti, string tabloAdi)
         {
             using (var cmd = new SqlCommand(
-                "SELECT CASE WHEN OBJECT_ID(@TabloAdi, 'U') IS NOT NULL THEN 1 ELSE 0 END", baglanti))
+            "SELECT CASE WHEN OBJECT_ID(@TabloAdi, 'U') IS NOT NULL THEN 1 ELSE 0 END", baglanti))
             {
                 cmd.Parameters.Add("@TabloAdi", SqlDbType.NVarChar, 128).Value = "dbo." + tabloAdi;
                 return Convert.ToInt32(cmd.ExecuteScalar()) == 1;
@@ -2532,16 +2260,13 @@ namespace Otosatis_Proje
         private void btnIlanKaldir_Click(object sender, EventArgs e)
         {
             if (!int.TryParse(txtSilSatisId.Text.Trim(), out int satisId) || satisId <= 0)
-            {
-                MessageBox.Show("Geçerli bir İlan ID gir.");
-                return;
-            }
+            { MessageBox.Show("Geçerli bir İlan ID gir."); return; }
 
             var onay = MessageBox.Show(
-                $"{satisId} numaralı ilanı kalıcı olarak kaldırmak istediğine emin misin?",
-                "İlan Kaldırma Onayı",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning);
+            $"{satisId} numaralı ilanı kalıcı olarak kaldırmak istediğine emin misin?",
+            "İlan Kaldırma Onayı",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Warning);
 
             if (onay != DialogResult.Yes) return;
 
@@ -2563,24 +2288,18 @@ namespace Otosatis_Proje
                     lblSilOnizleme.Text = "Yukarıdaki listeden bir ilana tıkla veya İlan ID girip kaldır.";
                     KaldirListesiniYukle();
                 }
-                else
-                {
-                    MessageBox.Show("Bu ID'ye ait silinecek ilan bulunamadı.");
-                }
+                else MessageBox.Show("Bu ID'ye ait silinecek ilan bulunamadı.");
             }
             catch (SqlException ex) when (ex.Number == 547)
             {
                 var kademeliOnay = MessageBox.Show(
-                    "Bu ilana bağlı randevu, hasar veya takas kayıtları bulunuyor.\nBağlı kayıtlarla birlikte ilanı komple silmek ister misin?",
-                    "Bağlı Kayıtlar Bulundu",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Warning);
+                "Bu ilana bağlı randevu, hasar veya takas kayıtları bulunuyor.\nBağlı kayıtlarla birlikte ilanı komple silmek ister misin?",
+                "Bağlı Kayıtlar Bulundu",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
 
                 if (kademeliOnay != DialogResult.Yes)
-                {
-                    MessageBox.Show("İlan bağlı kayıtlar bulunduğu için silinmedi.");
-                    return;
-                }
+                { MessageBox.Show("İlan bağlı kayıtlar bulunduğu için silinmedi."); return; }
 
                 try
                 {
@@ -2595,57 +2314,41 @@ namespace Otosatis_Proje
                     lblSilOnizleme.Text = "Yukarıdaki listeden bir ilana tıkla veya İlan ID girip kaldır.";
                     KaldirListesiniYukle();
                 }
-                catch (Exception kademeEx)
-                {
-                    MessageBox.Show("Kademeli silme sırasında hata oluştu: " + kademeEx.Message);
-                }
+                catch (Exception kademeEx) { MessageBox.Show("Kademeli silme sırasında hata oluştu: " + kademeEx.Message); }
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Silme hatası: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("Silme hatası: " + ex.Message); }
         }
 
         private void btnKaydet_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtModel.Text))
-            {
-                MessageBox.Show("Model alanı boş bırakılamaz.");
-                return;
-            }
+            { MessageBox.Show("Model alanı boş bırakılamaz."); return; }
 
             if (cmbMarka.SelectedValue == null || cmbVites.SelectedValue == null || cmbYakit.SelectedValue == null ||
-                cmbKaroseri.SelectedValue == null || cmbHasar.SelectedValue == null || cmbSube.SelectedValue == null ||
-                cmbMensei.SelectedValue == null || cmbTakas.SelectedValue == null || cmbKimden.SelectedValue == null ||
-                cmbRenk.SelectedValue == null || cmbCekis.SelectedValue == null || cmbDurum.SelectedValue == null)
-            {
-                MessageBox.Show("Tüm seçim kutularından değer seçildiğinden emin ol.");
-                return;
-            }
+            cmbKaroseri.SelectedValue == null || cmbHasar.SelectedValue == null || cmbSube.SelectedValue == null ||
+            cmbMensei.SelectedValue == null || cmbTakas.SelectedValue == null || cmbKimden.SelectedValue == null ||
+            cmbRenk.SelectedValue == null || cmbCekis.SelectedValue == null || cmbDurum.SelectedValue == null)
+            { MessageBox.Show("Tüm seçim kutularından değer seçildiğinden emin ol."); return; }
 
             if (!int.TryParse(txtKm.Text.Trim(), out int km) ||
-                !int.TryParse(txtYil.Text.Trim(), out int yil) ||
-                !int.TryParse(txtBeygir.Text.Trim(), out int beygir) ||
-                !int.TryParse(txtMotorCc.Text.Trim(), out int motorCc) ||
-                !decimal.TryParse(txtFiyat.Text.Trim(), out decimal fiyat))
-            {
-                MessageBox.Show("Yıl, KM, Beygir, Motor (CC) ve Fiyat alanlarına geçerli sayı gir.");
-                return;
-            }
+            !int.TryParse(txtYil.Text.Trim(), out int yil) ||
+            !int.TryParse(txtBeygir.Text.Trim(), out int beygir) ||
+            !int.TryParse(txtMotorCc.Text.Trim(), out int motorCc) ||
+            !decimal.TryParse(txtFiyat.Text.Trim(), out decimal fiyat))
+            { MessageBox.Show("Yıl, KM, Beygir, Motor (CC) ve Fiyat alanlarına geçerli sayı gir."); return; }
 
-            if (!SayisalAlanlarGecerliMi(km, yil, beygir, motorCc, fiyat))
-                return;
+            if (!SayisalAlanlarGecerliMi(km, yil, beygir, motorCc, fiyat)) return;
 
             string sql = @"
-                INSERT INTO Arac_Satis
-                (Arac_Marka, Arac_Model, Arac_Vites, Arac_Yakit, Arac_Karoseri, Hasar_Kaydi,
-                 Arac_konumu, Arac_Mensei, Arac_Kilometre, Arac_Yil, Arac_Takas, Arac_Kimden,
-                 Arac_Renk, Arac_Cekis, Arac_Durum, Arac_Fiyat, Arac_Beygir, Arac_Motor_Hacim_Cc, Randevulu)
-                VALUES
-                (@Arac_Marka, @Arac_Model, @Arac_Vites, @Arac_Yakit, @Arac_Karoseri, @Hasar_Kaydi,
-                 @Arac_konumu, @Arac_Mensei, @Arac_Kilometre, @Arac_Yil, @Arac_Takas, @Arac_Kimden,
-                 @Arac_Renk, @Arac_Cekis, @Arac_Durum, @Arac_Fiyat, @Arac_Beygir, @Arac_Motor_Hacim_Cc, @Randevulu);
-                SELECT CAST(SCOPE_IDENTITY() AS INT);";
+INSERT INTO Arac_Satis
+(Arac_Marka, Arac_Model, Arac_Vites, Arac_Yakit, Arac_Karoseri, Hasar_Kaydi,
+Arac_konumu, Arac_Mensei, Arac_Kilometre, Arac_Yil, Arac_Takas, Arac_Kimden,
+Arac_Renk, Arac_Cekis, Arac_Durum, Arac_Fiyat, Arac_Beygir, Arac_Motor_Hacim_Cc, Randevulu)
+VALUES
+(@Arac_Marka, @Arac_Model, @Arac_Vites, @Arac_Yakit, @Arac_Karoseri, @Hasar_Kaydi,
+@Arac_konumu, @Arac_Mensei, @Arac_Kilometre, @Arac_Yil, @Arac_Takas, @Arac_Kimden,
+@Arac_Renk, @Arac_Cekis, @Arac_Durum, @Arac_Fiyat, @Arac_Beygir, @Arac_Motor_Hacim_Cc, @Randevulu);
+SELECT CAST(SCOPE_IDENTITY() AS INT);";
 
             try
             {
@@ -2683,21 +2386,15 @@ namespace Otosatis_Proje
                 }
 
                 MessageBox.Show(km == 0
-                    ? "0 KM ilan eklendi ve hasar kaydı otomatik 'Hatasız / Hayır / 0 TL' olarak işlendi."
-                    : "İlan başarıyla eklendi (Durum: Randevu Yok).");
+                ? "0 KM ilan eklendi ve hasar kaydı otomatik 'Hatasız / Hayır / 0 TL' olarak işlendi."
+                : "İlan başarıyla eklendi (Durum: Randevu Yok).");
                 txtModel.Clear();
                 GeriDon();
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Kayıt hatası: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("Kayıt hatası: " + ex.Message); }
         }
 
-        private void all_Click(object sender, EventArgs e)
-        {
-            using (var frm = new Form2()) { frm.ShowDialog(this); }
-        }
+        private void all_Click(object sender, EventArgs e) { using (var frm = new Form2()) { frm.ShowDialog(this); } }
 
         private void panel1_Paint(object sender, PaintEventArgs e) { }
     }

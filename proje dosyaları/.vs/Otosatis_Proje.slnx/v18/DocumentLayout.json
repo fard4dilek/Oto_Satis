@@ -7,10 +7,6 @@
       "RelativeMoniker": "D:0:0:{A62BC40F-E692-46B8-9DC4-C2715E2E08C8}|Otosatis_Proje\\Otosatis_Proje.csproj|solutionrelative:otosatis_proje\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A62BC40F-E692-46B8-9DC4-C2715E2E08C8}|Otosatis_Proje\\Otosatis_Proje.csproj|C:\\Users\\Fard4Dilek\\source\\repos\\Otosatis_Proje\\otosatis_proje\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
-      "RelativeMoniker": "D:0:0:{A62BC40F-E692-46B8-9DC4-C2715E2E08C8}|Otosatis_Proje\\Otosatis_Proje.csproj|solutionrelative:otosatis_proje\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{A62BC40F-E692-46B8-9DC4-C2715E2E08C8}|Otosatis_Proje\\Otosatis_Proje.csproj|C:\\Users\\Fard4Dilek\\source\\repos\\Otosatis_Proje\\otosatis_proje\\form1.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{A62BC40F-E692-46B8-9DC4-C2715E2E08C8}|Otosatis_Proje\\Otosatis_Proje.csproj|solutionrelative:otosatis_proje\\form1.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
@@ -21,6 +17,10 @@
     {
       "AbsoluteMoniker": "D:0:0:{A62BC40F-E692-46B8-9DC4-C2715E2E08C8}|Otosatis_Proje\\Otosatis_Proje.csproj|C:\\Users\\Fard4Dilek\\source\\repos\\Otosatis_Proje\\otosatis_proje\\form2.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{A62BC40F-E692-46B8-9DC4-C2715E2E08C8}|Otosatis_Proje\\Otosatis_Proje.csproj|solutionrelative:otosatis_proje\\form2.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A62BC40F-E692-46B8-9DC4-C2715E2E08C8}|Otosatis_Proje\\Otosatis_Proje.csproj|C:\\Users\\Fard4Dilek\\source\\repos\\Otosatis_Proje\\otosatis_proje\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{A62BC40F-E692-46B8-9DC4-C2715E2E08C8}|Otosatis_Proje\\Otosatis_Proje.csproj|solutionrelative:otosatis_proje\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
     }
   ],
   "DocumentGroupContainers": [
@@ -34,19 +34,19 @@
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 3,
               "Title": "Form2.cs",
               "DocumentMoniker": "C:\\Users\\Fard4Dilek\\source\\repos\\Otosatis_Proje\\Otosatis_Proje\\Form2.cs",
               "RelativeDocumentMoniker": "Otosatis_Proje\\Form2.cs",
               "ToolTip": "C:\\Users\\Fard4Dilek\\source\\repos\\Otosatis_Proje\\Otosatis_Proje\\Form2.cs",
               "RelativeToolTip": "Otosatis_Proje\\Form2.cs",
-              "ViewState": "AgIAAB0AAAAAAAAAAAAAAEMAAAABAAAAAAAAAA==",
+              "ViewState": "AgIAABQAAAAAAAAAAAAIwEMAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-10T14:00:17.509Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 2,
               "Title": "Form2.cs [Tasar\u0131m]",
               "DocumentMoniker": "C:\\Users\\Fard4Dilek\\source\\repos\\Otosatis_Proje\\Otosatis_Proje\\Form2.cs",
               "RelativeDocumentMoniker": "Otosatis_Proje\\Form2.cs",
@@ -57,7 +57,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 4,
               "Title": "Form1.cs [Tasar\u0131m]",
               "DocumentMoniker": "C:\\Users\\Fard4Dilek\\source\\repos\\Otosatis_Proje\\Otosatis_Proje\\Form1.cs",
               "RelativeDocumentMoniker": "Otosatis_Proje\\Form1.cs",
@@ -69,13 +69,13 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 1,
               "Title": "Form1.Designer.cs",
               "DocumentMoniker": "C:\\Users\\Fard4Dilek\\source\\repos\\Otosatis_Proje\\Otosatis_Proje\\Form1.Designer.cs",
               "RelativeDocumentMoniker": "Otosatis_Proje\\Form1.Designer.cs",
               "ToolTip": "C:\\Users\\Fard4Dilek\\source\\repos\\Otosatis_Proje\\Otosatis_Proje\\Form1.Designer.cs",
               "RelativeToolTip": "Otosatis_Proje\\Form1.Designer.cs",
-              "ViewState": "AgIAAFkAAAAAAAAAAAAowN0AAAABAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAN0AAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-10T13:47:35.652Z",
               "EditorCaption": ""
@@ -88,7 +88,7 @@
               "RelativeDocumentMoniker": "Otosatis_Proje\\Form1.cs",
               "ToolTip": "C:\\Users\\Fard4Dilek\\source\\repos\\Otosatis_Proje\\Otosatis_Proje\\Form1.cs",
               "RelativeToolTip": "Otosatis_Proje\\Form1.cs",
-              "ViewState": "AgIAAGkKAAAAAAAAAAAAAHcKAABCAAAAAAAAAA==",
+              "ViewState": "AgIAAGgIAAAAAAAAAAAAwHwIAAAkAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-10T12:23:11.28Z",
               "EditorCaption": ""
