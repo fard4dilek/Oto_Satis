@@ -32,6 +32,9 @@ namespace Otosatis_Proje
             this.stock = new System.Windows.Forms.Button();
             this.date = new System.Windows.Forms.Button();
             this.sales = new System.Windows.Forms.Button();
+            this.hareket = new System.Windows.Forms.Button();
+
+            this.rapor = new System.Windows.Forms.Button();
             this.ilanpanel.SuspendLayout();
             this.mainpanel.SuspendLayout();
             this.groupBox1.SuspendLayout();
@@ -139,10 +142,13 @@ namespace Otosatis_Proje
             this.groupBox1.Controls.Add(this.tramer);
             this.groupBox1.Controls.Add(this.stock);
             this.groupBox1.Controls.Add(this.date);
+            this.groupBox1.Controls.Add(this.rapor);
+
+            this.groupBox1.Controls.Add(this.hareket);
             this.groupBox1.Controls.Add(this.sales);
             this.groupBox1.Location = new System.Drawing.Point(188, 99);
             this.groupBox1.Name = "groupBox1";
-            this.groupBox1.Size = new System.Drawing.Size(429, 253);
+            this.groupBox1.Size = new System.Drawing.Size(429, 285);
             this.groupBox1.TabIndex = 2;
             this.groupBox1.TabStop = false;
             // 
@@ -175,7 +181,7 @@ namespace Otosatis_Proje
             this.date.Text = "Randevu İşlemleri";
             this.date.UseVisualStyleBackColor = true;
             this.date.Click += new System.EventHandler(this.randevu_Click);
-            // 
+                        // 
             // sales
             // 
             this.sales.Location = new System.Drawing.Point(121, 112);
@@ -185,6 +191,16 @@ namespace Otosatis_Proje
             this.sales.Text = "İlan İşlemleri";
             this.sales.UseVisualStyleBackColor = true;
             this.sales.Click += new System.EventHandler(this.sales_Click_1);
+            // 
+            // hareket
+            // 
+            this.hareket.Location = new System.Drawing.Point(121, 228);
+            this.hareket.Name = "hareket";
+            this.hareket.Size = new System.Drawing.Size(185, 23);
+            this.hareket.TabIndex = 4;
+            this.hareket.Text = "Satış / Takas / Alım Hareketleri";
+            this.hareket.UseVisualStyleBackColor = true;
+            this.hareket.Click += new System.EventHandler(this.hareket_Click);
             // 
             // Form1
             // 
@@ -211,6 +227,9 @@ namespace Otosatis_Proje
         private Button stock;
         private Button date;
         private Button sales;
+        private Button hareket;
+
+        private Button rapor;
         private Panel ilanpanel;
         private Button check;
         private Button update;

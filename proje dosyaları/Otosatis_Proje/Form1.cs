@@ -59,7 +59,9 @@ namespace Otosatis_Proje
         private int? _hasarSeciliSatisId = null, _hasarSeciliHasarId = null;
 
         private Panel takasPanel;
+        private Panel hareketPanel;
         private DataGridView dgvTakasTeklifleri;
+        private DataGridView dgvHareketler;
         private ComboBox cmbTakasIstenenArac, cmbTakasTuru, cmbTakasDurumu;
         private TextBox txtTakasMusteriAdSoyad, txtTakasTelefon, txtTakasMusteriArac, txtTakasMusteriYil, txtTakasMusteriKM, txtTakasUsteFiyat, txtTakasAciklama;
         private Label lblTakasSeciliKayit, lblTakasDurumBilgi;
@@ -72,7 +74,7 @@ namespace Otosatis_Proje
             _arkaPlanGorseli = ArkaPlanResminiGetir();
 
             IlanEklePaneliOlustur(); IlanKaldirPaneliOlustur(); IlanGuncellePaneliOlustur();
-            RandevuPaneliOlustur(); HasarPaneliOlustur(); TakasPaneliOlustur();
+            RandevuPaneliOlustur(); HasarPaneliOlustur(); TakasPaneliOlustur(); HareketPaneliOlustur();
 
             GorselVeYerlesimAyarlariniUygula();
 
@@ -2079,6 +2081,7 @@ WHERE Satis_id = @Satis_id";
             ilanpanel.Visible = false; ilanEklePanel.Visible = false; ilanKaldirPanel.Visible = false;
             ilanGuncellePanel.Visible = false; randevuPanel.Visible = false; hasarPanel.Visible = false;
             if (takasPanel != null) takasPanel.Visible = false;
+            if (hareketPanel != null) hareketPanel.Visible = false;
             mainpanel.Visible = true; mainpanel.BringToFront();
             _p = mainpanel;
             PanelIceriginiOrtala(mainpanel);
@@ -2150,6 +2153,78 @@ WHERE Satis_id = @Satis_id";
         }
 
         private void check_Click(object sender, EventArgs e) { IlanKontrolOzetiGoster(); }
+        private void hareket_Click(object sender, EventArgs e)
+        {
+            if (hareketPanel == null || dgvHareketler == null)
+                HareketPaneliOlustur();
+            HareketListesiniYukle();
+            PanelAc(hareketPanel);
+        }
+
+        private void HareketPaneliOlustur()
+        {
+            hareketPanel = new Panel { Name = "hareketPanel", Dock = DockStyle.Fill, BackColor = Color.FromArgb(18, 42, 78), Visible = false };
+
+            var btnGeri = new Button { Text = "Geri", Location = new Point(15, 10), Size = new Size(85, 26) };
+            btnGeri.Click += (s2, e2) => GeriDon();
+
+            var btnYenile = new Button { Text = "Yenile", Location = new Point(110, 10), Size = new Size(85, 26) };
+            btnYenile.Click += (s, e) => HareketListesiniYukle();
+
+            var lblBaslik = new Label
+            {
+                Text = "Satılan / Takaslanan / Alınan Araç Hareketleri",
+                Font = new Font("Segoe UI", 11, FontStyle.Bold),
+                ForeColor = Color.White,
+                AutoSize = true,
+                Location = new Point(210, 13)
+            };
+
+            var lblBilgi = new Label
+            {
+                Text = "Alım: İlan ekleme | Satış: Satıldı durumuna geçen/güncellenen kayıtlar | Takas: teklif durumu ve yerine gelen araç bilgisi | Hasar/Plaka/Fiyat dahil.",
+                ForeColor = Color.Gainsboro,
+                AutoSize = true,
+                Location = new Point(15, 42)
+            };
+
+            dgvHareketler = new DataGridView
+            {
+                Location = new Point(15, 68),
+                Size = new Size(960, 555),
+                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
+                ReadOnly = true,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells,
+                AllowUserToAddRows = false,
+                AllowUserToDeleteRows = false,
+                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                MultiSelect = false
+            };
+
+            hareketPanel.Controls.AddRange(new Control[] { btnGeri, btnYenile, lblBaslik, lblBilgi, dgvHareketler });
+            this.Controls.Add(hareketPanel);
+        }
+
+        private void HareketListesiniYukle()
+        {
+            try
+            {
+                using (var baglanti = new SqlConnection(_baglantiCumlesi))
+                using (var komut = new SqlCommand("dbo.sp_Arac_Hareket_Select", baglanti))
+                {
+                    komut.CommandType = CommandType.StoredProcedure;
+                    var da = new SqlDataAdapter(komut);
+                    var dt = new DataTable();
+                    da.Fill(dt);
+                    dgvHareketler.DataSource = dt;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Hareket listesi yüklenemedi: " + ex.Message);
+            }
+        }
+
 
         private void stock_Click(object sender, EventArgs e)
         {

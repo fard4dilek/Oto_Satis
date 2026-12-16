@@ -1,4 +1,4 @@
-﻿-- Oto_Satis - guncel script (2026-12-16)
+-- Oto_Satis - guncel script
 USE [master];
 GO
 IF DB_ID(N'Oto_Satis') IS NULL CREATE DATABASE [Oto_Satis];
@@ -146,6 +146,44 @@ CREATE TABLE [dbo].[Arac_Mensei](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Arac_Plaka](
+	[Plaka_id] [int] IDENTITY(1,1) NOT NULL,
+	[Satis_id] [int] NOT NULL,
+	[Plaka_No] [nvarchar](20) COLLATE Turkish_CI_AS NULL,
+	[Kayit_Tarihi] [datetime] NOT NULL,
+ CONSTRAINT [PK_Arac_Plaka] PRIMARY KEY CLUSTERED 
+(
+	[Plaka_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [UQ_Arac_Plaka_SatisId] UNIQUE NONCLUSTERED 
+(
+	[Satis_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+
+GO
+SET ANSI_PADDING ON
+
+GO
+CREATE UNIQUE NONCLUSTERED INDEX [UX_Arac_Plaka_PlakaNo_NotNull] ON [dbo].[Arac_Plaka]
+(
+	[Plaka_No] ASC
+)
+WHERE ([Plaka_No] IS NOT NULL)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[Arac_Plaka] ADD  CONSTRAINT [DF_Arac_Plaka_KayitTarihi]  DEFAULT (getdate()) FOR [Kayit_Tarihi]
+GO
+ALTER TABLE [dbo].[Arac_Plaka]  WITH CHECK ADD  CONSTRAINT [FK_Arac_Plaka_Arac_Satis] FOREIGN KEY([Satis_id])
+REFERENCES [dbo].[Arac_Satis] ([Satis_id])
+ON DELETE CASCADE
+GO
+ALTER TABLE [dbo].[Arac_Plaka] CHECK CONSTRAINT [FK_Arac_Plaka_Arac_Satis]
 GO
 SET ANSI_NULLS ON
 GO
@@ -926,8 +964,140 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
+CREATE   VIEW dbo.vw_Arac_Hareket_Ozet
+AS
+-- ALIM / EKLENEN ARACLAR (ilan ekleme = alım kabul)
+SELECT
+    CAST(l.Islem_Tarihi AS datetime) AS Islem_Tarihi,
+    N'Alım / İlan Eklendi' AS Islem_Turu,
+    l.Satis_id,
+    ISNULL(p.Plaka_No, N'-') AS Plaka,
+    ISNULL(m.MarkaAdi, N'') + N' ' + ISNULL(s.Arac_Model, l.Arac_Model) AS Arac_Bilgisi,
+    s.Arac_Yil AS Yil,
+    s.Arac_Kilometre AS Kilometre,
+    CAST(l.Arac_Fiyat AS decimal(18,0)) AS Fiyat,
+    ISNULL(d.Arac_Durum, N'-') AS Durum,
+    ISNULL(k.Kimden, N'-') AS Kimden,
+    ISNULL(h.Agir_Hasar_Kaydi, N'-') AS Agir_Hasar_Kaydi,
+    ISNULL(h.Hasar_Aciklamasi, N'-') AS Hasar_Aciklamasi,
+    ISNULL(h.Tramer_Tutari,0) AS Tramer_Tutari,
+    N'-' AS Yerine_Gelen_Arac,
+    ISNULL(l.Aciklama, N'') AS Aciklama
+FROM dbo.Arac_Satis_Log l
+LEFT JOIN dbo.Arac_Satis s ON s.Satis_id = l.Satis_id
+LEFT JOIN dbo.Arac_Plaka p ON p.Satis_id = l.Satis_id
+LEFT JOIN dbo.Arac_Marka m ON m.Marka_id = s.Arac_Marka
+LEFT JOIN dbo.Arac_Durum d ON d.Durum_id = s.Arac_Durum
+LEFT JOIN dbo.Arac_Kimden k ON k.Kimden_id = s.Arac_Kimden
+OUTER APPLY (
+    SELECT TOP 1 x.Agir_Hasar_Kaydi, x.Hasar_Aciklamasi, x.Tramer_Tutari
+    FROM dbo.Arac_Hasar x
+    WHERE x.Satis_id = s.Satis_id OR x.Hasar_id = s.Hasar_Kaydi
+    ORDER BY CASE WHEN x.Satis_id = s.Satis_id THEN 0 ELSE 1 END, x.Hasar_id DESC
+) h
+WHERE l.Islem_Tipi = N'INSERT'
 
-CREATE VIEW dbo.vw_Arac_Satis_Detay
+UNION ALL
+
+-- SATILAN / GUNCELLEMEDE SATILDI DURUMUNA GECENLER
+SELECT
+    CAST(l.Islem_Tarihi AS datetime) AS Islem_Tarihi,
+    CASE WHEN d.Durum_id = 4 OR l.Randevulu LIKE N'%Sat%ld%' OR l.Aciklama LIKE N'%Sat%ld%' THEN N'Satış' ELSE N'Güncelleme' END AS Islem_Turu,
+    l.Satis_id,
+    ISNULL(p.Plaka_No, N'-') AS Plaka,
+    ISNULL(m.MarkaAdi, N'') + N' ' + ISNULL(s.Arac_Model, l.Arac_Model) AS Arac_Bilgisi,
+    s.Arac_Yil AS Yil,
+    s.Arac_Kilometre AS Kilometre,
+    CAST(l.Arac_Fiyat AS decimal(18,0)) AS Fiyat,
+    ISNULL(d.Arac_Durum, N'-') AS Durum,
+    ISNULL(k.Kimden, N'-') AS Kimden,
+    ISNULL(h.Agir_Hasar_Kaydi, N'-') AS Agir_Hasar_Kaydi,
+    ISNULL(h.Hasar_Aciklamasi, N'-') AS Hasar_Aciklamasi,
+    ISNULL(h.Tramer_Tutari,0) AS Tramer_Tutari,
+    N'-' AS Yerine_Gelen_Arac,
+    ISNULL(l.Aciklama, N'') AS Aciklama
+FROM dbo.Arac_Satis_Log l
+LEFT JOIN dbo.Arac_Satis s ON s.Satis_id = l.Satis_id
+LEFT JOIN dbo.Arac_Plaka p ON p.Satis_id = l.Satis_id
+LEFT JOIN dbo.Arac_Marka m ON m.Marka_id = s.Arac_Marka
+LEFT JOIN dbo.Arac_Durum d ON d.Durum_id = s.Arac_Durum
+LEFT JOIN dbo.Arac_Kimden k ON k.Kimden_id = s.Arac_Kimden
+OUTER APPLY (
+    SELECT TOP 1 x.Agir_Hasar_Kaydi, x.Hasar_Aciklamasi, x.Tramer_Tutari
+    FROM dbo.Arac_Hasar x
+    WHERE x.Satis_id = s.Satis_id OR x.Hasar_id = s.Hasar_Kaydi
+    ORDER BY CASE WHEN x.Satis_id = s.Satis_id THEN 0 ELSE 1 END, x.Hasar_id DESC
+) h
+WHERE l.Islem_Tipi = N'UPDATE'
+  AND (d.Durum_id = 4 OR l.Randevulu LIKE N'%Sat%ld%' OR l.Aciklama LIKE N'%Sat%ld%' OR l.Aciklama LIKE N'%sat%')
+
+UNION ALL
+
+-- SILINEN / KAYITTAN DUSEN
+SELECT
+    CAST(l.Islem_Tarihi AS datetime) AS Islem_Tarihi,
+    N'Silme / Kayıt Düşme' AS Islem_Turu,
+    l.Satis_id,
+    N'-' AS Plaka,
+    ISNULL(l.Arac_Model, N'-') AS Arac_Bilgisi,
+    NULL AS Yil,
+    NULL AS Kilometre,
+    CAST(l.Arac_Fiyat AS decimal(18,0)) AS Fiyat,
+    N'-' AS Durum,
+    N'-' AS Kimden,
+    N'-' AS Agir_Hasar_Kaydi,
+    N'-' AS Hasar_Aciklamasi,
+    0 AS Tramer_Tutari,
+    N'-' AS Yerine_Gelen_Arac,
+    ISNULL(l.Aciklama, N'') AS Aciklama
+FROM dbo.Arac_Satis_Log l
+WHERE l.Islem_Tipi = N'DELETE'
+
+UNION ALL
+
+-- TAKAS TEKLIFLERI (onaylananlar özellikle önemli; hepsi görünsün)
+SELECT
+    CAST(tt.Teklif_Tarihi AS datetime) AS Islem_Tarihi,
+    CASE 
+        WHEN tt.Teklif_Durumu = N'Onaylandı' THEN N'Takas (Onaylandı)'
+        WHEN tt.Teklif_Durumu = N'Reddedildi' THEN N'Takas (Reddedildi)'
+        ELSE N'Takas (Beklemede)' END AS Islem_Turu,
+    tt.Takas_Istenen_Arac_ID AS Satis_id,
+    ISNULL(p.Plaka_No, N'-') AS Plaka,
+    ISNULL(m.MarkaAdi, N'') + N' ' + ISNULL(s.Arac_Model, N'') AS Arac_Bilgisi,
+    s.Arac_Yil AS Yil,
+    s.Arac_Kilometre AS Kilometre,
+    CAST(s.Arac_Fiyat AS decimal(18,0)) AS Fiyat,
+    ISNULL(d.Arac_Durum, N'-') AS Durum,
+    ISNULL(k.Kimden, N'-') AS Kimden,
+    ISNULL(h.Agir_Hasar_Kaydi, N'-') AS Agir_Hasar_Kaydi,
+    ISNULL(h.Hasar_Aciklamasi, N'-') AS Hasar_Aciklamasi,
+    ISNULL(h.Tramer_Tutari,0) AS Tramer_Tutari,
+    ISNULL(tt.Musteri_Arac_Bilgisi, N'-') + 
+        CASE WHEN tt.Musteri_Arac_Yil IS NOT NULL THEN N' | Yıl: ' + CAST(tt.Musteri_Arac_Yil AS nvarchar(10)) ELSE N'' END +
+        CASE WHEN tt.Musteri_Arac_KM IS NOT NULL THEN N' | KM: ' + CAST(tt.Musteri_Arac_KM AS nvarchar(20)) ELSE N'' END +
+        CASE WHEN tt.Uste_Verilen_Fiyat IS NOT NULL THEN N' | Üst: ' + CAST(CAST(tt.Uste_Verilen_Fiyat AS decimal(18,0)) AS nvarchar(30)) ELSE N'' END
+        AS Yerine_Gelen_Arac,
+    ISNULL(tt.Aciklama, N'') AS Aciklama
+FROM dbo.Takas_Teklifleri tt
+LEFT JOIN dbo.Arac_Satis s ON s.Satis_id = tt.Takas_Istenen_Arac_ID
+LEFT JOIN dbo.Arac_Plaka p ON p.Satis_id = s.Satis_id
+LEFT JOIN dbo.Arac_Marka m ON m.Marka_id = s.Arac_Marka
+LEFT JOIN dbo.Arac_Durum d ON d.Durum_id = s.Arac_Durum
+LEFT JOIN dbo.Arac_Kimden k ON k.Kimden_id = s.Arac_Kimden
+OUTER APPLY (
+    SELECT TOP 1 x.Agir_Hasar_Kaydi, x.Hasar_Aciklamasi, x.Tramer_Tutari
+    FROM dbo.Arac_Hasar x
+    WHERE x.Satis_id = s.Satis_id OR x.Hasar_id = s.Hasar_Kaydi
+    ORDER BY CASE WHEN x.Satis_id = s.Satis_id THEN 0 ELSE 1 END, x.Hasar_id DESC
+) h;
+
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE   VIEW dbo.vw_Arac_Satis_Detay
 AS
 SELECT
     s.Satis_id,
@@ -941,9 +1111,11 @@ SELECT
     ISNULL(h.Agir_Hasar_Kaydi, N'Hayır') AS Agir_Hasar_Kaydi,
     ISNULL(h.Hasar_Aciklamasi, N'Belirtilmemiş') AS Hasar_Aciklamasi,
     ISNULL(h.Tramer_Tutari, 0) AS Tramer_Tutari,
-    s.Randevulu
+    s.Randevulu,
+    p.Plaka_No
 FROM dbo.Arac_Satis s
 LEFT JOIN dbo.Arac_Marka m ON s.Arac_Marka = m.Marka_id
+LEFT JOIN dbo.Arac_Plaka p ON p.Satis_id = s.Satis_id
 OUTER APPLY (
     SELECT TOP 1
         x.Agir_Hasar_Kaydi,
@@ -1128,6 +1300,20 @@ GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Durum_Update]
     @Durum_id int, @Arac_Durum nvarchar(50)
 AS BEGIN SET NOCOUNT ON; UPDATE [dbo].[Arac_Durum] SET [Arac_Durum] = @Arac_Durum WHERE [Durum_id] = @Durum_id; END
+
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE   PROCEDURE dbo.sp_Arac_Hareket_Select
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT * FROM dbo.vw_Arac_Hareket_Ozet
+    ORDER BY Islem_Tarihi DESC, Satis_id DESC;
+END
 
 GO
 SET ANSI_NULLS ON
@@ -1442,6 +1628,109 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+CREATE   PROCEDURE dbo.sp_Arac_Plaka_Delete
+    @Satis_id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DELETE FROM dbo.Arac_Plaka WHERE Satis_id = @Satis_id;
+END
+
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE   PROCEDURE dbo.sp_Arac_Plaka_Insert
+    @Satis_id INT,
+    @Plaka_No NVARCHAR(20) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET @Plaka_No = NULLIF(LTRIM(RTRIM(UPPER(@Plaka_No))), N'');
+    IF @Plaka_No IS NULL RETURN;
+    IF EXISTS (SELECT 1 FROM dbo.Arac_Plaka WHERE Satis_id = @Satis_id)
+        UPDATE dbo.Arac_Plaka SET Plaka_No = @Plaka_No WHERE Satis_id = @Satis_id;
+    ELSE
+        INSERT INTO dbo.Arac_Plaka (Satis_id, Plaka_No) VALUES (@Satis_id, @Plaka_No);
+END
+
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE   PROCEDURE dbo.sp_Arac_Plaka_Select
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT p.Plaka_id, p.Satis_id, p.Plaka_No, p.Kayit_Tarihi
+    FROM dbo.Arac_Plaka p
+    ORDER BY p.Plaka_id DESC;
+END
+
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE   PROCEDURE dbo.sp_Arac_Plaka_SelectBySatisId
+    @Satis_id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT TOP 1 Plaka_id, Satis_id, Plaka_No, Kayit_Tarihi
+    FROM dbo.Arac_Plaka
+    WHERE Satis_id = @Satis_id;
+END
+
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE   PROCEDURE dbo.sp_Arac_Plaka_Update
+    @Satis_id INT,
+    @Plaka_No NVARCHAR(20) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET @Plaka_No = NULLIF(LTRIM(RTRIM(UPPER(@Plaka_No))), N'');
+    IF @Plaka_No IS NULL
+    BEGIN
+        DELETE FROM dbo.Arac_Plaka WHERE Satis_id = @Satis_id;
+        RETURN;
+    END
+    IF EXISTS (SELECT 1 FROM dbo.Arac_Plaka WHERE Satis_id = @Satis_id)
+        UPDATE dbo.Arac_Plaka SET Plaka_No = @Plaka_No WHERE Satis_id = @Satis_id;
+    ELSE
+        INSERT INTO dbo.Arac_Plaka (Satis_id, Plaka_No) VALUES (@Satis_id, @Plaka_No);
+END
+
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE   PROCEDURE dbo.sp_Arac_Plaka_Upsert
+    @Satis_id INT,
+    @Plaka_No NVARCHAR(20) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    EXEC dbo.sp_Arac_Plaka_Update @Satis_id = @Satis_id, @Plaka_No = @Plaka_No;
+END
+
+GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE   PROCEDURE [dbo].[sp_Arac_Randevu_Delete]
     @Arac_Randevu_id INT
 AS
@@ -1735,10 +2024,9 @@ END
 GO
 SET ANSI_NULLS ON
 GO
-SET QUOTED_IDENTIFIER OFF
+SET QUOTED_IDENTIFIER ON
 GO
--- make sp_Arac_Satis_Insert return NewId
-CREATE   PROCEDURE [dbo].[sp_Arac_Satis_Insert]
+CREATE   PROCEDURE dbo.sp_Arac_Satis_Insert
     @Arac_Marka int,
     @Arac_Model nvarchar(50),
     @Arac_Vites int,
@@ -1757,7 +2045,8 @@ CREATE   PROCEDURE [dbo].[sp_Arac_Satis_Insert]
     @Arac_Fiyat decimal(12,0),
     @Arac_Beygir int,
     @Arac_Motor_Hacim_Cc int,
-    @Randevulu nvarchar(200)
+    @Randevulu nvarchar(200),
+    @Plaka_No nvarchar(20) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -1769,7 +2058,9 @@ BEGIN
     (
         @Arac_Marka,@Arac_Model,@Arac_Vites,@Arac_Yakit,@Arac_Karoseri,@Hasar_Kaydi,@Arac_konumu,@Arac_Mensei,@Arac_Kilometre,@Arac_Yil,@Arac_Takas,@Arac_Kimden,@Arac_Renk,@Arac_Cekis,@Arac_Durum,@Arac_Fiyat,@Arac_Beygir,@Arac_Motor_Hacim_Cc,@Randevulu
     );
-    SELECT CAST(SCOPE_IDENTITY() AS INT) AS NewId;
+    DECLARE @NewId INT = CAST(SCOPE_IDENTITY() AS INT);
+    EXEC dbo.sp_Arac_Plaka_Upsert @Satis_id = @NewId, @Plaka_No = @Plaka_No;
+    SELECT @NewId AS Satis_id;
 END
 
 GO
@@ -1928,11 +2219,9 @@ END
 GO
 SET ANSI_NULLS ON
 GO
-SET QUOTED_IDENTIFIER OFF
+SET QUOTED_IDENTIFIER ON
 GO
-
-/* App helper SPs (no inline SQL needed in C#) */
-CREATE   PROCEDURE [dbo].[sp_Arac_Satis_SelectDetay]
+CREATE   PROCEDURE dbo.sp_Arac_Satis_SelectDetay
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -1942,9 +2231,10 @@ END
 GO
 SET ANSI_NULLS ON
 GO
-SET QUOTED_IDENTIFIER OFF
+SET QUOTED_IDENTIFIER ON
 GO
-CREATE   PROCEDURE [dbo].[sp_Arac_Satis_SelectDetayById]
+
+CREATE   PROCEDURE dbo.sp_Arac_Satis_SelectDetayById
     @Satis_id INT
 AS
 BEGIN
@@ -2005,10 +2295,10 @@ END
 GO
 SET ANSI_NULLS ON
 GO
-SET QUOTED_IDENTIFIER OFF
+SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE   PROCEDURE [dbo].[sp_Arac_Satis_SelectRandevusuz]
+CREATE   PROCEDURE dbo.sp_Arac_Satis_SelectRandevusuz
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -2038,8 +2328,9 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-CREATE   PROCEDURE [dbo].[sp_Arac_Satis_Update]
-    @Satis_id int,
+
+CREATE   PROCEDURE dbo.sp_Arac_Satis_Update
+    @Satis_id INT,
     @Arac_Marka int,
     @Arac_Model nvarchar(50),
     @Arac_Vites int,
@@ -2055,10 +2346,11 @@ CREATE   PROCEDURE [dbo].[sp_Arac_Satis_Update]
     @Arac_Renk int,
     @Arac_Cekis int,
     @Arac_Durum int,
-    @Arac_Fiyat decimal(12, 0),
+    @Arac_Fiyat decimal(12,0),
     @Arac_Beygir int,
     @Arac_Motor_Hacim_Cc int,
-    @Randevulu nvarchar(200)
+    @Randevulu nvarchar(200),
+    @Plaka_No nvarchar(20) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -2083,7 +2375,8 @@ BEGIN
         [Arac_Beygir] = @Arac_Beygir,
         [Arac_Motor_Hacim_Cc] = @Arac_Motor_Hacim_Cc,
         [Randevulu] = @Randevulu
-    WHERE [Satis_id] = @Satis_id;
+    WHERE Satis_id = @Satis_id;
+    EXEC dbo.sp_Arac_Plaka_Upsert @Satis_id = @Satis_id, @Plaka_No = @Plaka_No;
 END
 
 GO
@@ -2456,6 +2749,31 @@ BEGIN
 END
 
 GO
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
