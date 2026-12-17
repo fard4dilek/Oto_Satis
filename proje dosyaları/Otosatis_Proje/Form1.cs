@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
@@ -165,9 +165,71 @@ Path.Combine(Application.StartupPath, "arka_plan.png")
             OkunabilirlikAyarlariniUygula(pnl);
         }
 
-        private void OkunabilirlikAyarlariniUygula(Control parent)
+                private void DataGridViewAyarla(DataGridView dgv, string tema = "varsayilan")
         {
-            foreach (Control ctrl in parent.Controls)
+            if (dgv == null) return;
+
+            Color arka = Color.FromArgb(234, 242, 249);
+            Color grid = Color.FromArgb(203, 213, 225);
+            Color baslik = Color.FromArgb(30, 64, 110);
+            Color satir = Color.FromArgb(248, 251, 255);
+            Color altSatir = Color.FromArgb(226, 236, 247);
+            Color secim = Color.FromArgb(59, 130, 246);
+            Color yazi = Color.FromArgb(30, 41, 59);
+
+            switch ((tema ?? "").ToLowerInvariant())
+            {
+                case "rapor":
+                    arka = Color.FromArgb(236, 248, 244); grid = Color.FromArgb(183, 225, 207); baslik = Color.FromArgb(22, 101, 78);
+                    satir = Color.FromArgb(248, 252, 250); altSatir = Color.FromArgb(229, 244, 237); secim = Color.FromArgb(45, 156, 120); yazi = Color.FromArgb(24, 48, 42); break;
+                case "hareket":
+                    arka = Color.FromArgb(238, 244, 251); grid = Color.FromArgb(196, 214, 236); baslik = Color.FromArgb(35, 72, 125);
+                    satir = Color.FromArgb(249, 251, 254); altSatir = Color.FromArgb(229, 238, 248); secim = Color.FromArgb(58, 110, 170); yazi = Color.FromArgb(28, 44, 72); break;
+                case "takas":
+                    arka = Color.FromArgb(250, 246, 238); grid = Color.FromArgb(226, 210, 182); baslik = Color.FromArgb(112, 74, 42);
+                    satir = Color.FromArgb(253, 250, 245); altSatir = Color.FromArgb(244, 236, 222); secim = Color.FromArgb(176, 122, 70); yazi = Color.FromArgb(62, 44, 28); break;
+                case "hasar":
+                    arka = Color.FromArgb(251, 242, 242); grid = Color.FromArgb(232, 202, 202); baslik = Color.FromArgb(132, 52, 52);
+                    satir = Color.FromArgb(253, 248, 248); altSatir = Color.FromArgb(246, 234, 234); secim = Color.FromArgb(184, 92, 92); yazi = Color.FromArgb(66, 34, 34); break;
+                case "randevu":
+                    arka = Color.FromArgb(244, 243, 250); grid = Color.FromArgb(214, 208, 236); baslik = Color.FromArgb(78, 58, 128);
+                    satir = Color.FromArgb(251, 250, 253); altSatir = Color.FromArgb(238, 235, 247); secim = Color.FromArgb(122, 96, 176); yazi = Color.FromArgb(44, 36, 72); break;
+                case "satis":
+                    arka = Color.FromArgb(240, 246, 250); grid = Color.FromArgb(198, 218, 232); baslik = Color.FromArgb(38, 86, 120);
+                    satir = Color.FromArgb(248, 251, 253); altSatir = Color.FromArgb(231, 241, 248); secim = Color.FromArgb(62, 126, 164); yazi = Color.FromArgb(24, 46, 62); break;
+            }
+
+            dgv.BackgroundColor = arka;
+            dgv.BorderStyle = BorderStyle.None;
+            dgv.GridColor = grid;
+            dgv.EnableHeadersVisualStyles = false;
+            dgv.ColumnHeadersDefaultCellStyle.BackColor = baslik;
+            dgv.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgv.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            dgv.ColumnHeadersDefaultCellStyle.SelectionBackColor = baslik;
+            dgv.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.White;
+            dgv.ColumnHeadersHeight = 34;
+            dgv.DefaultCellStyle.BackColor = satir;
+            dgv.DefaultCellStyle.ForeColor = yazi;
+            dgv.DefaultCellStyle.SelectionBackColor = secim;
+            dgv.DefaultCellStyle.SelectionForeColor = Color.White;
+            dgv.DefaultCellStyle.Font = new Font("Segoe UI", 9F);
+            dgv.AlternatingRowsDefaultCellStyle.BackColor = altSatir;
+            dgv.AlternatingRowsDefaultCellStyle.ForeColor = yazi;
+            dgv.RowTemplate.Height = 30;
+            dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgv.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+            dgv.RowHeadersVisible = false;
+            dgv.AllowUserToResizeRows = false;
+            dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgv.MultiSelect = false;
+            dgv.ReadOnly = true;
+            dgv.AllowUserToAddRows = false;
+            dgv.AllowUserToDeleteRows = false;
+        }
+        private void OkunabilirlikAyarlariniUygula(Control kok)
+        {
+            foreach (Control ctrl in kok.Controls)
             {
                 if (ctrl is Label lbl) { lbl.BackColor = Color.Transparent; lbl.ForeColor = Color.White; }
                 else if (ctrl is GroupBox gb) { gb.BackColor = Color.FromArgb(24, 52, 94); gb.ForeColor = Color.White; }
@@ -180,19 +242,13 @@ Path.Combine(Application.StartupPath, "arka_plan.png")
                 }
                 else if (ctrl is DataGridView dgv)
                 {
-                    dgv.BackgroundColor = Color.FromArgb(241, 245, 249);
-                    dgv.ForeColor = Color.FromArgb(15, 23, 42);
-                    dgv.DefaultCellStyle.BackColor = Color.White;
-                    dgv.DefaultCellStyle.ForeColor = Color.FromArgb(15, 23, 42);
-                    dgv.DefaultCellStyle.SelectionBackColor = Color.FromArgb(37, 99, 235);
-                    dgv.DefaultCellStyle.SelectionForeColor = Color.White;
+                    DataGridViewAyarla(dgv);
                 }
 
                 if (ctrl.HasChildren) OkunabilirlikAyarlariniUygula(ctrl);
             }
         }
-
-        private void Form1_Resize(object sender, EventArgs e)
+private void Form1_Resize(object sender, EventArgs e)
         {
             if (this.WindowState == FormWindowState.Minimized) return;
 
@@ -403,13 +459,14 @@ WHERE Takas_id = @Id;", baglanti))
             {
                 Name = "dgvTakasTeklifleri",
                 Location = new Point(12, 42),
-                Size = new Size(776, 132),
+                Size = new Size(1155, 220),
                 ReadOnly = true,
                 AllowUserToAddRows = false,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 MultiSelect = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
             };
+            DataGridViewAyarla(dgvTakasTeklifleri, "takas");
             dgvTakasTeklifleri.CellClick += dgvTakasTeklifleri_CellClick;
 
             lblTakasDurumBilgi = new Label
@@ -418,7 +475,7 @@ WHERE Takas_id = @Id;", baglanti))
                 ForeColor = Color.White,
                 Font = new Font("Microsoft Sans Serif", 8.5F, FontStyle.Bold),
                 AutoSize = true,
-                Location = new Point(14, 179)
+                Location = new Point(14, 267)
             };
 
             lblTakasSeciliKayit = new Label
@@ -427,10 +484,10 @@ WHERE Takas_id = @Id;", baglanti))
                 ForeColor = Color.White,
                 Font = new Font("Microsoft Sans Serif", 8.5F, FontStyle.Bold),
                 AutoSize = true,
-                Location = new Point(14, 196)
+                Location = new Point(14, 284)
             };
 
-            int solLblX = 14, solCtlX = 122, sagLblX = 408, sagCtlX = 520, startY = 216, stepY = 25;
+            int solLblX = 14, solCtlX = 122, sagLblX = 408, sagCtlX = 520, startY = 304, stepY = 25;
 
             var lblIstenen = new Label { Text = "İstenen İlan:", ForeColor = Color.White, Location = new Point(solLblX, startY + stepY * 0 + 3), Size = new Size(104, 20) };
             cmbTakasIstenenArac = new ComboBox { Location = new Point(solCtlX, startY + stepY * 0), Size = new Size(270, 21), DropDownStyle = ComboBoxStyle.DropDownList };
@@ -851,13 +908,14 @@ WHERE s.Arac_Kilometre = 0;", baglanti))
             {
                 Name = "dgvHasarAraclar",
                 Location = new Point(12, 42),
-                Size = new Size(776, 185),
+                Size = new Size(1155, 280),
                 ReadOnly = true,
                 AllowUserToAddRows = false,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 MultiSelect = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
             };
+            DataGridViewAyarla(dgvHasarAraclar, "hasar");
             dgvHasarAraclar.CellClick += dgvHasarAraclar_CellClick;
 
             lblHasarSeciliArac = new Label
@@ -866,25 +924,25 @@ WHERE s.Arac_Kilometre = 0;", baglanti))
                 ForeColor = Color.White,
                 Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold),
                 AutoSize = true,
-                Location = new Point(15, 234)
+                Location = new Point(15, 329)
             };
 
-            txtHasarMarka = MetinEkle(hasarPanel, "Marka:", 15, 115, 258, "", 90, 215, 21);
-            txtHasarModel = MetinEkle(hasarPanel, "Model:", 345, 445, 258, "", 90, 215, 21);
+            txtHasarMarka = MetinEkle(hasarPanel, "Marka:", 15, 115, 353, "", 90, 215, 21);
+            txtHasarModel = MetinEkle(hasarPanel, "Model:", 345, 445, 353, "", 90, 215, 21);
 
-            var lblAgir = new Label { Text = "Ağır Hasar:", ForeColor = Color.White, Location = new Point(15, 288), Size = new Size(90, 20) };
+            var lblAgir = new Label { Text = "Ağır Hasar:", ForeColor = Color.White, Location = new Point(15, 383), Size = new Size(90, 20) };
 
-            cmbHasarAgirKaydi = new ComboBox { Location = new Point(115, 285), Size = new Size(120, 21), DropDownStyle = ComboBoxStyle.DropDownList };
+            cmbHasarAgirKaydi = new ComboBox { Location = new Point(115, 380), Size = new Size(120, 21), DropDownStyle = ComboBoxStyle.DropDownList };
             cmbHasarAgirKaydi.Items.AddRange(new object[] { "Hayır", "Evet" });
             cmbHasarAgirKaydi.SelectedIndex = 0;
 
-            txtHasarTramer = MetinEkle(hasarPanel, "Tramer (TL):", 345, 445, 285, "0", 90, 215, 21);
-            txtHasarAciklama = MetinEkle(hasarPanel, "Hasar Açıklaması:", 15, 115, 312, "", 95, 545, 22);
+            txtHasarTramer = MetinEkle(hasarPanel, "Tramer (TL):", 345, 445, 380, "0", 90, 215, 21);
+            txtHasarAciklama = MetinEkle(hasarPanel, "Hasar Açıklaması:", 15, 115, 407, "", 95, 545, 22);
 
-            btnEksperKaydet = new Button { Text = "Eksper Sonucu Ekle/Güncelle", Location = new Point(115, 342), Size = new Size(215, 28) };
+            btnEksperKaydet = new Button { Text = "Eksper Sonucu Ekle/Güncelle", Location = new Point(115, 440), Size = new Size(215, 28) };
             btnEksperKaydet.Click += btnEksperKaydet_Click;
 
-            btnHasarSorgula = new Button { Text = "Hasar Sorgula", Location = new Point(345, 342), Size = new Size(215, 28) };
+            btnHasarSorgula = new Button { Text = "Hasar Sorgula", Location = new Point(345, 440), Size = new Size(215, 28) };
             btnHasarSorgula.Click += btnHasarSorgula_Click;
 
             hasarPanel.Controls.AddRange(new Control[] {
@@ -1223,19 +1281,20 @@ ORDER BY h.Hasar_id DESC;";
             dgvKaldirIlanlar = new DataGridView
             {
                 Location = new Point(12, 42),
-                Size = new Size(776, 165),
+                Size = new Size(1155, 430),
                 ReadOnly = true,
                 AllowUserToAddRows = false,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 MultiSelect = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
             };
+            DataGridViewAyarla(dgvKaldirIlanlar, "satis");
             dgvKaldirIlanlar.CellClick += dgvKaldirIlanlar_CellClick;
 
-            var lblSatisId = new Label { Text = "İlan ID (Satis_id):", ForeColor = Color.White, Location = new Point(165, 222), Size = new Size(125, 20) };
-            txtSilSatisId = new TextBox { Location = new Point(295, 219), Size = new Size(125, 23) };
+            var lblSatisId = new Label { Text = "İlan ID (Satis_id):", ForeColor = Color.White, Location = new Point(165, 492), Size = new Size(125, 20), Anchor = AnchorStyles.Bottom | AnchorStyles.Left };
+            txtSilSatisId = new TextBox { Location = new Point(295, 489), Size = new Size(125, 23), Anchor = AnchorStyles.Bottom | AnchorStyles.Left };
 
-            btnIlanKaldir = new Button { Text = "İlanı Kaldır", Location = new Point(430, 218), Size = new Size(185, 25) };
+            btnIlanKaldir = new Button { Text = "İlanı Kaldır", Location = new Point(430, 488), Size = new Size(185, 25), Anchor = AnchorStyles.Bottom | AnchorStyles.Left };
             btnIlanKaldir.Click += btnIlanKaldir_Click;
 
             lblSilOnizleme = new Label
@@ -1244,9 +1303,10 @@ ORDER BY h.Hasar_id DESC;";
                 ForeColor = Color.White,
                 BackColor = Color.FromArgb(25, 65, 120),
                 BorderStyle = BorderStyle.FixedSingle,
-                Location = new Point(165, 254),
+                Location = new Point(165, 522),
                 Size = new Size(450, 68),
-                Padding = new Padding(8)
+                Padding = new Padding(8),
+                Anchor = AnchorStyles.Bottom | AnchorStyles.Left
             };
 
             ilanKaldirPanel.Controls.AddRange(new Control[] {
@@ -1277,16 +1337,17 @@ btnKaldirGeri, lblBaslik, dgvKaldirIlanlar, lblSatisId, txtSilSatisId, btnIlanKa
             dgvGuncelleIlanlar = new DataGridView
             {
                 Location = new Point(12, 42),
-                Size = new Size(776, 115),
+                Size = new Size(1155, 200),
                 ReadOnly = true,
                 AllowUserToAddRows = false,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 MultiSelect = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
             };
+            DataGridViewAyarla(dgvGuncelleIlanlar, "satis");
             dgvGuncelleIlanlar.CellClick += dgvGuncelleIlanlar_CellClick;
 
-            int solLblX = 15, solCtlX = 115, sagLblX = 405, sagCtlX = 505, startY = 165, stepY = 25;
+            int solLblX = 15, solCtlX = 115, sagLblX = 405, sagCtlX = 505, startY = 250, stepY = 25;
 
             cmbGuncelleMarka = SecimEkle(ilanGuncellePanel, "Marka:", solLblX, solCtlX, startY + stepY * 0, 95, 165, 21);
             txtGuncelleModel = MetinEkle(ilanGuncellePanel, "Model:", solLblX, solCtlX, startY + stepY * 1, "", 95, 165, 21);
@@ -1334,7 +1395,7 @@ btnGuncelleGeri, lblBaslik, lblSeciliSatisId, dgvGuncelleIlanlar, btnGuncelleKay
             var lblRandevuluBaslik = new Label
             {
                 Name = "lblRandevuluAraclar",
-                Text = "Randevulu Araçlar",
+                Text = "Randevulu Araclar",
                 ForeColor = Color.White,
                 Font = new Font("Microsoft Sans Serif", 10F, FontStyle.Bold),
                 AutoSize = true,
@@ -1345,58 +1406,62 @@ btnGuncelleGeri, lblBaslik, lblSeciliSatisId, dgvGuncelleIlanlar, btnGuncelleKay
             {
                 Name = "RandevuluAraclar",
                 Location = new Point(12, 38),
-                Size = new Size(776, 92),
+                Size = new Size(1160, 165),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 ReadOnly = true,
                 AllowUserToAddRows = false,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 MultiSelect = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
             };
+            DataGridViewAyarla(dgvRandevuluAraclar, "randevu");
             dgvRandevuluAraclar.CellClick += dgvRandevuluAraclar_CellClick;
 
             var lblRandevusuzBaslik = new Label
             {
                 Name = "lblRandevusuzAraclar",
-                Text = "Randevusuz Araçlar",
+                Text = "Randevusuz Araclar",
                 ForeColor = Color.White,
                 Font = new Font("Microsoft Sans Serif", 10F, FontStyle.Bold),
                 AutoSize = true,
-                Location = new Point(12, 134)
+                Location = new Point(12, 214)
             };
 
             dgvRandevusuzAraclar = new DataGridView
             {
                 Name = "RandevusuzAraclar",
-                Location = new Point(12, 154),
-                Size = new Size(776, 92),
+                Location = new Point(12, 236),
+                Size = new Size(1160, 165),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 ReadOnly = true,
                 AllowUserToAddRows = false,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 MultiSelect = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
             };
+            DataGridViewAyarla(dgvRandevusuzAraclar, "randevu");
             dgvRandevusuzAraclar.CellClick += dgvRandevusuzAraclar_CellClick;
 
             lblRandevuSeciliArac = new Label
             {
-                Text = "Seçili Araç: Yok",
+                Text = "Secili Arac: Yok",
                 ForeColor = Color.White,
                 Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold),
                 AutoSize = true,
-                Location = new Point(15, 251)
+                Location = new Point(15, 412)
             };
 
-            txtRandevuAdSoyad = MetinEkle(randevuPanel, "İsim Soyisim:", 15, 105, 272, "", 85, 235, 21);
-            txtRandevuTelefon = MetinEkle(randevuPanel, "İletişim No:", 355, 435, 272, "", 75, 165, 21);
-            txtRandevuNotu = MetinEkle(randevuPanel, "Randevu Notu:", 15, 105, 299, "", 85, 495, 21);
+            txtRandevuAdSoyad = MetinEkle(randevuPanel, "Isim Soyisim:", 15, 120, 438, "", 100, 260, 23);
+            txtRandevuTelefon = MetinEkle(randevuPanel, "Iletisim No:", 400, 500, 438, "", 95, 190, 23);
+            txtRandevuNotu = MetinEkle(randevuPanel, "Randevu Notu:", 15, 120, 468, "", 100, 570, 23);
 
-            btnRandevuOlustur = new Button { Text = "Randevu Oluştur", Location = new Point(15, 326), Size = new Size(165, 26) };
+            btnRandevuOlustur = new Button { Text = "Randevu Olustur", Location = new Point(15, 500), Size = new Size(165, 30) };
             btnRandevuOlustur.Click += btnRandevuOlustur_Click;
 
-            btnRandevuGuncelle = new Button { Text = "Randevu Güncelle", Location = new Point(190, 326), Size = new Size(165, 26) };
+            btnRandevuGuncelle = new Button { Text = "Randevu Guncelle", Location = new Point(190, 500), Size = new Size(165, 30) };
             btnRandevuGuncelle.Click += btnRandevuGuncelle_Click;
 
-            btnRandevuSil = new Button { Text = "Randevu Sil", Location = new Point(365, 326), Size = new Size(165, 26) };
+            btnRandevuSil = new Button { Text = "Randevu Sil", Location = new Point(365, 500), Size = new Size(165, 30) };
             btnRandevuSil.Click += btnRandevuSil_Click;
 
             randevuPanel.Controls.AddRange(new Control[] {
@@ -2216,15 +2281,15 @@ WHERE Satis_id = @Satis_id";
             dgvRapor = new DataGridView
             {
                 Location = new Point(15, 82),
-                Size = new Size(960, 540),
-                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
+                Size = new Size(1160, 640),
                 ReadOnly = true,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
                 AllowUserToAddRows = false,
                 AllowUserToDeleteRows = false,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 MultiSelect = false
             };
+            DataGridViewAyarla(dgvRapor);
 
             raporPanel.Controls.AddRange(new Control[] { btnGeri, lblBaslik, lblSecim, cmbRaporTuru, btnGoster, dgvRapor });
             this.Controls.Add(raporPanel);
@@ -2302,7 +2367,6 @@ WHERE Satis_id = @Satis_id";
             {
                 Location = new Point(15, 68),
                 Size = new Size(960, 555),
-                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
                 ReadOnly = true,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells,
                 AllowUserToAddRows = false,
@@ -2310,6 +2374,7 @@ WHERE Satis_id = @Satis_id";
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 MultiSelect = false
             };
+            DataGridViewAyarla(dgvHareketler, "hareket");
 
             hareketPanel.Controls.AddRange(new Control[] { btnGeri, btnYenile, lblBaslik, lblBilgi, dgvHareketler });
             this.Controls.Add(hareketPanel);
