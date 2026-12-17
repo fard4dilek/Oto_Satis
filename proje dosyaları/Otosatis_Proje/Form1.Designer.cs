@@ -24,7 +24,6 @@ namespace Otosatis_Proje
             this.add = new System.Windows.Forms.Button();
             this.check = new System.Windows.Forms.Button();
             this.update = new System.Windows.Forms.Button();
-            this.delete = new System.Windows.Forms.Button();
             this.mainpanel = new System.Windows.Forms.Panel();
             this.textBox1 = new System.Windows.Forms.TextBox();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
@@ -32,7 +31,8 @@ namespace Otosatis_Proje
             this.stock = new System.Windows.Forms.Button();
             this.date = new System.Windows.Forms.Button();
             this.sales = new System.Windows.Forms.Button();
-            this.hareket = new System.Windows.Forms.Button();
+            this.hareket = new System.Windows.Forms.Button();
+
             this.rapor = new System.Windows.Forms.Button();
             this.ilanpanel.SuspendLayout();
             this.mainpanel.SuspendLayout();
@@ -46,7 +46,6 @@ namespace Otosatis_Proje
             this.ilanpanel.Controls.Add(this.add);
             this.ilanpanel.Controls.Add(this.check);
             this.ilanpanel.Controls.Add(this.update);
-            this.ilanpanel.Controls.Add(this.delete);
             this.ilanpanel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.ilanpanel.Location = new System.Drawing.Point(0, 0);
             this.ilanpanel.Name = "ilanpanel";
@@ -55,7 +54,7 @@ namespace Otosatis_Proje
             // 
             // all
             // 
-            this.all.Location = new System.Drawing.Point(277, 304);
+            this.all.Location = new System.Drawing.Point(277, 258);
             this.all.Name = "all";
             this.all.Size = new System.Drawing.Size(239, 23);
             this.all.TabIndex = 5;
@@ -86,7 +85,7 @@ namespace Otosatis_Proje
             // 
             // check
             // 
-            this.check.Location = new System.Drawing.Point(277, 258);
+            this.check.Location = new System.Drawing.Point(277, 212);
             this.check.Name = "check";
             this.check.Size = new System.Drawing.Size(239, 23);
             this.check.TabIndex = 3;
@@ -96,23 +95,13 @@ namespace Otosatis_Proje
             // 
             // update
             // 
-            this.update.Location = new System.Drawing.Point(277, 212);
+            this.update.Location = new System.Drawing.Point(277, 166);
             this.update.Name = "update";
             this.update.Size = new System.Drawing.Size(239, 23);
             this.update.TabIndex = 2;
             this.update.Text = "Mevcut İlanı Güncelle";
             this.update.UseVisualStyleBackColor = true;
             this.update.Click += new System.EventHandler(this.update_Click);
-            // 
-            // delete
-            // 
-            this.delete.Location = new System.Drawing.Point(277, 166);
-            this.delete.Name = "delete";
-            this.delete.Size = new System.Drawing.Size(239, 23);
-            this.delete.TabIndex = 1;
-            this.delete.Text = "İlan Kaldır";
-            this.delete.UseVisualStyleBackColor = true;
-            this.delete.Click += new System.EventHandler(this.delete_Click);
             // 
             // mainpanel
             // 
@@ -141,7 +130,8 @@ namespace Otosatis_Proje
             this.groupBox1.Controls.Add(this.tramer);
             this.groupBox1.Controls.Add(this.stock);
             this.groupBox1.Controls.Add(this.date);
-            this.groupBox1.Controls.Add(this.rapor);
+            this.groupBox1.Controls.Add(this.rapor);
+
             this.groupBox1.Controls.Add(this.hareket);
             this.groupBox1.Controls.Add(this.sales);
             this.groupBox1.Location = new System.Drawing.Point(188, 99);
@@ -235,12 +225,12 @@ namespace Otosatis_Proje
         private Button stock;
         private Button date;
         private Button sales;
-        private Button hareket;
+        private Button hareket;
+
         private Button rapor;
         private Panel ilanpanel;
         private Button check;
         private Button update;
-        private Button delete;
         private Button add;
         private Button geri;
         private Button all;

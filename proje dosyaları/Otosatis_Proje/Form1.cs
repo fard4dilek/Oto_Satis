@@ -24,11 +24,6 @@ namespace Otosatis_Proje
         private TextBox txtModel, txtKm, txtYil, txtFiyat, txtBeygir, txtMotorCc;
         private Button btnKaydet, btnEkleGeri;
 
-        private Panel ilanKaldirPanel;
-        private DataGridView dgvKaldirIlanlar;
-        private TextBox txtSilSatisId;
-        private Label lblSilOnizleme;
-        private Button btnIlanKaldir, btnKaldirGeri;
 
         private Panel ilanGuncellePanel;
         private DataGridView dgvGuncelleIlanlar;
@@ -65,6 +60,12 @@ namespace Otosatis_Proje
         private DataGridView dgvHareketler;
         private DataGridView dgvRapor;
         private ComboBox cmbTakasIstenenArac, cmbTakasTuru, cmbTakasDurumu, cmbRaporTuru;
+        private Panel tumIlanlarPanel;
+        private DataGridView dgvTumIlanlar;
+        private DataTable _tumIlanlarDt;
+        private TextBox txtTumIlanAra, txtFiltreModel, txtFiyatMin, txtFiyatMax, txtYilMin, txtYilMax, txtKmMin, txtKmMax;
+        private ComboBox cmbFiltreMarka, cmbFiltreDurum, cmbFiltreYakit, cmbFiltreVites, cmbFiltreKaroseri;
+        private Label lblTumIlanSayisi;
         private TextBox txtTakasMusteriAdSoyad, txtTakasTelefon, txtTakasMusteriArac, txtTakasMusteriYil, txtTakasMusteriKM, txtTakasUsteFiyat, txtTakasAciklama;
         private Label lblTakasSeciliKayit, lblTakasDurumBilgi;
         private Button btnTakasEkle, btnTakasGuncelle, btnTakasSil, btnTakasTemizle, btnTakasGeri;
@@ -75,7 +76,7 @@ namespace Otosatis_Proje
             InitializeComponent();
             _arkaPlanGorseli = ArkaPlanResminiGetir();
 
-            IlanEklePaneliOlustur(); IlanKaldirPaneliOlustur(); IlanGuncellePaneliOlustur();
+            IlanEklePaneliOlustur(); IlanGuncellePaneliOlustur();
             RandevuPaneliOlustur(); HasarPaneliOlustur(); TakasPaneliOlustur(); HareketPaneliOlustur(); RaporPaneliOlustur();
 
             GorselVeYerlesimAyarlariniUygula();
@@ -1262,60 +1263,6 @@ ORDER BY h.Hasar_id DESC;";
             this.Controls.Add(ilanEklePanel);
         }
 
-        private void IlanKaldirPaneliOlustur()
-        {
-            ilanKaldirPanel = new Panel { Name = "ilanKaldirPanel", Dock = DockStyle.Fill, BackColor = Color.FromArgb(18, 42, 78), Visible = false };
-
-            btnKaldirGeri = new Button { Text = "geri", Size = new Size(75, 23), Location = new Point(12, 12) };
-            btnKaldirGeri.Click += btnGeri_Click;
-
-            var lblBaslik = new Label
-            {
-                Text = "İlan Kaldır",
-                ForeColor = Color.White,
-                Font = new Font("Microsoft Sans Serif", 13F, FontStyle.Bold),
-                AutoSize = true,
-                Location = new Point(100, 12)
-            };
-
-            dgvKaldirIlanlar = new DataGridView
-            {
-                Location = new Point(12, 42),
-                Size = new Size(1155, 430),
-                ReadOnly = true,
-                AllowUserToAddRows = false,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                MultiSelect = false,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
-            };
-            DataGridViewAyarla(dgvKaldirIlanlar, "satis");
-            dgvKaldirIlanlar.CellClick += dgvKaldirIlanlar_CellClick;
-
-            var lblSatisId = new Label { Text = "İlan ID (Satis_id):", ForeColor = Color.White, Location = new Point(165, 492), Size = new Size(125, 20), Anchor = AnchorStyles.Bottom | AnchorStyles.Left };
-            txtSilSatisId = new TextBox { Location = new Point(295, 489), Size = new Size(125, 23), Anchor = AnchorStyles.Bottom | AnchorStyles.Left };
-
-            btnIlanKaldir = new Button { Text = "İlanı Kaldır", Location = new Point(430, 488), Size = new Size(185, 25), Anchor = AnchorStyles.Bottom | AnchorStyles.Left };
-            btnIlanKaldir.Click += btnIlanKaldir_Click;
-
-            lblSilOnizleme = new Label
-            {
-                Text = "Yukarıdaki listeden bir ilana tıkla veya İlan ID girip kaldır.",
-                ForeColor = Color.White,
-                BackColor = Color.FromArgb(25, 65, 120),
-                BorderStyle = BorderStyle.FixedSingle,
-                Location = new Point(165, 522),
-                Size = new Size(450, 68),
-                Padding = new Padding(8),
-                Anchor = AnchorStyles.Bottom | AnchorStyles.Left
-            };
-
-            ilanKaldirPanel.Controls.AddRange(new Control[] {
-btnKaldirGeri, lblBaslik, dgvKaldirIlanlar, lblSatisId, txtSilSatisId, btnIlanKaldir, lblSilOnizleme
-});
-
-            this.Controls.Add(ilanKaldirPanel);
-        }
-
         private void IlanGuncellePaneliOlustur()
         {
             ilanGuncellePanel = new Panel { Name = "ilanGuncellePanel", Dock = DockStyle.Fill, BackColor = Color.FromArgb(18, 42, 78), Visible = false };
@@ -1372,14 +1319,22 @@ btnKaldirGeri, lblBaslik, dgvKaldirIlanlar, lblSatisId, txtSilSatisId, btnIlanKa
 
             btnGuncelleKaydet = new Button
             {
-                Text = "Seçili İlanı Güncelle",
+                Text = "Secili Ilani Guncelle",
                 Location = new Point(sagCtlX, startY + stepY * 9 - 2),
                 Size = new Size(165, 24)
             };
             btnGuncelleKaydet.Click += btnGuncelleKaydet_Click;
 
+            var btnGuncelleSil = new Button
+            {
+                Text = "Secili Ilani Kaldir",
+                Location = new Point(sagCtlX + 175, startY + stepY * 9 - 2),
+                Size = new Size(150, 24)
+            };
+            btnGuncelleSil.Click += btnGuncelleIlanSil_Click;
+
             ilanGuncellePanel.Controls.AddRange(new Control[] {
-btnGuncelleGeri, lblBaslik, lblSeciliSatisId, dgvGuncelleIlanlar, btnGuncelleKaydet
+btnGuncelleGeri, lblBaslik, lblSeciliSatisId, dgvGuncelleIlanlar, btnGuncelleKaydet, btnGuncelleSil
 });
 
             this.Controls.Add(ilanGuncellePanel);
@@ -1543,11 +1498,34 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
                 {
                     baglanti.Open();
 
-                    using (var daRandevulu = new SqlDataAdapter("SELECT * FROM dbo.Arac_Randevu ORDER BY Arac_Randevu_id DESC", baglanti))
+                    using (var daRandevulu = new SqlDataAdapter(@"
+SELECT
+    ar.Arac_Randevu_id,
+    ar.Satis_id,
+    ar.Musteri_id,
+    ar.Randevu_id,
+    ISNULL(m.MarkaAdi, ar.Arac_Marka) AS Marka,
+    ar.Arac_Model AS Model,
+    ar.Arac_Yil AS Yil,
+    ar.Musteri_Ad_Soyad,
+    ar.Iletisim_No,
+    ar.Randevu_Notu,
+    ar.Randevu_Tarihi
+FROM dbo.Arac_Randevu ar
+LEFT JOIN dbo.Arac_Marka m ON TRY_CONVERT(int, ar.Arac_Marka) = m.Marka_id
+ORDER BY ar.Arac_Randevu_id DESC", baglanti))
                     {
                         var dtRandevulu = new DataTable();
                         daRandevulu.Fill(dtRandevulu);
                         dgvRandevuluAraclar.DataSource = dtRandevulu;
+                        if (dgvRandevuluAraclar.Columns.Contains("Arac_Randevu_id")) dgvRandevuluAraclar.Columns["Arac_Randevu_id"].HeaderText = "Randevu ID";
+                        if (dgvRandevuluAraclar.Columns.Contains("Satis_id")) dgvRandevuluAraclar.Columns["Satis_id"].HeaderText = "Ilan ID";
+                        if (dgvRandevuluAraclar.Columns.Contains("Musteri_id")) dgvRandevuluAraclar.Columns["Musteri_id"].Visible = false;
+                        if (dgvRandevuluAraclar.Columns.Contains("Randevu_id")) dgvRandevuluAraclar.Columns["Randevu_id"].Visible = false;
+                        if (dgvRandevuluAraclar.Columns.Contains("Musteri_Ad_Soyad")) dgvRandevuluAraclar.Columns["Musteri_Ad_Soyad"].HeaderText = "Musteri";
+                        if (dgvRandevuluAraclar.Columns.Contains("Iletisim_No")) dgvRandevuluAraclar.Columns["Iletisim_No"].HeaderText = "Iletisim";
+                        if (dgvRandevuluAraclar.Columns.Contains("Randevu_Notu")) dgvRandevuluAraclar.Columns["Randevu_Notu"].HeaderText = "Not";
+                        if (dgvRandevuluAraclar.Columns.Contains("Randevu_Tarihi")) dgvRandevuluAraclar.Columns["Randevu_Tarihi"].HeaderText = "Tarih";
                     }
 
                     using (var daRandevusuz = new SqlDataAdapter(@"
@@ -1581,8 +1559,8 @@ ORDER BY v.Satis_id DESC", baglanti))
             _guncellenecekRandevuId = _silinecekRandevuId;
             _guncellenecekSatisId = _silinecekSatisId;
 
-            string marka = r.Cells["Arac_Marka"].Value?.ToString() ?? "";
-            string model = r.Cells["Arac_Model"].Value?.ToString() ?? "";
+            string marka = (dgvRandevuluAraclar.Columns.Contains("Marka") ? r.Cells["Marka"].Value?.ToString() : r.Cells["Arac_Marka"].Value?.ToString()) ?? "";
+            string model = (dgvRandevuluAraclar.Columns.Contains("Model") ? r.Cells["Model"].Value?.ToString() : r.Cells["Arac_Model"].Value?.ToString()) ?? "";
             string adSoyad = r.Cells["Musteri_Ad_Soyad"].Value?.ToString() ?? "";
             string tel = r.Cells["Iletisim_No"].Value?.ToString() ?? "";
             string notu = r.Cells["Randevu_Notu"].Value?.ToString() ?? "";
@@ -1953,32 +1931,118 @@ WHERE Satis_id = @Id";
             }
         }
 
-        private void KaldirListesiniYukle()
+        private void Form1_Load(object sender, EventArgs e)
         {
-            try
-            {
-                using (var baglanti = new SqlConnection(_baglantiCumlesi))
-                using (var komut = new SqlCommand("SELECT * FROM dbo.vw_Arac_Satis_Detay", baglanti))
-                {
-                    var da = new SqlDataAdapter(komut);
-                    var dt = new DataTable();
-                    da.Fill(dt);
-                    dgvKaldirIlanlar.DataSource = dt;
-                }
-            }
-            catch (Exception ex) { MessageBox.Show("İlan listesi yüklenemedi: " + ex.Message); }
+            GorselVeYerlesimAyarlariniUygula();
+            ilanpanel.Visible = false; ilanEklePanel.Visible = false;
+            ilanGuncellePanel.Visible = false; randevuPanel.Visible = false; hasarPanel.Visible = false;
+            if (takasPanel != null) takasPanel.Visible = false;
+            if (hareketPanel != null) hareketPanel.Visible = false;
+            if (raporPanel != null) raporPanel.Visible = false;
+            if (tumIlanlarPanel != null) tumIlanlarPanel.Visible = false;
+            mainpanel.Visible = true; mainpanel.BringToFront();
+            _p = mainpanel;
+            PanelIceriginiOrtala(mainpanel);
         }
 
-        private void dgvKaldirIlanlar_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvGuncelleIlanlar_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
 
-            var idVal = dgvKaldirIlanlar.Rows[e.RowIndex].Cells["Satis_id"].Value;
+            var idVal = dgvGuncelleIlanlar.Rows[e.RowIndex].Cells["Satis_id"].Value;
             if (idVal == null || idVal == DBNull.Value) return;
 
-            txtSilSatisId.Text = idVal.ToString();
-            SilOnizlemeGetir(Convert.ToInt32(idVal));
+            IlanDetayiniFormaDoldur(Convert.ToInt32(idVal));
         }
+
+        private void btnKaydet_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtModel.Text))
+            { MessageBox.Show("Model alanı boş bırakılamaz."); return; }
+
+            if (cmbMarka.SelectedValue == null || cmbVites.SelectedValue == null || cmbYakit.SelectedValue == null ||
+            cmbKaroseri.SelectedValue == null || cmbHasar.SelectedValue == null || cmbSube.SelectedValue == null ||
+            cmbMensei.SelectedValue == null || cmbTakas.SelectedValue == null || cmbKimden.SelectedValue == null ||
+            cmbRenk.SelectedValue == null || cmbCekis.SelectedValue == null || cmbDurum.SelectedValue == null)
+            { MessageBox.Show("Tüm seçim kutularından değer seçildiğinden emin ol."); return; }
+
+            if (!int.TryParse(txtKm.Text.Trim(), out int km) ||
+            !int.TryParse(txtYil.Text.Trim(), out int yil) ||
+            !int.TryParse(txtBeygir.Text.Trim(), out int beygir) ||
+            !int.TryParse(txtMotorCc.Text.Trim(), out int motorCc) ||
+            !decimal.TryParse(txtFiyat.Text.Trim(), out decimal fiyat))
+            { MessageBox.Show("Yıl, KM, Beygir, Motor (CC) ve Fiyat alanlarına geçerli sayı gir."); return; }
+
+            if (!SayisalAlanlarGecerliMi(km, yil, beygir, motorCc, fiyat)) return;
+
+            string sql = @"
+INSERT INTO Arac_Satis
+(Arac_Marka, Arac_Model, Arac_Vites, Arac_Yakit, Arac_Karoseri, Hasar_Kaydi,
+Arac_konumu, Arac_Mensei, Arac_Kilometre, Arac_Yil, Arac_Takas, Arac_Kimden,
+Arac_Renk, Arac_Cekis, Arac_Durum, Arac_Fiyat, Arac_Beygir, Arac_Motor_Hacim_Cc, Randevulu)
+VALUES
+(@Arac_Marka, @Arac_Model, @Arac_Vites, @Arac_Yakit, @Arac_Karoseri, @Hasar_Kaydi,
+@Arac_konumu, @Arac_Mensei, @Arac_Kilometre, @Arac_Yil, @Arac_Takas, @Arac_Kimden,
+@Arac_Renk, @Arac_Cekis, @Arac_Durum, @Arac_Fiyat, @Arac_Beygir, @Arac_Motor_Hacim_Cc, @Randevulu);
+SELECT CAST(SCOPE_IDENTITY() AS INT);";
+
+            try
+            {
+                int yeniId;
+                using (var baglanti = new SqlConnection(_baglantiCumlesi))
+                using (var komut = new SqlCommand(sql, baglanti))
+                {
+                    komut.Parameters.Add("@Arac_Marka", SqlDbType.Int).Value = Convert.ToInt32(cmbMarka.SelectedValue);
+                    komut.Parameters.Add("@Arac_Model", SqlDbType.NVarChar, 100).Value = txtModel.Text.Trim();
+                    komut.Parameters.Add("@Arac_Vites", SqlDbType.Int).Value = Convert.ToInt32(cmbVites.SelectedValue);
+                    komut.Parameters.Add("@Arac_Yakit", SqlDbType.Int).Value = Convert.ToInt32(cmbYakit.SelectedValue);
+                    komut.Parameters.Add("@Arac_Karoseri", SqlDbType.Int).Value = Convert.ToInt32(cmbKaroseri.SelectedValue);
+                    komut.Parameters.Add("@Hasar_Kaydi", SqlDbType.Int).Value = Convert.ToInt32(cmbHasar.SelectedValue);
+                    komut.Parameters.Add("@Arac_konumu", SqlDbType.Int).Value = Convert.ToInt32(cmbSube.SelectedValue);
+                    komut.Parameters.Add("@Arac_Mensei", SqlDbType.Int).Value = Convert.ToInt32(cmbMensei.SelectedValue);
+                    komut.Parameters.Add("@Arac_Kilometre", SqlDbType.Int).Value = km;
+                    komut.Parameters.Add("@Arac_Yil", SqlDbType.Int).Value = yil;
+                    komut.Parameters.Add("@Arac_Takas", SqlDbType.Int).Value = Convert.ToInt32(cmbTakas.SelectedValue);
+                    komut.Parameters.Add("@Arac_Kimden", SqlDbType.Int).Value = Convert.ToInt32(cmbKimden.SelectedValue);
+                    komut.Parameters.Add("@Arac_Renk", SqlDbType.Int).Value = Convert.ToInt32(cmbRenk.SelectedValue);
+                    komut.Parameters.Add("@Arac_Cekis", SqlDbType.Int).Value = Convert.ToInt32(cmbCekis.SelectedValue);
+                    komut.Parameters.Add("@Arac_Durum", SqlDbType.Int).Value = Convert.ToInt32(cmbDurum.SelectedValue);
+
+                    var pFiyat = komut.Parameters.Add("@Arac_Fiyat", SqlDbType.Decimal);
+                    pFiyat.Precision = 12; pFiyat.Scale = 0; pFiyat.Value = fiyat;
+
+                    komut.Parameters.Add("@Arac_Beygir", SqlDbType.Int).Value = beygir;
+                    komut.Parameters.Add("@Arac_Motor_Hacim_Cc", SqlDbType.Int).Value = motorCc;
+                    komut.Parameters.Add("@Randevulu", SqlDbType.NVarChar, 400).Value = "Randevu Yok";
+
+                    baglanti.Open();
+                    yeniId = Convert.ToInt32(komut.ExecuteScalar());
+
+                    if (km == 0) SifirKmHasarKaydiYaz(baglanti, yeniId, cmbMarka.Text, txtModel.Text.Trim());
+                }
+
+                MessageBox.Show(km == 0
+                ? "0 KM ilan eklendi ve hasar kaydı otomatik 'Hatasız / Hayır / 0 TL' olarak işlendi."
+                : "İlan başarıyla eklendi (Durum: Randevu Yok).");
+                txtModel.Clear();
+                GeriDon();
+            }
+            catch (Exception ex) { MessageBox.Show("Kayıt hatası: " + ex.Message); }
+        }
+        private void PanelAc(Panel h, bool k = true)
+        {
+            if (h == null || h == _p) return;
+            if (k && _p != null) { _g1.Push(_p); _g2.Clear(); }
+            foreach (Control c in this.Controls) if (c is Panel x) x.Visible = false;
+            PanelStiliniUygula(h);
+            h.Visible = true; h.BringToFront();
+            PanelIceriginiOrtala(h);
+            _p = h;
+        }
+
+        private void GeriDon() { if (_g1.Count == 0) return; if (_p != null) _g2.Push(_p); var o = _g1.Pop(); PanelAc(o, false); }
+
+        private void IleriGit() { if (_g2.Count == 0) return; if (_p != null) _g1.Push(_p); var s = _g2.Pop(); PanelAc(s, false); }
 
         private void GuncelleListesiniYukle()
         {
@@ -1994,16 +2058,6 @@ WHERE Satis_id = @Id";
                 }
             }
             catch (Exception ex) { MessageBox.Show("İlan listesi yüklenemedi: " + ex.Message); }
-        }
-
-        private void dgvGuncelleIlanlar_CellClick(object sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex < 0) return;
-
-            var idVal = dgvGuncelleIlanlar.Rows[e.RowIndex].Cells["Satis_id"].Value;
-            if (idVal == null || idVal == DBNull.Value) return;
-
-            IlanDetayiniFormaDoldur(Convert.ToInt32(idVal));
         }
 
         private void IlanDetayiniFormaDoldur(int satisId)
@@ -2048,31 +2102,143 @@ WHERE Satis_id = @Id";
             catch (Exception ex) { MessageBox.Show("İlan detayları çekilirken hata oluştu: " + ex.Message); }
         }
 
+        private void btnGuncelleIlanSil_Click(object sender, EventArgs e)
+        {
+            if (!_seciliSatisId.HasValue) { MessageBox.Show("Once yukaridaki listeden kaldirmak istedigin ilana tikla."); return; }
+            int satisId = _seciliSatisId.Value;
+
+            var onay = MessageBox.Show(
+                $"{satisId} numarali ilani kalici olarak kaldirmak istedigine emin misin?",
+                "Ilan Kaldirma Onayi",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+            if (onay != DialogResult.Yes) return;
+
+            try
+            {
+                int etkilenen;
+                using (var baglanti = new SqlConnection(_baglantiCumlesi))
+                using (var komut = new SqlCommand("dbo.sp_Arac_Satis_Delete", baglanti))
+                {
+                    komut.CommandType = CommandType.StoredProcedure;
+                    komut.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
+                    baglanti.Open();
+                    etkilenen = komut.ExecuteNonQuery();
+                }
+
+                if (etkilenen > 0)
+                {
+                    MessageBox.Show("Ilan basariyla kaldirildi.");
+                    _seciliSatisId = null;
+                    lblSeciliSatisId.Text = "Secili ilan: Yok (Listeden bir ilana tikla)";
+                    GuncelleListesiniYukle();
+                }
+                else MessageBox.Show("Bu ID'ye ait silinecek ilan bulunamadi.");
+            }
+            catch (SqlException ex) when (ex.Number == 547)
+            {
+                var kademeliOnay = MessageBox.Show(
+                    "Bu ilana bagli randevu, hasar, takas veya plaka kayitlari bulunuyor.\nBagli kayitlarla birlikte ilani komple silmek ister misin?",
+                    "Bagli Kayitlar Bulundu",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning);
+                if (kademeliOnay != DialogResult.Yes) { MessageBox.Show("Ilan bagli kayitlar bulundugu icin silinmedi."); return; }
+                try
+                {
+                    using (var baglanti = new SqlConnection(_baglantiCumlesi))
+                    using (var komut = new SqlCommand("dbo.sp_Arac_Satis_DeleteCascade", baglanti))
+                    {
+                        komut.CommandType = CommandType.StoredProcedure;
+                        komut.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
+                        baglanti.Open();
+                        komut.ExecuteNonQuery();
+                    }
+                    MessageBox.Show("Ilan ve bagli kayitlar basariyla kaldirildi.");
+                    _seciliSatisId = null;
+                    lblSeciliSatisId.Text = "Secili ilan: Yok (Listeden bir ilana tikla)";
+                    GuncelleListesiniYukle();
+                }
+                catch (Exception kademeEx) { MessageBox.Show("Kademeli silme sirasinda hata olustu: " + kademeEx.Message); }
+            }
+            catch (Exception ex) { MessageBox.Show("Silme hatasi: " + ex.Message); }
+        }
+
         private void btnGuncelleKaydet_Click(object sender, EventArgs e)
         {
-            if (!_seciliSatisId.HasValue) { MessageBox.Show("Önce yukarıdaki listeden güncellemek istediğin ilana tıkla."); return; }
+            if (!_seciliSatisId.HasValue) { MessageBox.Show("Once yukaridaki listeden guncellemek istedigin ilana tikla."); return; }
 
             if (string.IsNullOrWhiteSpace(txtGuncelleModel.Text) || string.IsNullOrWhiteSpace(txtGuncelleRandevulu.Text))
-            { MessageBox.Show("Model ve Randevu alanları boş bırakılamaz."); return; }
+            { MessageBox.Show("Model ve Randevu alanlari bos birakilamaz."); return; }
 
             if (cmbGuncelleMarka.SelectedValue == null || cmbGuncelleVites.SelectedValue == null || cmbGuncelleYakit.SelectedValue == null ||
             cmbGuncelleKaroseri.SelectedValue == null || cmbGuncelleHasar.SelectedValue == null || cmbGuncelleSube.SelectedValue == null ||
             cmbGuncelleMensei.SelectedValue == null || cmbGuncelleTakas.SelectedValue == null || cmbGuncelleKimden.SelectedValue == null ||
             cmbGuncelleRenk.SelectedValue == null || cmbGuncelleCekis.SelectedValue == null || cmbGuncelleDurum.SelectedValue == null)
-            { MessageBox.Show("Tüm seçim kutularından değer seçildiğinden emin ol."); return; }
+            { MessageBox.Show("Tum secim kutularindan deger secildiginden emin ol."); return; }
 
             if (!int.TryParse(txtGuncelleKm.Text.Trim(), out int km) ||
             !int.TryParse(txtGuncelleYil.Text.Trim(), out int yil) ||
             !int.TryParse(txtGuncelleBeygir.Text.Trim(), out int beygir) ||
             !int.TryParse(txtGuncelleMotorCc.Text.Trim(), out int motorCc) ||
             !decimal.TryParse(txtGuncelleFiyat.Text.Trim(), out decimal fiyat))
-            { MessageBox.Show("Yıl, KM, Beygir, Motor CC ve Fiyat alanlarına geçerli sayı gir."); return; }
+            { MessageBox.Show("Yil, KM, Beygir, Motor CC ve Fiyat alanlarina gecerli sayi gir."); return; }
 
             if (!SayisalAlanlarGecerliMi(km, yil, beygir, motorCc, fiyat)) return;
 
+            string secilenDurum = (cmbGuncelleDurum.Text ?? "").Trim();
+            int secilenDurumId = 0;
+            object sv = cmbGuncelleDurum.SelectedValue;
+            if (sv != null && sv != DBNull.Value)
+            {
+                if (sv is int) secilenDurumId = (int)sv;
+                else if (sv is DataRowView drv)
+                {
+                    var col = cmbGuncelleDurum.ValueMember;
+                    if (!string.IsNullOrWhiteSpace(col) && drv.Row.Table.Columns.Contains(col))
+                        int.TryParse(drv.Row[col].ToString(), out secilenDurumId);
+                    else if (drv.Row.Table.Columns.Count > 0)
+                        int.TryParse(drv.Row[0].ToString(), out secilenDurumId);
+                }
+                else int.TryParse(sv.ToString(), out secilenDurumId);
+            }
+            bool satildiSecildi = secilenDurumId == 4
+                               || secilenDurum.Equals("Satıldı", StringComparison.OrdinalIgnoreCase)
+                               || secilenDurum.Equals("Satildi", StringComparison.OrdinalIgnoreCase)
+                               || (secilenDurum.IndexOf("Sat", StringComparison.OrdinalIgnoreCase) >= 0
+                                   && (secilenDurum.IndexOf("ld", StringComparison.OrdinalIgnoreCase) >= 0
+                                       || secilenDurum.IndexOf("ıd", StringComparison.OrdinalIgnoreCase) >= 0
+                                       || secilenDurum.IndexOf("id", StringComparison.OrdinalIgnoreCase) >= 0));
+
+            if (satildiSecildi)
+            {
+                var satOnay = MessageBox.Show(
+                $"{_seciliSatisId.Value} numarali ilan 'Satildi' olarak isaretlenecek.\nIlan otomatik kaldirilacak ve hareket/log kaydina 'Satildi' dusulecek.\nDevam edilsin mi?",
+                "Satildi Onayi",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+                if (satOnay != DialogResult.Yes) return;
+
+                try
+                {
+                    using (var baglanti = new SqlConnection(_baglantiCumlesi))
+                    using (var komut = new SqlCommand("dbo.sp_Arac_Satis_SatildiYap", baglanti))
+                    {
+                        komut.CommandType = CommandType.StoredProcedure;
+                        komut.Parameters.Add("@Satis_id", SqlDbType.Int).Value = _seciliSatisId.Value;
+                        baglanti.Open();
+                        komut.ExecuteNonQuery();
+                    }
+                    MessageBox.Show("Arac satildi olarak kaydedildi, ilan kaldirildi ve loglara 'Satildi' olarak dusuldu.");
+                    _seciliSatisId = null;
+                    GuncelleListesiniYukle();
+                }
+                catch (Exception ex) { MessageBox.Show("Satis islemi hatasi: " + ex.Message); }
+                return;
+            }
+
             var onay = MessageBox.Show(
-            $"{_seciliSatisId.Value} numaralı ilanı güncellemek istediğinizden emin misiniz?",
-            "Güncelleme Onayı",
+            $"{_seciliSatisId.Value} numarali ilani guncellemek istediginizden emin misiniz?",
+            "Guncelleme Onayi",
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Question);
 
@@ -2136,41 +2302,232 @@ WHERE Satis_id = @Satis_id";
                     if (km == 0) SifirKmHasarKaydiYaz(baglanti, _seciliSatisId.Value, cmbGuncelleMarka.Text, txtGuncelleModel.Text.Trim());
                 }
 
-                MessageBox.Show("İlan başarıyla güncellendi.");
+                MessageBox.Show("Ilan basariyla guncellendi.");
                 GuncelleListesiniYukle();
             }
-            catch (Exception ex) { MessageBox.Show("Güncelleme hatası: " + ex.Message); }
+            catch (Exception ex) { MessageBox.Show("Guncelleme hatasi: " + ex.Message); }
         }
 
-        private void Form1_Load(object sender, EventArgs e)
+        private void all_Click(object sender, EventArgs e)
         {
-            GorselVeYerlesimAyarlariniUygula();
-            ilanpanel.Visible = false; ilanEklePanel.Visible = false; ilanKaldirPanel.Visible = false;
-            ilanGuncellePanel.Visible = false; randevuPanel.Visible = false; hasarPanel.Visible = false;
-            if (takasPanel != null) takasPanel.Visible = false;
-            if (hareketPanel != null) hareketPanel.Visible = false;
-            if (raporPanel != null) raporPanel.Visible = false;
-            mainpanel.Visible = true; mainpanel.BringToFront();
-            _p = mainpanel;
-            PanelIceriginiOrtala(mainpanel);
+            if (tumIlanlarPanel == null || dgvTumIlanlar == null)
+                TumIlanlarPaneliOlustur();
+            TumIlanlarYukle();
+            PanelAc(tumIlanlarPanel);
         }
 
-        private void PanelAc(Panel h, bool k = true)
+        private void TumIlanlarPaneliOlustur()
         {
-            if (h == null || h == _p) return;
-            if (k && _p != null) { _g1.Push(_p); _g2.Clear(); }
-            foreach (Control c in this.Controls) if (c is Panel x) x.Visible = false;
-            PanelStiliniUygula(h);
-            h.Visible = true; h.BringToFront();
-            PanelIceriginiOrtala(h);
-            _p = h;
+            tumIlanlarPanel = new Panel { Name = "tumIlanlarPanel", Dock = DockStyle.Fill, BackColor = Color.FromArgb(18, 42, 78), Visible = false, AutoScroll = true };
+
+            var btnGeri = new Button { Text = "Geri", Location = new Point(12, 10), Size = new Size(75, 26) };
+            btnGeri.Click += (s, e) => GeriDon();
+
+            var lblBaslik = new Label
+            {
+                Text = "Tum Ilanlar (Filtrele / Ara)",
+                Font = new Font("Segoe UI", 11, FontStyle.Bold),
+                ForeColor = Color.White,
+                AutoSize = true,
+                Location = new Point(95, 13)
+            };
+
+            var lblAra = new Label { Text = "Hizli ara:", ForeColor = Color.White, AutoSize = true, Location = new Point(330, 15) };
+            txtTumIlanAra = new TextBox { Location = new Point(390, 12), Size = new Size(220, 23), Anchor = AnchorStyles.Top | AnchorStyles.Left };
+            txtTumIlanAra.TextChanged += (s, e) => TumIlanlariFiltrele();
+
+            var btnYenile = new Button { Text = "Yenile", Location = new Point(620, 11), Size = new Size(70, 25) };
+            btnYenile.Click += (s, e) => TumIlanlarYukle();
+
+            var btnTemizle = new Button { Text = "Temizle", Location = new Point(695, 11), Size = new Size(70, 25) };
+            btnTemizle.Click += (s, e) => TumIlanFiltreTemizle();
+
+            lblTumIlanSayisi = new Label { Text = "Kayit: 0", ForeColor = Color.Gainsboro, AutoSize = true, Location = new Point(775, 16) };
+
+            int y = 46;
+            tumIlanlarPanel.Controls.Add(new Label { Text = "Marka:", ForeColor = Color.White, AutoSize = true, Location = new Point(12, y + 4) });
+            cmbFiltreMarka = new ComboBox { Location = new Point(55, y), Size = new Size(120, 23), DropDownStyle = ComboBoxStyle.DropDownList };
+            tumIlanlarPanel.Controls.Add(new Label { Text = "Model:", ForeColor = Color.White, AutoSize = true, Location = new Point(185, y + 4) });
+            txtFiltreModel = new TextBox { Location = new Point(230, y), Size = new Size(120, 23) };
+            tumIlanlarPanel.Controls.Add(new Label { Text = "Durum:", ForeColor = Color.White, AutoSize = true, Location = new Point(360, y + 4) });
+            cmbFiltreDurum = new ComboBox { Location = new Point(407, y), Size = new Size(115, 23), DropDownStyle = ComboBoxStyle.DropDownList };
+            tumIlanlarPanel.Controls.Add(new Label { Text = "Yakit:", ForeColor = Color.White, AutoSize = true, Location = new Point(532, y + 4) });
+            cmbFiltreYakit = new ComboBox { Location = new Point(570, y), Size = new Size(100, 23), DropDownStyle = ComboBoxStyle.DropDownList };
+            tumIlanlarPanel.Controls.Add(new Label { Text = "Vites:", ForeColor = Color.White, AutoSize = true, Location = new Point(680, y + 4) });
+            cmbFiltreVites = new ComboBox { Location = new Point(717, y), Size = new Size(100, 23), DropDownStyle = ComboBoxStyle.DropDownList };
+            tumIlanlarPanel.Controls.Add(new Label { Text = "Kasa:", ForeColor = Color.White, AutoSize = true, Location = new Point(827, y + 4) });
+            cmbFiltreKaroseri = new ComboBox { Location = new Point(863, y), Size = new Size(120, 23), DropDownStyle = ComboBoxStyle.DropDownList };
+
+            int y2 = 76;
+            tumIlanlarPanel.Controls.Add(new Label { Text = "Fiyat:", ForeColor = Color.White, AutoSize = true, Location = new Point(12, y2 + 4) });
+            txtFiyatMin = new TextBox { Location = new Point(55, y2), Size = new Size(80, 23) };
+            tumIlanlarPanel.Controls.Add(new Label { Text = "-", ForeColor = Color.White, AutoSize = true, Location = new Point(138, y2 + 4) });
+            txtFiyatMax = new TextBox { Location = new Point(150, y2), Size = new Size(80, 23) };
+            tumIlanlarPanel.Controls.Add(new Label { Text = "Yil:", ForeColor = Color.White, AutoSize = true, Location = new Point(250, y2 + 4) });
+            txtYilMin = new TextBox { Location = new Point(275, y2), Size = new Size(55, 23) };
+            tumIlanlarPanel.Controls.Add(new Label { Text = "-", ForeColor = Color.White, AutoSize = true, Location = new Point(333, y2 + 4) });
+            txtYilMax = new TextBox { Location = new Point(345, y2), Size = new Size(55, 23) };
+            tumIlanlarPanel.Controls.Add(new Label { Text = "KM:", ForeColor = Color.White, AutoSize = true, Location = new Point(420, y2 + 4) });
+            txtKmMin = new TextBox { Location = new Point(450, y2), Size = new Size(80, 23) };
+            tumIlanlarPanel.Controls.Add(new Label { Text = "-", ForeColor = Color.White, AutoSize = true, Location = new Point(533, y2 + 4) });
+            txtKmMax = new TextBox { Location = new Point(545, y2), Size = new Size(80, 23) };
+
+            var btnUygula = new Button { Text = "Filtrele", Location = new Point(645, y2 - 1), Size = new Size(85, 25) };
+            btnUygula.Click += (s, e) => TumIlanlariFiltrele();
+
+            foreach (var cb in new[] { cmbFiltreMarka, cmbFiltreDurum, cmbFiltreYakit, cmbFiltreVites, cmbFiltreKaroseri })
+                cb.SelectedIndexChanged += (s, e) => TumIlanlariFiltrele();
+            foreach (var tb in new[] { txtFiltreModel, txtFiyatMin, txtFiyatMax, txtYilMin, txtYilMax, txtKmMin, txtKmMax })
+                tb.TextChanged += (s, e) => TumIlanlariFiltrele();
+
+            dgvTumIlanlar = new DataGridView
+            {
+                Name = "dgvTumIlanlar",
+                Location = new Point(12, 110),
+                Size = new Size(1180, 600),
+                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
+                ReadOnly = true,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                AllowUserToAddRows = false,
+                AllowUserToDeleteRows = false,
+                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                MultiSelect = false
+            };
+            DataGridViewAyarla(dgvTumIlanlar, "satis");
+
+            tumIlanlarPanel.Controls.AddRange(new Control[] {
+                btnGeri, lblBaslik, lblAra, txtTumIlanAra, btnYenile, btnTemizle, lblTumIlanSayisi,
+                cmbFiltreMarka, txtFiltreModel, cmbFiltreDurum, cmbFiltreYakit, cmbFiltreVites, cmbFiltreKaroseri,
+                txtFiyatMin, txtFiyatMax, txtYilMin, txtYilMax, txtKmMin, txtKmMax, btnUygula, dgvTumIlanlar
+            });
+            this.Controls.Add(tumIlanlarPanel);
         }
 
-        private void GeriDon() { if (_g1.Count == 0) return; if (_p != null) _g2.Push(_p); var o = _g1.Pop(); PanelAc(o, false); }
-        private void IleriGit() { if (_g2.Count == 0) return; if (_p != null) _g1.Push(_p); var s = _g2.Pop(); PanelAc(s, false); }
-        private void sales_Click(object sender, EventArgs e) { PanelAc(ilanpanel); }
+        private void TumIlanlarYukle()
+        {
+            try
+            {
+                using (var baglanti = new SqlConnection(_baglantiCumlesi))
+                using (var komut = new SqlCommand("dbo.sp_Arac_Satis_TumIlanlar_Select", baglanti))
+                {
+                    komut.CommandType = CommandType.StoredProcedure;
+                    var da = new SqlDataAdapter(komut);
+                    _tumIlanlarDt = new DataTable();
+                    da.Fill(_tumIlanlarDt);
+                }
+                TumIlanFiltreleriniDoldur();
+                dgvTumIlanlar.DataSource = _tumIlanlarDt;
+                TumIlanlariFiltrele();
+            }
+            catch (Exception ex) { MessageBox.Show("Tum ilanlar yuklenemedi: " + ex.Message); }
+        }
+
+        private void TumIlanFiltreleriniDoldur()
+        {
+            Action<ComboBox, string> Doldur = (cb, kolon) =>
+            {
+                if (cb == null || _tumIlanlarDt == null || !_tumIlanlarDt.Columns.Contains(kolon)) return;
+                string onceki = cb.SelectedItem == null ? null : cb.SelectedItem.ToString();
+                var values = _tumIlanlarDt.AsEnumerable()
+                    .Select(r => r[kolon] == null ? null : r[kolon].ToString().Trim())
+                    .Where(v => !string.IsNullOrWhiteSpace(v))
+                    .Distinct().OrderBy(v => v).ToList();
+                cb.BeginUpdate();
+                cb.Items.Clear();
+                cb.Items.Add("Tumu");
+                foreach (var v in values) cb.Items.Add(v);
+                if (!string.IsNullOrEmpty(onceki) && cb.Items.Contains(onceki)) cb.SelectedItem = onceki;
+                else cb.SelectedIndex = 0;
+                cb.EndUpdate();
+            };
+            Doldur(cmbFiltreMarka, "Marka");
+            Doldur(cmbFiltreDurum, "Durum");
+            Doldur(cmbFiltreYakit, "Yakit");
+            Doldur(cmbFiltreVites, "Vites");
+            Doldur(cmbFiltreKaroseri, "Karoseri");
+        }
+
+        private void TumIlanFiltreTemizle()
+        {
+            if (txtTumIlanAra != null) txtTumIlanAra.Text = "";
+            if (txtFiltreModel != null) txtFiltreModel.Text = "";
+            if (txtFiyatMin != null) txtFiyatMin.Text = "";
+            if (txtFiyatMax != null) txtFiyatMax.Text = "";
+            if (txtYilMin != null) txtYilMin.Text = "";
+            if (txtYilMax != null) txtYilMax.Text = "";
+            if (txtKmMin != null) txtKmMin.Text = "";
+            if (txtKmMax != null) txtKmMax.Text = "";
+            foreach (var cb in new[] { cmbFiltreMarka, cmbFiltreDurum, cmbFiltreYakit, cmbFiltreVites, cmbFiltreKaroseri })
+                if (cb != null && cb.Items.Count > 0) cb.SelectedIndex = 0;
+            TumIlanlariFiltrele();
+        }
+
+        private void TumIlanlariFiltrele()
+        {
+            if (_tumIlanlarDt == null) return;
+            var dv = _tumIlanlarDt.DefaultView;
+            var parts = new List<string>();
+            Func<string, string> Esc = v => (v ?? "").Replace("'", "''").Replace("[", "[[]").Replace("%", "[%]").Replace("*", "[*]");
+            Action<ComboBox, string> Esit = (cb, kolon) =>
+            {
+                if (cb == null || cb.SelectedIndex <= 0) return;
+                var val = cb.SelectedItem == null ? null : cb.SelectedItem.ToString();
+                if (!string.IsNullOrWhiteSpace(val)) parts.Add(string.Format("[{0}] = '{1}'", kolon, Esc(val)));
+            };
+            Action<TextBox, string> Icerir = (tb, kolon) =>
+            {
+                if (tb == null) return;
+                var val = tb.Text.Trim();
+                if (!string.IsNullOrWhiteSpace(val)) parts.Add(string.Format("Convert([{0}], 'System.String') LIKE '%{1}%'", kolon, Esc(val)));
+            };
+            Action<TextBox, TextBox, string> Aralik = (minTb, maxTb, kolon) =>
+            {
+                decimal minV, maxV;
+                if (minTb != null && decimal.TryParse(minTb.Text.Trim(), out minV)) parts.Add(string.Format("Convert([{0}], 'System.Decimal') >= {1}", kolon, minV.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+                if (maxTb != null && decimal.TryParse(maxTb.Text.Trim(), out maxV)) parts.Add(string.Format("Convert([{0}], 'System.Decimal') <= {1}", kolon, maxV.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            };
+            Esit(cmbFiltreMarka, "Marka"); Esit(cmbFiltreDurum, "Durum"); Esit(cmbFiltreYakit, "Yakit"); Esit(cmbFiltreVites, "Vites"); Esit(cmbFiltreKaroseri, "Karoseri");
+            Icerir(txtFiltreModel, "Model");
+            Aralik(txtFiyatMin, txtFiyatMax, "Fiyat"); Aralik(txtYilMin, txtYilMax, "Yil"); Aralik(txtKmMin, txtKmMax, "Kilometre");
+            var ara = txtTumIlanAra == null ? null : txtTumIlanAra.Text.Trim();
+            if (!string.IsNullOrWhiteSpace(ara))
+            {
+                var a = Esc(ara);
+                var cols = new[] { "Plaka", "Marka", "Model", "Durum", "Yakit", "Vites", "Karoseri", "Renk", "Mensei", "Cekis", "Takas", "Kimden", "Sube", "Hasar_Kaydi", "Randevulu", "Hasar_Aciklamasi", "Yil", "Kilometre", "Fiyat", "Beygir", "Motor_Cc", "Tramer_Tutari", "Satis_id" };
+                var qParts = new List<string>();
+                foreach (var c in cols) if (_tumIlanlarDt.Columns.Contains(c)) qParts.Add(string.Format("Convert([{0}], 'System.String') LIKE '%{1}%'", c, a));
+                if (qParts.Count > 0) parts.Add("(" + string.Join(" OR ", qParts) + ")");
+            }
+            try { dv.RowFilter = string.Join(" AND ", parts); } catch { dv.RowFilter = ""; }
+            if (lblTumIlanSayisi != null) lblTumIlanSayisi.Text = "Kayit: " + dv.Count.ToString() + " / " + _tumIlanlarDt.Rows.Count.ToString();
+        }
         private void btnGeri_Click(object sender, EventArgs e) { GeriDon(); }
+
         private void btnIleri_Click(object sender, EventArgs e) { IleriGit(); }
+
+        private void sales_Click(object sender, EventArgs e) { PanelAc(ilanpanel); }
+
+        private void add_Click(object sender, EventArgs e)
+        {
+            SecenekleriYukle(
+            cmbMarka, cmbVites, cmbYakit, cmbKaroseri, cmbHasar, cmbSube,
+            cmbMensei, cmbTakas, cmbKimden, cmbRenk, cmbCekis, cmbDurum);
+            PanelAc(ilanEklePanel);
+        }
+
+        private void check_Click(object sender, EventArgs e) { IlanKontrolOzetiGoster(); }
+
+        private void update_Click(object sender, EventArgs e)
+        {
+            _seciliSatisId = null;
+            lblSeciliSatisId.Text = "Seçili İlan: Yok (Listeden bir ilana tıkla)";
+            SecenekleriYukle(
+            cmbGuncelleMarka, cmbGuncelleVites, cmbGuncelleYakit, cmbGuncelleKaroseri, cmbGuncelleHasar, cmbGuncelleSube,
+            cmbGuncelleMensei, cmbGuncelleTakas, cmbGuncelleKimden, cmbGuncelleRenk, cmbGuncelleCekis, cmbGuncelleDurum);
+            GuncelleListesiniYukle();
+            PanelAc(ilanGuncellePanel);
+        }
+
         private void sales_Click_1(object sender, EventArgs e) { PanelAc(ilanpanel); }
 
         private void tramer_Click(object sender, EventArgs e)
@@ -2192,36 +2549,6 @@ WHERE Satis_id = @Satis_id";
             RandevuListeleriniYukle();
             PanelAc(randevuPanel);
         }
-
-        private void add_Click(object sender, EventArgs e)
-        {
-            SecenekleriYukle(
-            cmbMarka, cmbVites, cmbYakit, cmbKaroseri, cmbHasar, cmbSube,
-            cmbMensei, cmbTakas, cmbKimden, cmbRenk, cmbCekis, cmbDurum);
-            PanelAc(ilanEklePanel);
-        }
-
-        private void delete_Click(object sender, EventArgs e)
-        {
-            txtSilSatisId.Clear();
-            lblSilOnizleme.Text = "Yukarıdaki listeden bir ilana tıkla veya İlan ID girip kaldır.";
-            KaldirListesiniYukle();
-            PanelAc(ilanKaldirPanel);
-        }
-
-        private void update_Click(object sender, EventArgs e)
-        {
-            _seciliSatisId = null;
-            lblSeciliSatisId.Text = "Seçili İlan: Yok (Listeden bir ilana tıkla)";
-            SecenekleriYukle(
-            cmbGuncelleMarka, cmbGuncelleVites, cmbGuncelleYakit, cmbGuncelleKaroseri, cmbGuncelleHasar, cmbGuncelleSube,
-            cmbGuncelleMensei, cmbGuncelleTakas, cmbGuncelleKimden, cmbGuncelleRenk, cmbGuncelleCekis, cmbGuncelleDurum);
-            GuncelleListesiniYukle();
-            PanelAc(ilanGuncellePanel);
-        }
-
-        private void check_Click(object sender, EventArgs e) { IlanKontrolOzetiGoster(); }
-
 
         private void rapor_Click(object sender, EventArgs e)
         {
@@ -2400,7 +2727,6 @@ WHERE Satis_id = @Satis_id";
             }
         }
 
-
         private void stock_Click(object sender, EventArgs e)
         {
             TakasFormuTemizle();
@@ -2408,244 +2734,6 @@ WHERE Satis_id = @Satis_id";
             TakasListesiniYukle();
             PanelAc(takasPanel);
         }
-
-        private void SilOnizlemeGetir(int satisId)
-        {
-            try
-            {
-                using (var baglanti = new SqlConnection(_baglantiCumlesi))
-                using (var komut = new SqlCommand(
-                @"SELECT TOP 1 Marka, Model, Yil, Kilometre, Fiyat
-FROM dbo.vw_Arac_Satis_Detay
-WHERE Satis_id = @Satis_id", baglanti))
-                {
-                    komut.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
-                    baglanti.Open();
-
-                    using (var dr = komut.ExecuteReader())
-                    {
-                        if (dr.Read())
-                        {
-                            lblSilOnizleme.Text =
-                            $"ID: {satisId} | {dr["Marka"]} {dr["Model"]} ({dr["Yil"]})\n" +
-                            $"KM: {dr["Kilometre"]} | Fiyat: {dr["Fiyat"]}";
-                        }
-                        else lblSilOnizleme.Text = $"Satis_id = {satisId} olan ilan bulunamadı.";
-                    }
-                }
-            }
-            catch (Exception ex) { MessageBox.Show("İlan bilgisi getirilemedi: " + ex.Message); }
-        }
-
-        private void BagliKayitlariVeIlaniSil(SqlConnection baglanti, int satisId)
-        {
-            using (var tr = baglanti.BeginTransaction())
-            {
-                try
-                {
-                    // Hasar_Kaydi sütunu Arac_Hasar tablosuna bakıyorsa önce bağlantıyı kopar
-                    if (KolonVarMi(baglanti, "Arac_Satis", "Hasar_Kaydi"))
-                    {
-                        using (var cmdClearFk = new SqlCommand(
-                        "UPDATE dbo.Arac_Satis SET Hasar_Kaydi = NULL WHERE Satis_id = @Satis_id;", baglanti, tr))
-                        {
-                            cmdClearFk.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
-                            cmdClearFk.ExecuteNonQuery();
-                        }
-                    }
-
-                    if (TabloVarMi(baglanti, "Arac_Randevu"))
-                    {
-                        using (var cmdRandevu = new SqlCommand(
-                        "DELETE FROM dbo.Arac_Randevu WHERE Satis_id = @Satis_id;", baglanti, tr))
-                        {
-                            cmdRandevu.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
-                            cmdRandevu.ExecuteNonQuery();
-                        }
-                    }
-
-                    if (TabloVarMi(baglanti, "Arac_Hasar"))
-                    {
-                        using (var cmdHasar = new SqlCommand(
-                        "DELETE FROM dbo.Arac_Hasar WHERE Satis_id = @Satis_id;", baglanti, tr))
-                        {
-                            cmdHasar.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
-                            cmdHasar.ExecuteNonQuery();
-                        }
-                    }
-
-                    if (TabloVarMi(baglanti, "Takas_Teklifleri") && KolonVarMi(baglanti, "Takas_Teklifleri", "Takas_Istenen_Arac_ID"))
-                    {
-                        using (var cmdTakas = new SqlCommand(
-                        "DELETE FROM dbo.Takas_Teklifleri WHERE Takas_Istenen_Arac_ID = @Satis_id;", baglanti, tr))
-                        {
-                            cmdTakas.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
-                            cmdTakas.ExecuteNonQuery();
-                        }
-                    }
-
-                    using (var cmdSatis = new SqlCommand(
-                    "DELETE FROM dbo.Arac_Satis WHERE Satis_id = @Satis_id;", baglanti, tr))
-                    {
-                        cmdSatis.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
-                        cmdSatis.ExecuteNonQuery();
-                    }
-
-                    tr.Commit();
-                }
-                catch { tr.Rollback(); throw; }
-            }
-        }
-
-        private bool TabloVarMi(SqlConnection baglanti, string tabloAdi)
-        {
-            using (var cmd = new SqlCommand(
-            "SELECT CASE WHEN OBJECT_ID(@TabloAdi, 'U') IS NOT NULL THEN 1 ELSE 0 END", baglanti))
-            {
-                cmd.Parameters.Add("@TabloAdi", SqlDbType.NVarChar, 128).Value = "dbo." + tabloAdi;
-                return Convert.ToInt32(cmd.ExecuteScalar()) == 1;
-            }
-        }
-
-        private void btnIlanKaldir_Click(object sender, EventArgs e)
-        {
-            if (!int.TryParse(txtSilSatisId.Text.Trim(), out int satisId) || satisId <= 0)
-            { MessageBox.Show("Geçerli bir İlan ID gir."); return; }
-
-            var onay = MessageBox.Show(
-            $"{satisId} numaralı ilanı kalıcı olarak kaldırmak istediğine emin misin?",
-            "İlan Kaldırma Onayı",
-            MessageBoxButtons.YesNo,
-            MessageBoxIcon.Warning);
-
-            if (onay != DialogResult.Yes) return;
-
-            try
-            {
-                int etkilenen;
-                using (var baglanti = new SqlConnection(_baglantiCumlesi))
-                using (var komut = new SqlCommand("DELETE FROM dbo.Arac_Satis WHERE Satis_id = @Satis_id", baglanti))
-                {
-                    komut.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
-                    baglanti.Open();
-                    etkilenen = komut.ExecuteNonQuery();
-                }
-
-                if (etkilenen > 0)
-                {
-                    MessageBox.Show("İlan başarıyla kaldırıldı.");
-                    txtSilSatisId.Clear();
-                    lblSilOnizleme.Text = "Yukarıdaki listeden bir ilana tıkla veya İlan ID girip kaldır.";
-                    KaldirListesiniYukle();
-                }
-                else MessageBox.Show("Bu ID'ye ait silinecek ilan bulunamadı.");
-            }
-            catch (SqlException ex) when (ex.Number == 547)
-            {
-                var kademeliOnay = MessageBox.Show(
-                "Bu ilana bağlı randevu, hasar veya takas kayıtları bulunuyor.\nBağlı kayıtlarla birlikte ilanı komple silmek ister misin?",
-                "Bağlı Kayıtlar Bulundu",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning);
-
-                if (kademeliOnay != DialogResult.Yes)
-                { MessageBox.Show("İlan bağlı kayıtlar bulunduğu için silinmedi."); return; }
-
-                try
-                {
-                    using (var baglanti = new SqlConnection(_baglantiCumlesi))
-                    {
-                        baglanti.Open();
-                        BagliKayitlariVeIlaniSil(baglanti, satisId);
-                    }
-
-                    MessageBox.Show("İlan ve bağlı kayıtları başarıyla kaldırıldı.");
-                    txtSilSatisId.Clear();
-                    lblSilOnizleme.Text = "Yukarıdaki listeden bir ilana tıkla veya İlan ID girip kaldır.";
-                    KaldirListesiniYukle();
-                }
-                catch (Exception kademeEx) { MessageBox.Show("Kademeli silme sırasında hata oluştu: " + kademeEx.Message); }
-            }
-            catch (Exception ex) { MessageBox.Show("Silme hatası: " + ex.Message); }
-        }
-
-        private void btnKaydet_Click(object sender, EventArgs e)
-        {
-            if (string.IsNullOrWhiteSpace(txtModel.Text))
-            { MessageBox.Show("Model alanı boş bırakılamaz."); return; }
-
-            if (cmbMarka.SelectedValue == null || cmbVites.SelectedValue == null || cmbYakit.SelectedValue == null ||
-            cmbKaroseri.SelectedValue == null || cmbHasar.SelectedValue == null || cmbSube.SelectedValue == null ||
-            cmbMensei.SelectedValue == null || cmbTakas.SelectedValue == null || cmbKimden.SelectedValue == null ||
-            cmbRenk.SelectedValue == null || cmbCekis.SelectedValue == null || cmbDurum.SelectedValue == null)
-            { MessageBox.Show("Tüm seçim kutularından değer seçildiğinden emin ol."); return; }
-
-            if (!int.TryParse(txtKm.Text.Trim(), out int km) ||
-            !int.TryParse(txtYil.Text.Trim(), out int yil) ||
-            !int.TryParse(txtBeygir.Text.Trim(), out int beygir) ||
-            !int.TryParse(txtMotorCc.Text.Trim(), out int motorCc) ||
-            !decimal.TryParse(txtFiyat.Text.Trim(), out decimal fiyat))
-            { MessageBox.Show("Yıl, KM, Beygir, Motor (CC) ve Fiyat alanlarına geçerli sayı gir."); return; }
-
-            if (!SayisalAlanlarGecerliMi(km, yil, beygir, motorCc, fiyat)) return;
-
-            string sql = @"
-INSERT INTO Arac_Satis
-(Arac_Marka, Arac_Model, Arac_Vites, Arac_Yakit, Arac_Karoseri, Hasar_Kaydi,
-Arac_konumu, Arac_Mensei, Arac_Kilometre, Arac_Yil, Arac_Takas, Arac_Kimden,
-Arac_Renk, Arac_Cekis, Arac_Durum, Arac_Fiyat, Arac_Beygir, Arac_Motor_Hacim_Cc, Randevulu)
-VALUES
-(@Arac_Marka, @Arac_Model, @Arac_Vites, @Arac_Yakit, @Arac_Karoseri, @Hasar_Kaydi,
-@Arac_konumu, @Arac_Mensei, @Arac_Kilometre, @Arac_Yil, @Arac_Takas, @Arac_Kimden,
-@Arac_Renk, @Arac_Cekis, @Arac_Durum, @Arac_Fiyat, @Arac_Beygir, @Arac_Motor_Hacim_Cc, @Randevulu);
-SELECT CAST(SCOPE_IDENTITY() AS INT);";
-
-            try
-            {
-                int yeniId;
-                using (var baglanti = new SqlConnection(_baglantiCumlesi))
-                using (var komut = new SqlCommand(sql, baglanti))
-                {
-                    komut.Parameters.Add("@Arac_Marka", SqlDbType.Int).Value = Convert.ToInt32(cmbMarka.SelectedValue);
-                    komut.Parameters.Add("@Arac_Model", SqlDbType.NVarChar, 100).Value = txtModel.Text.Trim();
-                    komut.Parameters.Add("@Arac_Vites", SqlDbType.Int).Value = Convert.ToInt32(cmbVites.SelectedValue);
-                    komut.Parameters.Add("@Arac_Yakit", SqlDbType.Int).Value = Convert.ToInt32(cmbYakit.SelectedValue);
-                    komut.Parameters.Add("@Arac_Karoseri", SqlDbType.Int).Value = Convert.ToInt32(cmbKaroseri.SelectedValue);
-                    komut.Parameters.Add("@Hasar_Kaydi", SqlDbType.Int).Value = Convert.ToInt32(cmbHasar.SelectedValue);
-                    komut.Parameters.Add("@Arac_konumu", SqlDbType.Int).Value = Convert.ToInt32(cmbSube.SelectedValue);
-                    komut.Parameters.Add("@Arac_Mensei", SqlDbType.Int).Value = Convert.ToInt32(cmbMensei.SelectedValue);
-                    komut.Parameters.Add("@Arac_Kilometre", SqlDbType.Int).Value = km;
-                    komut.Parameters.Add("@Arac_Yil", SqlDbType.Int).Value = yil;
-                    komut.Parameters.Add("@Arac_Takas", SqlDbType.Int).Value = Convert.ToInt32(cmbTakas.SelectedValue);
-                    komut.Parameters.Add("@Arac_Kimden", SqlDbType.Int).Value = Convert.ToInt32(cmbKimden.SelectedValue);
-                    komut.Parameters.Add("@Arac_Renk", SqlDbType.Int).Value = Convert.ToInt32(cmbRenk.SelectedValue);
-                    komut.Parameters.Add("@Arac_Cekis", SqlDbType.Int).Value = Convert.ToInt32(cmbCekis.SelectedValue);
-                    komut.Parameters.Add("@Arac_Durum", SqlDbType.Int).Value = Convert.ToInt32(cmbDurum.SelectedValue);
-
-                    var pFiyat = komut.Parameters.Add("@Arac_Fiyat", SqlDbType.Decimal);
-                    pFiyat.Precision = 12; pFiyat.Scale = 0; pFiyat.Value = fiyat;
-
-                    komut.Parameters.Add("@Arac_Beygir", SqlDbType.Int).Value = beygir;
-                    komut.Parameters.Add("@Arac_Motor_Hacim_Cc", SqlDbType.Int).Value = motorCc;
-                    komut.Parameters.Add("@Randevulu", SqlDbType.NVarChar, 400).Value = "Randevu Yok";
-
-                    baglanti.Open();
-                    yeniId = Convert.ToInt32(komut.ExecuteScalar());
-
-                    if (km == 0) SifirKmHasarKaydiYaz(baglanti, yeniId, cmbMarka.Text, txtModel.Text.Trim());
-                }
-
-                MessageBox.Show(km == 0
-                ? "0 KM ilan eklendi ve hasar kaydı otomatik 'Hatasız / Hayır / 0 TL' olarak işlendi."
-                : "İlan başarıyla eklendi (Durum: Randevu Yok).");
-                txtModel.Clear();
-                GeriDon();
-            }
-            catch (Exception ex) { MessageBox.Show("Kayıt hatası: " + ex.Message); }
-        }
-
-        private void all_Click(object sender, EventArgs e) { using (var frm = new Form2()) { frm.ShowDialog(this); } }
-
         private void panel1_Paint(object sender, PaintEventArgs e) { }
     }
 }

@@ -1,14 +1,4 @@
-C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\bin\Debug\Otosatis_Proje.exe.config
 C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\bin\Debug\Otosatis_Proje.exe
-C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\bin\Debug\Otosatis_Proje.pdb
-C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\obj\Debug\Otosatis_Proje.csproj.AssemblyReference.cache
-C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\obj\Debug\Otosatis_Proje.Form1.resources
-C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\obj\Debug\Otosatis_Proje.Properties.Resources.resources
-C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\obj\Debug\Otosatis_Proje.csproj.GenerateResource.cache
-C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\obj\Debug\Otosatis_Proje.csproj.CoreCompileInputs.cache
-C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\obj\Debug\Otosatis_Proje.exe
-C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\obj\Debug\Otosatis_Proje.pdb
-C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\obj\Debug\Otosatis_Proje.Form2.resources
 C:\Users\Fard4Dilek\Desktop\prog\otosatış proje\proje dosyaları\Otosatis_Proje\obj\Debug\Otosatis_Proje.csproj.AssemblyReference.cache
 C:\Users\Fard4Dilek\Desktop\prog\otosatış proje\proje dosyaları\Otosatis_Proje\obj\Debug\Otosatis_Proje.Form1.resources
 C:\Users\Fard4Dilek\Desktop\prog\otosatış proje\proje dosyaları\Otosatis_Proje\obj\Debug\Otosatis_Proje.Form2.resources
@@ -20,3 +10,13 @@ C:\Users\Fard4Dilek\Desktop\prog\otosatış proje\proje dosyaları\Otosatis_Proj
 C:\Users\Fard4Dilek\Desktop\prog\otosatış proje\proje dosyaları\Otosatis_Proje\bin\Debug\Otosatis_Proje.exe.config
 C:\Users\Fard4Dilek\Desktop\prog\otosatış proje\proje dosyaları\Otosatis_Proje\bin\Debug\Otosatis_Proje.exe
 C:\Users\Fard4Dilek\Desktop\prog\otosatış proje\proje dosyaları\Otosatis_Proje\bin\Debug\Otosatis_Proje.pdb
+C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\obj\Debug\Otosatis_Proje.csproj.AssemblyReference.cache
+C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\obj\Debug\Otosatis_Proje.Form1.resources
+C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\obj\Debug\Otosatis_Proje.Form2.resources
+C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\obj\Debug\Otosatis_Proje.Properties.Resources.resources
+C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\obj\Debug\Otosatis_Proje.csproj.GenerateResource.cache
+C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\obj\Debug\Otosatis_Proje.csproj.CoreCompileInputs.cache
+C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\bin\Debug\Otosatis_Proje.exe.config
+C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\obj\Debug\Otosatis_Proje.exe
+C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\obj\Debug\Otosatis_Proje.pdb
+C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\bin\Debug\Otosatis_Proje.pdb
