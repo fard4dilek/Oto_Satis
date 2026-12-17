@@ -1,4 +1,4 @@
--- Oto_Satis - guncel script
+﻿-- Oto_Satis - guncel script
 USE [master];
 GO
 IF DB_ID(N'Oto_Satis') IS NULL CREATE DATABASE [Oto_Satis];
@@ -54,13 +54,13 @@ CREATE TABLE [dbo].[Arac_Hasar](
 ) ON [PRIMARY]
 
 GO
-ALTER TABLE [dbo].[Arac_Hasar] ADD  CONSTRAINT [DF_Arac_Hasar_Aciklama]  DEFAULT (N'Hatasız boyasız') FOR [Hasar_Aciklamasi]
+ALTER TABLE [dbo].[Arac_Hasar] ADD  CONSTRAINT [DF_Arac_Hasar_Aciklama]  DEFAULT (N'HatasÄ±z boyasÄ±z') FOR [Hasar_Aciklamasi]
 GO
 ALTER TABLE [dbo].[Arac_Hasar] ADD  CONSTRAINT [DF_Arac_Hasar_Tramer]  DEFAULT ((0)) FOR [Tramer_Tutari]
 GO
 ALTER TABLE [dbo].[Arac_Hasar] ADD  CONSTRAINT [DF_Arac_Hasar_Tarih]  DEFAULT (getdate()) FOR [Kayit_Tarihi]
 GO
-ALTER TABLE [dbo].[Arac_Hasar]  WITH CHECK ADD  CONSTRAINT [CK_Arac_Hasar_AgirHasar] CHECK  (([Agir_Hasar_Kaydi]=N'Hayır' OR [Agir_Hasar_Kaydi]=N'Evet'))
+ALTER TABLE [dbo].[Arac_Hasar]  WITH CHECK ADD  CONSTRAINT [CK_Arac_Hasar_AgirHasar] CHECK  (([Agir_Hasar_Kaydi]=N'HayÄ±r' OR [Agir_Hasar_Kaydi]=N'Evet'))
 GO
 ALTER TABLE [dbo].[Arac_Hasar] CHECK CONSTRAINT [CK_Arac_Hasar_AgirHasar]
 GO
@@ -646,15 +646,15 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
--- 5. trg_Randevu_Aciklama_Guncelle: Randevulu alanını bozmaması için güvenli hale getirildi
--- (İstersen doğrudan DROP TRIGGER [dbo].[trg_Randevu_Aciklama_Guncelle] de yapabilirsin)
+-- 5. trg_Randevu_Aciklama_Guncelle: Randevulu alanÄ±nÄ± bozmamasÄ± iÃ§in gÃ¼venli hale getirildi
+-- (Ä°stersen doÄŸrudan DROP TRIGGER [dbo].[trg_Randevu_Aciklama_Guncelle] de yapabilirsin)
 CREATE   TRIGGER [dbo].[trg_Randevu_Aciklama_Guncelle]
 ON [dbo].[Randevular]
 AFTER INSERT, UPDATE, DELETE
 AS
 BEGIN
     SET NOCOUNT ON;
-    -- Randevulu özet sütunu TRG_Randevular_InsertUpdate ve TRG_Randevular_Delete tarafından yönetilir.
+    -- Randevulu Ã¶zet sÃ¼tunu TRG_Randevular_InsertUpdate ve TRG_Randevular_Delete tarafÄ±ndan yÃ¶netilir.
     RETURN;
 END;
 
@@ -666,8 +666,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
--- 2. Randevu durumuna göre Arac_Satis.Arac_Durum alanını çoklu satır güvenli günceller
--- Durum ID eşleşmeleri: 1 = Satışa Hazır, 2 = Randevu Alındı, 3 = Hazırlanıyor, 4 = Satıldı
+-- 2. Randevu durumuna gÃ¶re Arac_Satis.Arac_Durum alanÄ±nÄ± Ã§oklu satÄ±r gÃ¼venli gÃ¼nceller
+-- Durum ID eÅŸleÅŸmeleri: 1 = SatÄ±ÅŸa HazÄ±r, 2 = Randevu AlÄ±ndÄ±, 3 = HazÄ±rlanÄ±yor, 4 = SatÄ±ldÄ±
 CREATE   TRIGGER [dbo].[trg_Randevu_Durum_Senkronize]
 ON [dbo].[Randevular]
 AFTER INSERT, UPDATE, DELETE
@@ -675,7 +675,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- Silinen randevular: aracın başka aktif/kayıtlı randevusu kalmadıysa Satışa Hazır (1) yap
+    -- Silinen randevular: aracÄ±n baÅŸka aktif/kayÄ±tlÄ± randevusu kalmadÄ±ysa SatÄ±ÅŸa HazÄ±r (1) yap
     IF NOT EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted)
     BEGIN
         UPDATE s
@@ -690,7 +690,7 @@ BEGIN
         RETURN;
     END;
 
-    -- Ekleme veya güncelleme: etkilenen araçların en güncel randevu durumuna göre güncelle
+    -- Ekleme veya gÃ¼ncelleme: etkilenen araÃ§larÄ±n en gÃ¼ncel randevu durumuna gÃ¶re gÃ¼ncelle
     ;WITH SonRandevu AS (
         SELECT
             r.[Satis_id],
@@ -704,9 +704,9 @@ BEGIN
     )
     UPDATE s
     SET s.[Arac_Durum] = CASE
-        WHEN sr.[Randevu_Durumu] IN (N'Onaylandı', N'Beklemede') THEN 2
-        WHEN sr.[Randevu_Durumu] = N'İptal' THEN 1
-        WHEN sr.[Randevu_Durumu] = N'Tamamlandı' THEN 4
+        WHEN sr.[Randevu_Durumu] IN (N'OnaylandÄ±', N'Beklemede') THEN 2
+        WHEN sr.[Randevu_Durumu] = N'Ä°ptal' THEN 1
+        WHEN sr.[Randevu_Durumu] = N'TamamlandÄ±' THEN 4
         ELSE 3
     END
     FROM [dbo].[Arac_Satis] AS s
@@ -723,7 +723,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
--- 1. Randevu_Alan_Kisi alanını her zaman Musteri tablosundan senkronize eder
+-- 1. Randevu_Alan_Kisi alanÄ±nÄ± her zaman Musteri tablosundan senkronize eder
 CREATE   TRIGGER [dbo].[trg_Randevu_Kisi_Doldur]
 ON [dbo].[Randevular]
 AFTER INSERT, UPDATE
@@ -748,7 +748,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
--- 4. Randevu silindiğinde kalan son randevuya döner veya 'Randevu Yok' yazar
+-- 4. Randevu silindiÄŸinde kalan son randevuya dÃ¶ner veya 'Randevu Yok' yazar
 CREATE   TRIGGER [dbo].[TRG_Randevular_Delete]
 ON [dbo].[Randevular]
 AFTER DELETE
@@ -791,7 +791,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
--- 3. Randevu ekleme/güncelleme sonrası Arac_Satis.Randevulu özetini günceller
+-- 3. Randevu ekleme/gÃ¼ncelleme sonrasÄ± Arac_Satis.Randevulu Ã¶zetini gÃ¼nceller
 CREATE   TRIGGER [dbo].[TRG_Randevular_InsertUpdate]
 ON [dbo].[Randevular]
 AFTER INSERT, UPDATE
@@ -907,11 +907,11 @@ ALTER TABLE [dbo].[Takas_Teklifleri]  WITH CHECK ADD CHECK  (([Musteri_Arac_Yil]
 GO
 ALTER TABLE [dbo].[Takas_Teklifleri]  WITH CHECK ADD CHECK  (([Musteri_Arac_KM]>=(0)))
 GO
-ALTER TABLE [dbo].[Takas_Teklifleri]  WITH CHECK ADD CHECK  (([Teklif_Turu]=N'Üste Para' OR [Teklif_Turu]=N'Kafa Kafaya'))
+ALTER TABLE [dbo].[Takas_Teklifleri]  WITH CHECK ADD CHECK  (([Teklif_Turu]=N'Ãœste Para' OR [Teklif_Turu]=N'Kafa Kafaya'))
 GO
 ALTER TABLE [dbo].[Takas_Teklifleri]  WITH CHECK ADD CHECK  (([Uste_Verilen_Fiyat]>=(0)))
 GO
-ALTER TABLE [dbo].[Takas_Teklifleri]  WITH CHECK ADD  CONSTRAINT [CK_Takas_Fiyat_Tutarliligi] CHECK  (([Teklif_Turu]=N'Kafa Kafaya' AND [Uste_Verilen_Fiyat]=(0) OR [Teklif_Turu]=N'Üste Para' AND [Uste_Verilen_Fiyat]>(0)))
+ALTER TABLE [dbo].[Takas_Teklifleri]  WITH CHECK ADD  CONSTRAINT [CK_Takas_Fiyat_Tutarliligi] CHECK  (([Teklif_Turu]=N'Kafa Kafaya' AND [Uste_Verilen_Fiyat]=(0) OR [Teklif_Turu]=N'Ãœste Para' AND [Uste_Verilen_Fiyat]>(0)))
 GO
 ALTER TABLE [dbo].[Takas_Teklifleri] CHECK CONSTRAINT [CK_Takas_Fiyat_Tutarliligi]
 GO
@@ -966,10 +966,10 @@ SET QUOTED_IDENTIFIER ON
 GO
 CREATE   VIEW dbo.vw_Arac_Hareket_Ozet
 AS
--- ALIM / EKLENEN ARACLAR (ilan ekleme = alım kabul)
+-- ALIM / EKLENEN ARACLAR (ilan ekleme = alÄ±m kabul)
 SELECT
     CAST(l.Islem_Tarihi AS datetime) AS Islem_Tarihi,
-    N'Alım / İlan Eklendi' AS Islem_Turu,
+    N'AlÄ±m / Ä°lan Eklendi' AS Islem_Turu,
     l.Satis_id,
     ISNULL(p.Plaka_No, N'-') AS Plaka,
     ISNULL(m.MarkaAdi, N'') + N' ' + ISNULL(s.Arac_Model, l.Arac_Model) AS Arac_Bilgisi,
@@ -1002,7 +1002,7 @@ UNION ALL
 -- SATILAN / GUNCELLEMEDE SATILDI DURUMUNA GECENLER
 SELECT
     CAST(l.Islem_Tarihi AS datetime) AS Islem_Tarihi,
-    CASE WHEN d.Durum_id = 4 OR l.Randevulu LIKE N'%Sat%ld%' OR l.Aciklama LIKE N'%Sat%ld%' THEN N'Satış' ELSE N'Güncelleme' END AS Islem_Turu,
+    CASE WHEN d.Durum_id = 4 OR l.Randevulu LIKE N'%Sat%ld%' OR l.Aciklama LIKE N'%Sat%ld%' THEN N'SatÄ±ÅŸ' ELSE N'GÃ¼ncelleme' END AS Islem_Turu,
     l.Satis_id,
     ISNULL(p.Plaka_No, N'-') AS Plaka,
     ISNULL(m.MarkaAdi, N'') + N' ' + ISNULL(s.Arac_Model, l.Arac_Model) AS Arac_Bilgisi,
@@ -1036,7 +1036,7 @@ UNION ALL
 -- SILINEN / KAYITTAN DUSEN
 SELECT
     CAST(l.Islem_Tarihi AS datetime) AS Islem_Tarihi,
-    N'Silme / Kayıt Düşme' AS Islem_Turu,
+    N'Silme / KayÄ±t DÃ¼ÅŸme' AS Islem_Turu,
     l.Satis_id,
     N'-' AS Plaka,
     ISNULL(l.Arac_Model, N'-') AS Arac_Bilgisi,
@@ -1055,11 +1055,11 @@ WHERE l.Islem_Tipi = N'DELETE'
 
 UNION ALL
 
--- TAKAS TEKLIFLERI (onaylananlar özellikle önemli; hepsi görünsün)
+-- TAKAS TEKLIFLERI (onaylananlar Ã¶zellikle Ã¶nemli; hepsi gÃ¶rÃ¼nsÃ¼n)
 SELECT
     CAST(tt.Teklif_Tarihi AS datetime) AS Islem_Tarihi,
     CASE 
-        WHEN tt.Teklif_Durumu = N'Onaylandı' THEN N'Takas (Onaylandı)'
+        WHEN tt.Teklif_Durumu = N'OnaylandÄ±' THEN N'Takas (OnaylandÄ±)'
         WHEN tt.Teklif_Durumu = N'Reddedildi' THEN N'Takas (Reddedildi)'
         ELSE N'Takas (Beklemede)' END AS Islem_Turu,
     tt.Takas_Istenen_Arac_ID AS Satis_id,
@@ -1074,9 +1074,9 @@ SELECT
     ISNULL(h.Hasar_Aciklamasi, N'-') AS Hasar_Aciklamasi,
     ISNULL(h.Tramer_Tutari,0) AS Tramer_Tutari,
     ISNULL(tt.Musteri_Arac_Bilgisi, N'-') + 
-        CASE WHEN tt.Musteri_Arac_Yil IS NOT NULL THEN N' | Yıl: ' + CAST(tt.Musteri_Arac_Yil AS nvarchar(10)) ELSE N'' END +
+        CASE WHEN tt.Musteri_Arac_Yil IS NOT NULL THEN N' | YÄ±l: ' + CAST(tt.Musteri_Arac_Yil AS nvarchar(10)) ELSE N'' END +
         CASE WHEN tt.Musteri_Arac_KM IS NOT NULL THEN N' | KM: ' + CAST(tt.Musteri_Arac_KM AS nvarchar(20)) ELSE N'' END +
-        CASE WHEN tt.Uste_Verilen_Fiyat IS NOT NULL THEN N' | Üst: ' + CAST(CAST(tt.Uste_Verilen_Fiyat AS decimal(18,0)) AS nvarchar(30)) ELSE N'' END
+        CASE WHEN tt.Uste_Verilen_Fiyat IS NOT NULL THEN N' | Ãœst: ' + CAST(CAST(tt.Uste_Verilen_Fiyat AS decimal(18,0)) AS nvarchar(30)) ELSE N'' END
         AS Yerine_Gelen_Arac,
     ISNULL(tt.Aciklama, N'') AS Aciklama
 FROM dbo.Takas_Teklifleri tt
@@ -1108,8 +1108,8 @@ SELECT
     s.Arac_Fiyat AS Fiyat,
     s.Arac_Beygir AS Beygir,
     s.Arac_Motor_Hacim_Cc AS Motor_Cc,
-    ISNULL(h.Agir_Hasar_Kaydi, N'Hayır') AS Agir_Hasar_Kaydi,
-    ISNULL(h.Hasar_Aciklamasi, N'Belirtilmemiş') AS Hasar_Aciklamasi,
+    ISNULL(h.Agir_Hasar_Kaydi, N'HayÄ±r') AS Agir_Hasar_Kaydi,
+    ISNULL(h.Hasar_Aciklamasi, N'BelirtilmemiÅŸ') AS Hasar_Aciklamasi,
     ISNULL(h.Tramer_Tutari, 0) AS Tramer_Tutari,
     s.Randevulu,
     p.Plaka_No
@@ -1217,7 +1217,7 @@ SELECT
     t.Uste_Verilen_Fiyat,
     CASE 
         WHEN t.Teklif_Turu = N'Kafa Kafaya' THEN N'Kafa Kafaya'
-        ELSE N'Üste +' + CAST(CAST(t.Uste_Verilen_Fiyat AS BIGINT) AS NVARCHAR(20)) + N' TL'
+        ELSE N'Ãœste +' + CAST(CAST(t.Uste_Verilen_Fiyat AS BIGINT) AS NVARCHAR(20)) + N' TL'
     END AS Fiyat_Teklifi_Ozeti,
     t.Teklif_Durumu,
     t.Teklif_Tarihi,
@@ -1332,10 +1332,10 @@ GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Hasar_Insert]
     @Satis_id int = NULL,
-    @Arac_Marka nvarchar(100) = N'Belirtilmemiş',
-    @Arac_Model nvarchar(100) = N'Belirtilmemiş',
-    @Agir_Hasar_Kaydi nvarchar(5) = N'Hayır',
-    @Hasar_Aciklamasi nvarchar(500) = N'Hatasız boyasız',
+    @Arac_Marka nvarchar(100) = N'BelirtilmemiÅŸ',
+    @Arac_Model nvarchar(100) = N'BelirtilmemiÅŸ',
+    @Agir_Hasar_Kaydi nvarchar(5) = N'HayÄ±r',
+    @Hasar_Aciklamasi nvarchar(500) = N'HatasÄ±z boyasÄ±z',
     @Tramer_Tutari decimal(12, 0) = 0
 AS
 BEGIN
@@ -2868,7 +2868,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 -- ============================================================================
--- 3. TAKAS ONAYLA VE AKTAR PROSEDÜRÜ (HATALARI GİDERİLMİŞ SÜRÜM)
+-- 3. TAKAS ONAYLA VE AKTAR PROSEDÃœRÃœ (HATALARI GÄ°DERÄ°LMÄ°Å SÃœRÃœM)
 -- ============================================================================
 CREATE   PROCEDURE [dbo].[sp_Takas_OnaylaVeAktar]
     @Takas_ID INT
@@ -2904,13 +2904,13 @@ BEGIN
         RETURN;
     END;
 
-    -- Arac_Hasar boşsa güvenli kayıt oluştur
+    -- Arac_Hasar boÅŸsa gÃ¼venli kayÄ±t oluÅŸtur
     IF NOT EXISTS (SELECT 1 FROM dbo.Arac_Hasar)
     BEGIN
         INSERT INTO dbo.Arac_Hasar
             (Satis_id, Arac_Marka, Arac_Model, Agir_Hasar_Kaydi, Hasar_Aciklamasi, Tramer_Tutari)
         VALUES
-            (NULL, N'Genel', N'Varsayılan', N'Hayır', N'Hatasız boyasız', 0);
+            (NULL, N'Genel', N'VarsayÄ±lan', N'HayÄ±r', N'HatasÄ±z boyasÄ±z', 0);
     END;
 
     DECLARE @MarkaId INT     = (SELECT TOP 1 Marka_id FROM dbo.Arac_Marka ORDER BY Marka_id);
@@ -2926,7 +2926,7 @@ BEGIN
     DECLARE @CekisId INT     = (SELECT TOP 1 cekis_id FROM dbo.Arac_Cekis_Tipi ORDER BY cekis_id);
     DECLARE @DurumId INT     = (SELECT TOP 1 Durum_id FROM dbo.Arac_Durum ORDER BY Durum_id);
 
-    -- Müşteri aracının ilk kelimesinden marka eşleştirme
+    -- MÃ¼ÅŸteri aracÄ±nÄ±n ilk kelimesinden marka eÅŸleÅŸtirme
     DECLARE @IlkKelime NVARCHAR(100) = LTRIM(RTRIM(
         CASE WHEN CHARINDEX(N' ', LTRIM(RTRIM(@MusteriArac))) > 0
              THEN LEFT(LTRIM(RTRIM(@MusteriArac)), CHARINDEX(N' ', LTRIM(RTRIM(@MusteriArac))) - 1)
@@ -2943,7 +2943,7 @@ BEGIN
     IF @EslesenMarkaId IS NOT NULL
         SET @MarkaId = @EslesenMarkaId;
 
-    -- Eski ilanın şube ve fiyat bilgilerini baz al
+    -- Eski ilanÄ±n ÅŸube ve fiyat bilgilerini baz al
     DECLARE @EskiFiyat DECIMAL(12, 0);
     DECLARE @EskiSubeId INT;
     SELECT TOP 1
@@ -2955,14 +2955,14 @@ BEGIN
     IF @EskiSubeId IS NOT NULL
         SET @SubeId = @EskiSubeId;
 
-    -- Üste para alındıysa müşteriden gelen aracın piyasa değeri eski ilan fiyatından üste alınan fark düşülerek hesaplanır (eksiye düşerse taban 100.000 TL)
+    -- Ãœste para alÄ±ndÄ±ysa mÃ¼ÅŸteriden gelen aracÄ±n piyasa deÄŸeri eski ilan fiyatÄ±ndan Ã¼ste alÄ±nan fark dÃ¼ÅŸÃ¼lerek hesaplanÄ±r (eksiye dÃ¼ÅŸerse taban 100.000 TL)
     DECLARE @YeniFiyat DECIMAL(12, 0) = ISNULL(@EskiFiyat, 500000);
-    IF @TeklifTuru = N'Üste Para' AND @UsteFiyat > 0
+    IF @TeklifTuru = N'Ãœste Para' AND @UsteFiyat > 0
     BEGIN
         SET @YeniFiyat = CASE WHEN (@YeniFiyat - @UsteFiyat) > 100000 THEN (@YeniFiyat - @UsteFiyat) ELSE 100000 END;
     END;
 
-    -- Müşterinin takasla gelen aracını yeni ilan olarak ekle
+    -- MÃ¼ÅŸterinin takasla gelen aracÄ±nÄ± yeni ilan olarak ekle
     INSERT INTO dbo.Arac_Satis
         (Arac_Marka, Arac_Model, Arac_Vites, Arac_Yakit, Arac_Karoseri, Hasar_Kaydi,
          Arac_konumu, Arac_Mensei, Arac_Kilometre, Arac_Yil, Arac_Takas, Arac_Kimden,
@@ -2972,14 +2972,14 @@ BEGIN
          @SubeId, @MenseiId, @MusteriKM, @MusteriYil, @TakasIdFk, @KimdenId,
          @RenkId, @CekisId, @DurumId, @YeniFiyat, 110, 1598, N'Randevu Yok');
 
-    -- Onaylanan takas işlemini log tablosuna kaydet
+    -- Onaylanan takas iÅŸlemini log tablosuna kaydet
     INSERT INTO dbo.Arac_Satis_Log
         (Satis_id, Islem_Tipi, Arac_Model, Arac_Fiyat, Randevulu, Aciklama)
     VALUES
         (@EskiSatisId, N'TAKAS_ONAY', @MusteriArac, @YeniFiyat, N'Randevu Yok',
-         N'Takas onaylandı (' + ISNULL(@MusteriAdSoyad, N'') + N' - ' + @TeklifTuru + N')');
+         N'Takas onaylandÄ± (' + ISNULL(@MusteriAdSoyad, N'') + N' - ' + @TeklifTuru + N')');
 
-    -- FK döngüsünü kırmak için önce bağlı satırları temizle
+    -- FK dÃ¶ngÃ¼sÃ¼nÃ¼ kÄ±rmak iÃ§in Ã¶nce baÄŸlÄ± satÄ±rlarÄ± temizle
     DELETE FROM dbo.Takas_Teklifleri WHERE Takas_Istenen_Arac_ID = @EskiSatisId;
     DELETE FROM dbo.Arac_Randevu WHERE Satis_id = @EskiSatisId;
     DELETE FROM dbo.Randevular WHERE Satis_id = @EskiSatisId;
@@ -2990,7 +2990,7 @@ BEGIN
 
     DELETE FROM dbo.Arac_Hasar WHERE Satis_id = @EskiSatisId;
 
-    -- Verilen aracı ilandan sil
+    -- Verilen aracÄ± ilandan sil
     DELETE FROM dbo.Arac_Satis WHERE Satis_id = @EskiSatisId;
 
     COMMIT TRAN;
@@ -3139,10 +3139,335 @@ BEGIN
         Aciklama = @Aciklama
     WHERE Takas_ID = @Takas_ID;
 
-    IF @Teklif_Durumu = N'Onaylandı'
+    IF @Teklif_Durumu = N'OnaylandÄ±'
     BEGIN
         EXEC dbo.sp_Takas_OnaylaVeAktar @Takas_ID = @Takas_ID;
     END;
 END;
 
 GO
+
+
+/* =========================================================
+   RAPORLAR - SP RAPOR PROSEDURLERI
+   ========================================================= */
+
+CREATE OR ALTER PROCEDURE dbo.sp_Rapor_EnCokIlaniOlanArac
+AS
+BEGIN
+    SET NOCOUNT ON;
+    ;WITH X AS (
+        SELECT TOP 1 s.Arac_Marka, s.Arac_Model, COUNT(*) AS IlanAdedi
+        FROM dbo.Arac_Satis s
+        GROUP BY s.Arac_Marka, s.Arac_Model
+        ORDER BY COUNT(*) DESC, s.Arac_Marka, s.Arac_Model
+    )
+    SELECT TOP 1
+        x.IlanAdedi,
+        ISNULL(p.Plaka_No, N'-') AS Plaka,
+        ISNULL(m.MarkaAdi, N'') AS Marka,
+        s.Arac_Model AS Model,
+        ISNULL(v.Vites_tipi, N'') AS Vites,
+        ISNULL(y.Yakit_turu, N'') AS Yakit,
+        ISNULL(kr.Karoseri_tip, N'') AS Karoseri,
+        ISNULL(hs.Agir_Hasar_Kaydi, N'-') AS Hasar_Kaydi,
+        ISNULL(sb.Sube_adi, N'') AS Sube_Konum,
+        ISNULL(mn.Mensei, N'') AS Mensei,
+        s.Arac_Kilometre AS Kilometre,
+        s.Arac_Yil AS Yil,
+        ISNULL(tk.Takas, N'') AS Takas,
+        ISNULL(k.Kimden, N'') AS Kimden,
+        ISNULL(r.Arac_Renk, N'') AS Renk,
+        ISNULL(c.Arac_cekis, N'') AS Cekis,
+        ISNULL(d.Arac_Durum, N'') AS Durum,
+        CAST(s.Arac_Fiyat AS decimal(18,0)) AS Fiyat,
+        s.Arac_Beygir AS Beygir,
+        s.Arac_Motor_Hacim_Cc AS Motor_Hacim_Cc,
+        ISNULL(s.Randevulu, N'') AS Randevulu
+    FROM X x
+    JOIN dbo.Arac_Satis s ON s.Arac_Marka = x.Arac_Marka AND s.Arac_Model = x.Arac_Model
+    LEFT JOIN dbo.Arac_Plaka p ON p.Satis_id = s.Satis_id
+    LEFT JOIN dbo.Arac_Marka m ON m.Marka_id = s.Arac_Marka
+    LEFT JOIN dbo.Arac_Durum d ON d.Durum_id = s.Arac_Durum
+    LEFT JOIN dbo.Arac_Vites v ON v.Vites_id = s.Arac_Vites
+    LEFT JOIN dbo.Arac_Yakit_Tipi y ON y.Yakit_id = s.Arac_Yakit
+    LEFT JOIN dbo.Arac_Karoseri kr ON kr.Karoseri_id = s.Arac_Karoseri
+    LEFT JOIN dbo.Arac_Renk r ON r.Renk_id = s.Arac_Renk
+    LEFT JOIN dbo.Subeler sb ON sb.Sube_id = s.Arac_konumu
+    LEFT JOIN dbo.Arac_Mensei mn ON mn.Mensei_id = s.Arac_Mensei
+    LEFT JOIN dbo.Arac_Takas tk ON tk.Takas_id = s.Arac_Takas
+    LEFT JOIN dbo.Arac_Kimden k ON k.Kimden_id = s.Arac_Kimden
+    LEFT JOIN dbo.Arac_Cekis_Tipi c ON c.Cekis_id = s.Arac_Cekis
+    OUTER APPLY (
+        SELECT TOP 1 h.Agir_Hasar_Kaydi
+        FROM dbo.Arac_Hasar h
+        WHERE h.Satis_id = s.Satis_id OR h.Hasar_id = s.Hasar_Kaydi
+        ORDER BY CASE WHEN h.Satis_id = s.Satis_id THEN 0 ELSE 1 END, h.Hasar_id DESC
+    ) hs
+    ORDER BY s.Satis_id DESC;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_Rapor_EnCokSatilanArac
+AS
+BEGIN
+    SET NOCOUNT ON;
+    ;WITH X AS (
+        SELECT TOP 1 s.Arac_Marka, s.Arac_Model, COUNT(*) AS SatisAdedi
+        FROM dbo.Arac_Satis s
+        WHERE s.Arac_Durum = 4
+        GROUP BY s.Arac_Marka, s.Arac_Model
+        ORDER BY COUNT(*) DESC, s.Arac_Marka, s.Arac_Model
+    )
+    SELECT TOP 1
+        x.SatisAdedi,
+        ISNULL(p.Plaka_No, N'-') AS Plaka,
+        ISNULL(m.MarkaAdi, N'') AS Marka,
+        s.Arac_Model AS Model,
+        ISNULL(v.Vites_tipi, N'') AS Vites,
+        ISNULL(y.Yakit_turu, N'') AS Yakit,
+        ISNULL(kr.Karoseri_tip, N'') AS Karoseri,
+        ISNULL(hs.Agir_Hasar_Kaydi, N'-') AS Hasar_Kaydi,
+        ISNULL(sb.Sube_adi, N'') AS Sube_Konum,
+        ISNULL(mn.Mensei, N'') AS Mensei,
+        s.Arac_Kilometre AS Kilometre,
+        s.Arac_Yil AS Yil,
+        ISNULL(tk.Takas, N'') AS Takas,
+        ISNULL(k.Kimden, N'') AS Kimden,
+        ISNULL(r.Arac_Renk, N'') AS Renk,
+        ISNULL(c.Arac_cekis, N'') AS Cekis,
+        ISNULL(d.Arac_Durum, N'') AS Durum,
+        CAST(s.Arac_Fiyat AS decimal(18,0)) AS Fiyat,
+        s.Arac_Beygir AS Beygir,
+        s.Arac_Motor_Hacim_Cc AS Motor_Hacim_Cc,
+        ISNULL(s.Randevulu, N'') AS Randevulu
+    FROM X x
+    JOIN dbo.Arac_Satis s ON s.Arac_Marka = x.Arac_Marka AND s.Arac_Model = x.Arac_Model AND s.Arac_Durum = 4
+    LEFT JOIN dbo.Arac_Plaka p ON p.Satis_id = s.Satis_id
+    LEFT JOIN dbo.Arac_Marka m ON m.Marka_id = s.Arac_Marka
+    LEFT JOIN dbo.Arac_Durum d ON d.Durum_id = s.Arac_Durum
+    LEFT JOIN dbo.Arac_Vites v ON v.Vites_id = s.Arac_Vites
+    LEFT JOIN dbo.Arac_Yakit_Tipi y ON y.Yakit_id = s.Arac_Yakit
+    LEFT JOIN dbo.Arac_Karoseri kr ON kr.Karoseri_id = s.Arac_Karoseri
+    LEFT JOIN dbo.Arac_Renk r ON r.Renk_id = s.Arac_Renk
+    LEFT JOIN dbo.Subeler sb ON sb.Sube_id = s.Arac_konumu
+    LEFT JOIN dbo.Arac_Mensei mn ON mn.Mensei_id = s.Arac_Mensei
+    LEFT JOIN dbo.Arac_Takas tk ON tk.Takas_id = s.Arac_Takas
+    LEFT JOIN dbo.Arac_Kimden k ON k.Kimden_id = s.Arac_Kimden
+    LEFT JOIN dbo.Arac_Cekis_Tipi c ON c.Cekis_id = s.Arac_Cekis
+    OUTER APPLY (
+        SELECT TOP 1 h.Agir_Hasar_Kaydi
+        FROM dbo.Arac_Hasar h
+        WHERE h.Satis_id = s.Satis_id OR h.Hasar_id = s.Hasar_Kaydi
+        ORDER BY CASE WHEN h.Satis_id = s.Satis_id THEN 0 ELSE 1 END, h.Hasar_id DESC
+    ) hs
+    ORDER BY s.Satis_id DESC;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_Rapor_EnCokTakasIstenenArac
+AS
+BEGIN
+    SET NOCOUNT ON;
+    ;WITH X AS (
+        SELECT TOP 1 tt.Takas_Istenen_Arac_ID, COUNT(*) AS TakasTalepSayisi
+        FROM dbo.Takas_Teklifleri tt
+        GROUP BY tt.Takas_Istenen_Arac_ID
+        ORDER BY COUNT(*) DESC, tt.Takas_Istenen_Arac_ID DESC
+    )
+    SELECT TOP 1
+        x.TakasTalepSayisi,
+        ISNULL(p.Plaka_No, N'-') AS Plaka,
+        ISNULL(m.MarkaAdi, N'') AS Marka,
+        s.Arac_Model AS Model,
+        ISNULL(v.Vites_tipi, N'') AS Vites,
+        ISNULL(y.Yakit_turu, N'') AS Yakit,
+        ISNULL(kr.Karoseri_tip, N'') AS Karoseri,
+        ISNULL(hs.Agir_Hasar_Kaydi, N'-') AS Hasar_Kaydi,
+        ISNULL(sb.Sube_adi, N'') AS Sube_Konum,
+        ISNULL(mn.Mensei, N'') AS Mensei,
+        s.Arac_Kilometre AS Kilometre,
+        s.Arac_Yil AS Yil,
+        ISNULL(tk.Takas, N'') AS Takas,
+        ISNULL(k.Kimden, N'') AS Kimden,
+        ISNULL(r.Arac_Renk, N'') AS Renk,
+        ISNULL(c.Arac_cekis, N'') AS Cekis,
+        ISNULL(d.Arac_Durum, N'') AS Durum,
+        CAST(s.Arac_Fiyat AS decimal(18,0)) AS Fiyat,
+        s.Arac_Beygir AS Beygir,
+        s.Arac_Motor_Hacim_Cc AS Motor_Hacim_Cc,
+        ISNULL(s.Randevulu, N'') AS Randevulu
+    FROM X x
+    JOIN dbo.Arac_Satis s ON s.Satis_id = x.Takas_Istenen_Arac_ID
+    LEFT JOIN dbo.Arac_Plaka p ON p.Satis_id = s.Satis_id
+    LEFT JOIN dbo.Arac_Marka m ON m.Marka_id = s.Arac_Marka
+    LEFT JOIN dbo.Arac_Durum d ON d.Durum_id = s.Arac_Durum
+    LEFT JOIN dbo.Arac_Vites v ON v.Vites_id = s.Arac_Vites
+    LEFT JOIN dbo.Arac_Yakit_Tipi y ON y.Yakit_id = s.Arac_Yakit
+    LEFT JOIN dbo.Arac_Karoseri kr ON kr.Karoseri_id = s.Arac_Karoseri
+    LEFT JOIN dbo.Arac_Renk r ON r.Renk_id = s.Arac_Renk
+    LEFT JOIN dbo.Subeler sb ON sb.Sube_id = s.Arac_konumu
+    LEFT JOIN dbo.Arac_Mensei mn ON mn.Mensei_id = s.Arac_Mensei
+    LEFT JOIN dbo.Arac_Takas tk ON tk.Takas_id = s.Arac_Takas
+    LEFT JOIN dbo.Arac_Kimden k ON k.Kimden_id = s.Arac_Kimden
+    LEFT JOIN dbo.Arac_Cekis_Tipi c ON c.Cekis_id = s.Arac_Cekis
+    OUTER APPLY (
+        SELECT TOP 1 h.Agir_Hasar_Kaydi
+        FROM dbo.Arac_Hasar h
+        WHERE h.Satis_id = s.Satis_id OR h.Hasar_id = s.Hasar_Kaydi
+        ORDER BY CASE WHEN h.Satis_id = s.Satis_id THEN 0 ELSE 1 END, h.Hasar_id DESC
+    ) hs;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_Rapor_EnPahaliArac
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT TOP 1
+        ISNULL(p.Plaka_No, N'-') AS Plaka,
+        ISNULL(m.MarkaAdi, N'') AS Marka,
+        s.Arac_Model AS Model,
+        ISNULL(v.Vites_tipi, N'') AS Vites,
+        ISNULL(y.Yakit_turu, N'') AS Yakit,
+        ISNULL(kr.Karoseri_tip, N'') AS Karoseri,
+        ISNULL(hs.Agir_Hasar_Kaydi, N'-') AS Hasar_Kaydi,
+        ISNULL(sb.Sube_adi, N'') AS Sube_Konum,
+        ISNULL(mn.Mensei, N'') AS Mensei,
+        s.Arac_Kilometre AS Kilometre,
+        s.Arac_Yil AS Yil,
+        ISNULL(tk.Takas, N'') AS Takas,
+        ISNULL(k.Kimden, N'') AS Kimden,
+        ISNULL(r.Arac_Renk, N'') AS Renk,
+        ISNULL(c.Arac_cekis, N'') AS Cekis,
+        ISNULL(d.Arac_Durum, N'') AS Durum,
+        CAST(s.Arac_Fiyat AS decimal(18,0)) AS Fiyat,
+        s.Arac_Beygir AS Beygir,
+        s.Arac_Motor_Hacim_Cc AS Motor_Hacim_Cc,
+        ISNULL(s.Randevulu, N'') AS Randevulu,
+        ISNULL(hs.Hasar_Aciklamasi, N'-') AS Hasar_Aciklamasi,
+        CAST(ISNULL(hs.Tramer_Tutari,0) AS decimal(18,0)) AS Tramer_Tutari
+    FROM dbo.Arac_Satis s
+    LEFT JOIN dbo.Arac_Plaka p ON p.Satis_id = s.Satis_id
+    LEFT JOIN dbo.Arac_Marka m ON m.Marka_id = s.Arac_Marka
+    LEFT JOIN dbo.Arac_Durum d ON d.Durum_id = s.Arac_Durum
+    LEFT JOIN dbo.Arac_Vites v ON v.Vites_id = s.Arac_Vites
+    LEFT JOIN dbo.Arac_Yakit_Tipi y ON y.Yakit_id = s.Arac_Yakit
+    LEFT JOIN dbo.Arac_Karoseri kr ON kr.Karoseri_id = s.Arac_Karoseri
+    LEFT JOIN dbo.Arac_Renk r ON r.Renk_id = s.Arac_Renk
+    LEFT JOIN dbo.Subeler sb ON sb.Sube_id = s.Arac_konumu
+    LEFT JOIN dbo.Arac_Mensei mn ON mn.Mensei_id = s.Arac_Mensei
+    LEFT JOIN dbo.Arac_Takas tk ON tk.Takas_id = s.Arac_Takas
+    LEFT JOIN dbo.Arac_Kimden k ON k.Kimden_id = s.Arac_Kimden
+    LEFT JOIN dbo.Arac_Cekis_Tipi c ON c.Cekis_id = s.Arac_Cekis
+    OUTER APPLY (
+        SELECT TOP 1 h.Agir_Hasar_Kaydi, h.Hasar_Aciklamasi, h.Tramer_Tutari
+        FROM dbo.Arac_Hasar h
+        WHERE h.Satis_id = s.Satis_id OR h.Hasar_id = s.Hasar_Kaydi
+        ORDER BY CASE WHEN h.Satis_id = s.Satis_id THEN 0 ELSE 1 END, h.Hasar_id DESC
+    ) hs
+    ORDER BY s.Arac_Fiyat DESC, s.Satis_id DESC;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_Rapor_EnUcuzArac
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT TOP 1
+        ISNULL(p.Plaka_No, N'-') AS Plaka,
+        ISNULL(m.MarkaAdi, N'') AS Marka,
+        s.Arac_Model AS Model,
+        ISNULL(v.Vites_tipi, N'') AS Vites,
+        ISNULL(y.Yakit_turu, N'') AS Yakit,
+        ISNULL(kr.Karoseri_tip, N'') AS Karoseri,
+        ISNULL(hs.Agir_Hasar_Kaydi, N'-') AS Hasar_Kaydi,
+        ISNULL(sb.Sube_adi, N'') AS Sube_Konum,
+        ISNULL(mn.Mensei, N'') AS Mensei,
+        s.Arac_Kilometre AS Kilometre,
+        s.Arac_Yil AS Yil,
+        ISNULL(tk.Takas, N'') AS Takas,
+        ISNULL(k.Kimden, N'') AS Kimden,
+        ISNULL(r.Arac_Renk, N'') AS Renk,
+        ISNULL(c.Arac_cekis, N'') AS Cekis,
+        ISNULL(d.Arac_Durum, N'') AS Durum,
+        CAST(s.Arac_Fiyat AS decimal(18,0)) AS Fiyat,
+        s.Arac_Beygir AS Beygir,
+        s.Arac_Motor_Hacim_Cc AS Motor_Hacim_Cc,
+        ISNULL(s.Randevulu, N'') AS Randevulu,
+        ISNULL(hs.Hasar_Aciklamasi, N'-') AS Hasar_Aciklamasi,
+        CAST(ISNULL(hs.Tramer_Tutari,0) AS decimal(18,0)) AS Tramer_Tutari
+    FROM dbo.Arac_Satis s
+    LEFT JOIN dbo.Arac_Plaka p ON p.Satis_id = s.Satis_id
+    LEFT JOIN dbo.Arac_Marka m ON m.Marka_id = s.Arac_Marka
+    LEFT JOIN dbo.Arac_Durum d ON d.Durum_id = s.Arac_Durum
+    LEFT JOIN dbo.Arac_Vites v ON v.Vites_id = s.Arac_Vites
+    LEFT JOIN dbo.Arac_Yakit_Tipi y ON y.Yakit_id = s.Arac_Yakit
+    LEFT JOIN dbo.Arac_Karoseri kr ON kr.Karoseri_id = s.Arac_Karoseri
+    LEFT JOIN dbo.Arac_Renk r ON r.Renk_id = s.Arac_Renk
+    LEFT JOIN dbo.Subeler sb ON sb.Sube_id = s.Arac_konumu
+    LEFT JOIN dbo.Arac_Mensei mn ON mn.Mensei_id = s.Arac_Mensei
+    LEFT JOIN dbo.Arac_Takas tk ON tk.Takas_id = s.Arac_Takas
+    LEFT JOIN dbo.Arac_Kimden k ON k.Kimden_id = s.Arac_Kimden
+    LEFT JOIN dbo.Arac_Cekis_Tipi c ON c.Cekis_id = s.Arac_Cekis
+    OUTER APPLY (
+        SELECT TOP 1 h.Agir_Hasar_Kaydi, h.Hasar_Aciklamasi, h.Tramer_Tutari
+        FROM dbo.Arac_Hasar h
+        WHERE h.Satis_id = s.Satis_id OR h.Hasar_id = s.Hasar_Kaydi
+        ORDER BY CASE WHEN h.Satis_id = s.Satis_id THEN 0 ELSE 1 END, h.Hasar_id DESC
+    ) hs
+    ORDER BY s.Arac_Fiyat ASC, s.Satis_id DESC;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_Rapor_TramerTutariEnYuksek
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT TOP 1
+        CAST(ISNULL(hs.Tramer_Tutari,0) AS decimal(18,0)) AS Tramer_Tutari,
+        ISNULL(p.Plaka_No, N'-') AS Plaka,
+        ISNULL(m.MarkaAdi, N'') AS Marka,
+        s.Arac_Model AS Model,
+        ISNULL(v.Vites_tipi, N'') AS Vites,
+        ISNULL(y.Yakit_turu, N'') AS Yakit,
+        ISNULL(kr.Karoseri_tip, N'') AS Karoseri,
+        ISNULL(hs.Agir_Hasar_Kaydi, N'-') AS Hasar_Kaydi,
+        ISNULL(hs.Hasar_Aciklamasi, N'-') AS Hasar_Aciklamasi,
+        ISNULL(sb.Sube_adi, N'') AS Sube_Konum,
+        ISNULL(mn.Mensei, N'') AS Mensei,
+        s.Arac_Kilometre AS Kilometre,
+        s.Arac_Yil AS Yil,
+        ISNULL(tk.Takas, N'') AS Takas,
+        ISNULL(k.Kimden, N'') AS Kimden,
+        ISNULL(r.Arac_Renk, N'') AS Renk,
+        ISNULL(c.Arac_cekis, N'') AS Cekis,
+        ISNULL(d.Arac_Durum, N'') AS Durum,
+        CAST(s.Arac_Fiyat AS decimal(18,0)) AS Fiyat,
+        s.Arac_Beygir AS Beygir,
+        s.Arac_Motor_Hacim_Cc AS Motor_Hacim_Cc,
+        ISNULL(s.Randevulu, N'') AS Randevulu
+    FROM dbo.Arac_Satis s
+    LEFT JOIN dbo.Arac_Plaka p ON p.Satis_id = s.Satis_id
+    LEFT JOIN dbo.Arac_Marka m ON m.Marka_id = s.Arac_Marka
+    LEFT JOIN dbo.Arac_Durum d ON d.Durum_id = s.Arac_Durum
+    LEFT JOIN dbo.Arac_Vites v ON v.Vites_id = s.Arac_Vites
+    LEFT JOIN dbo.Arac_Yakit_Tipi y ON y.Yakit_id = s.Arac_Yakit
+    LEFT JOIN dbo.Arac_Karoseri kr ON kr.Karoseri_id = s.Arac_Karoseri
+    LEFT JOIN dbo.Arac_Renk r ON r.Renk_id = s.Arac_Renk
+    LEFT JOIN dbo.Subeler sb ON sb.Sube_id = s.Arac_konumu
+    LEFT JOIN dbo.Arac_Mensei mn ON mn.Mensei_id = s.Arac_Mensei
+    LEFT JOIN dbo.Arac_Takas tk ON tk.Takas_id = s.Arac_Takas
+    LEFT JOIN dbo.Arac_Kimden k ON k.Kimden_id = s.Arac_Kimden
+    LEFT JOIN dbo.Arac_Cekis_Tipi c ON c.Cekis_id = s.Arac_Cekis
+    OUTER APPLY (
+        SELECT TOP 1 h.Agir_Hasar_Kaydi, h.Hasar_Aciklamasi, h.Tramer_Tutari
+        FROM dbo.Arac_Hasar h
+        WHERE h.Satis_id = s.Satis_id OR h.Hasar_id = s.Hasar_Kaydi
+        ORDER BY CASE WHEN h.Satis_id = s.Satis_id THEN 0 ELSE 1 END, h.Hasar_id DESC
+    ) hs
+    ORDER BY ISNULL(hs.Tramer_Tutari,0) DESC, s.Arac_Fiyat DESC, s.Satis_id DESC;
+END
+GO
+
+

@@ -60,9 +60,11 @@ namespace Otosatis_Proje
 
         private Panel takasPanel;
         private Panel hareketPanel;
+        private Panel raporPanel;
         private DataGridView dgvTakasTeklifleri;
         private DataGridView dgvHareketler;
-        private ComboBox cmbTakasIstenenArac, cmbTakasTuru, cmbTakasDurumu;
+        private DataGridView dgvRapor;
+        private ComboBox cmbTakasIstenenArac, cmbTakasTuru, cmbTakasDurumu, cmbRaporTuru;
         private TextBox txtTakasMusteriAdSoyad, txtTakasTelefon, txtTakasMusteriArac, txtTakasMusteriYil, txtTakasMusteriKM, txtTakasUsteFiyat, txtTakasAciklama;
         private Label lblTakasSeciliKayit, lblTakasDurumBilgi;
         private Button btnTakasEkle, btnTakasGuncelle, btnTakasSil, btnTakasTemizle, btnTakasGeri;
@@ -74,7 +76,7 @@ namespace Otosatis_Proje
             _arkaPlanGorseli = ArkaPlanResminiGetir();
 
             IlanEklePaneliOlustur(); IlanKaldirPaneliOlustur(); IlanGuncellePaneliOlustur();
-            RandevuPaneliOlustur(); HasarPaneliOlustur(); TakasPaneliOlustur(); HareketPaneliOlustur();
+            RandevuPaneliOlustur(); HasarPaneliOlustur(); TakasPaneliOlustur(); HareketPaneliOlustur(); RaporPaneliOlustur();
 
             GorselVeYerlesimAyarlariniUygula();
 
@@ -2082,6 +2084,7 @@ WHERE Satis_id = @Satis_id";
             ilanGuncellePanel.Visible = false; randevuPanel.Visible = false; hasarPanel.Visible = false;
             if (takasPanel != null) takasPanel.Visible = false;
             if (hareketPanel != null) hareketPanel.Visible = false;
+            if (raporPanel != null) raporPanel.Visible = false;
             mainpanel.Visible = true; mainpanel.BringToFront();
             _p = mainpanel;
             PanelIceriginiOrtala(mainpanel);
@@ -2153,6 +2156,113 @@ WHERE Satis_id = @Satis_id";
         }
 
         private void check_Click(object sender, EventArgs e) { IlanKontrolOzetiGoster(); }
+
+
+        private void rapor_Click(object sender, EventArgs e)
+        {
+            if (raporPanel == null || dgvRapor == null || cmbRaporTuru == null)
+                RaporPaneliOlustur();
+            if (cmbRaporTuru.Items.Count > 0 && cmbRaporTuru.SelectedIndex < 0)
+                cmbRaporTuru.SelectedIndex = 0;
+            RaporYukle();
+            PanelAc(raporPanel);
+        }
+
+        private void RaporPaneliOlustur()
+        {
+            raporPanel = new Panel { Name = "raporPanel", Dock = DockStyle.Fill, BackColor = Color.FromArgb(18, 42, 78), Visible = false };
+
+            var btnGeri = new Button { Text = "Geri", Location = new Point(15, 10), Size = new Size(85, 26) };
+            btnGeri.Click += (s2, e2) => GeriDon();
+
+            var lblBaslik = new Label
+            {
+                Text = "Raporlar",
+                Font = new Font("Segoe UI", 11, FontStyle.Bold),
+                ForeColor = Color.White,
+                AutoSize = true,
+                Location = new Point(115, 13)
+            };
+
+            var lblSecim = new Label
+            {
+                Text = "Rapor türü:",
+                ForeColor = Color.White,
+                AutoSize = true,
+                Location = new Point(15, 48)
+            };
+
+            cmbRaporTuru = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Location = new Point(90, 44),
+                Size = new Size(320, 24)
+            };
+            cmbRaporTuru.Items.AddRange(new object[]
+            {
+                "En cok satilan arac (marka/model) - tek arac",
+                "En pahali arac (tek)",
+                "En ucuz arac (tek)",
+                "Tramer tutari en yuksek arac (tek)",
+                "En cok ilani olan arac (marka/model) - tek arac",
+                "En cok takas istenen arac (tek)"
+            });
+            cmbRaporTuru.SelectedIndex = 0;
+            cmbRaporTuru.SelectedIndexChanged += (s, e) => RaporYukle();
+
+            var btnGoster = new Button { Text = "Raporu Göster", Location = new Point(425, 43), Size = new Size(120, 26) };
+            btnGoster.Click += (s, e) => RaporYukle();
+
+            dgvRapor = new DataGridView
+            {
+                Location = new Point(15, 82),
+                Size = new Size(960, 540),
+                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
+                ReadOnly = true,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells,
+                AllowUserToAddRows = false,
+                AllowUserToDeleteRows = false,
+                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                MultiSelect = false
+            };
+
+            raporPanel.Controls.AddRange(new Control[] { btnGeri, lblBaslik, lblSecim, cmbRaporTuru, btnGoster, dgvRapor });
+            this.Controls.Add(raporPanel);
+        }
+
+        private void RaporYukle()
+        {
+            if (cmbRaporTuru == null || dgvRapor == null) return;
+            string proc;
+            switch (cmbRaporTuru.SelectedIndex)
+            {
+                case 0: proc = "dbo.sp_Rapor_EnCokSatilanArac"; break;
+                case 1: proc = "dbo.sp_Rapor_EnPahaliArac"; break;
+                case 2: proc = "dbo.sp_Rapor_EnUcuzArac"; break;
+                case 3: proc = "dbo.sp_Rapor_TramerTutariEnYuksek"; break;
+                case 4: proc = "dbo.sp_Rapor_EnCokIlaniOlanArac"; break;
+                case 5: proc = "dbo.sp_Rapor_EnCokTakasIstenenArac"; break;
+                default: proc = "dbo.sp_Rapor_EnCokSatilanArac"; break;
+            }
+
+            try
+            {
+                using (var baglanti = new SqlConnection(_baglantiCumlesi))
+                using (var komut = new SqlCommand(proc, baglanti))
+                {
+                    komut.CommandType = CommandType.StoredProcedure;
+                    var da = new SqlDataAdapter(komut);
+                    var dt = new DataTable();
+                    da.Fill(dt);
+                    dgvRapor.DataSource = dt;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Rapor yüklenemedi: " + ex.Message);
+            }
+        }
+
         private void hareket_Click(object sender, EventArgs e)
         {
             if (hareketPanel == null || dgvHareketler == null)
