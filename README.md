@@ -24,12 +24,10 @@ Referans Tablolari: Arac_Marka, Arac_Vites, Arac_Yakit_Tipi, Arac_Karoseri, Arac
 Viewlar: vw_Arac_Satis_Detay, VW_Arac_Detay_Katalog, VW_En_Pahali_Araclar, VW_En_Cok_Randevu_Alan_Musteriler, VW_Sube_Satis_Ozeti, VW_Takas_Teklifleri_Detay, vw_Arac_Hareket_Ozet
 
 Triggerlar:
-- trg_Arac_Randevu_Insert ve trg_Arac_Randevu_Delete: Arac_Randevu tablosuna kayit eklenir yahut silinirse Arac_Satis tablosundaki randevulu alanini otomatik olarak gunceller.
-- TRG_Randevular_InsertUpdate ve TRG_Randevular_Delete: Randevular tablosundaki islemlerde Randevu_Alan_Kisi ve Arac_Satis.Randevulu bilgilerini esler.
-- trg_Randevu_Durum_Senkronize ve trg_Randevu_Kisi_Doldur: Randevu durumuna gore aracin satis durumunu gunceller ve musteri adini otomatik getirir.
-- trg_Randevu_Aciklama_Guncelle: Randevular tablosundaki degisikliklerde Randevulu alaninin diger randevu triggerlari tarafindan yonetilmesini koruyan guvenli tetikleyicidir.
-- trg_Arac_Hasar_Senkronize: Arac_Hasar tablosundaki degisiklikleri Arac_Satis.Hasar_Kaydi alani ile senkronize tutar.
 - trg_Arac_Satis_Log: Arac_Satis tablosundaki INSERT, UPDATE ve DELETE hareketlerini Arac_Satis_Log tablosuna kaydeder.
+- trg_Arac_Hasar_Senkronize: Arac_Hasar tablosundaki INSERT/UPDATE islemlerinde ilgili ilanin Arac_Satis.Hasar_Kaydi alanini senkronize eder.
+- trg_Arac_Randevu_Insert: Arac_Randevu tablosuna kayit eklendiginde ilgili ilanin Arac_Satis.Randevulu alanini otomatik gunceller.
+- trg_Arac_Randevu_Delete: Arac_Randevu tablosundan kayit silindiginde ilgili ilana ait baska randevu kalmadiysa Arac_Satis.Randevulu alanini "Randevu Yok" olarak gunceller.
 
 Stored Procedure Yapilari: Tablolar icin temel Select, Insert, Update ve Delete prosedurleri ile onaylanan takaslari otomatik ilana donusturen `sp_Takas_OnaylaVeAktar` proseduru yer alir. Uygulamadaki veritabani islemleri de bu stored procedure'ler uzerinden yurutulur. Plaka islemleri icin `sp_Arac_Plaka_*`, hareket ozeti icin `sp_Arac_Hareket_Select`, raporlar icin `sp_Rapor_*` prosedurleri kullanilir.
 
