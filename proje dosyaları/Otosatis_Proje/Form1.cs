@@ -21,7 +21,7 @@ namespace Otosatis_Proje
         private Panel ilanEklePanel;
         private ComboBox cmbMarka, cmbVites, cmbYakit, cmbKaroseri, cmbHasar, cmbSube;
         private ComboBox cmbMensei, cmbTakas, cmbKimden, cmbRenk, cmbCekis, cmbDurum;
-        private TextBox txtModel, txtKm, txtYil, txtFiyat, txtBeygir, txtMotorCc;
+        private TextBox txtModel, txtKm, txtYil, txtFiyat, txtBeygir, txtMotorCc, txtPlaka;
         private Button btnKaydet, btnEkleGeri;
 
 
@@ -29,7 +29,7 @@ namespace Otosatis_Proje
         private DataGridView dgvGuncelleIlanlar;
         private ComboBox cmbGuncelleMarka, cmbGuncelleVites, cmbGuncelleYakit, cmbGuncelleKaroseri, cmbGuncelleHasar, cmbGuncelleSube;
         private ComboBox cmbGuncelleMensei, cmbGuncelleTakas, cmbGuncelleKimden, cmbGuncelleRenk, cmbGuncelleCekis, cmbGuncelleDurum;
-        private TextBox txtGuncelleModel, txtGuncelleKm, txtGuncelleYil, txtGuncelleFiyat, txtGuncelleBeygir, txtGuncelleMotorCc, txtGuncelleRandevulu;
+        private TextBox txtGuncelleModel, txtGuncelleKm, txtGuncelleYil, txtGuncelleFiyat, txtGuncelleBeygir, txtGuncelleMotorCc, txtGuncelleRandevulu, txtGuncellePlaka;
         private Label lblSeciliSatisId;
         private Button btnGuncelleKaydet, btnGuncelleGeri;
         private int? _seciliSatisId = null;
@@ -1255,8 +1255,9 @@ ORDER BY h.Hasar_id DESC;";
             txtFiyat = MetinEkle(ilanEklePanel, "Fiyat:", sagLblX, sagCtlX, startY + stepY * 6, "0");
             txtBeygir = MetinEkle(ilanEklePanel, "Beygir:", sagLblX, sagCtlX, startY + stepY * 7, "100");
             txtMotorCc = MetinEkle(ilanEklePanel, "Motor (CC):", sagLblX, sagCtlX, startY + stepY * 8, "1600");
+            txtPlaka = MetinEkle(ilanEklePanel, "Plaka:", sagLblX, sagCtlX, startY + stepY * 9, "");
 
-            btnKaydet = new Button { Text = "İlanı Kaydet", Location = new Point(sagCtlX, startY + stepY * 9), Size = new Size(190, 28) };
+            btnKaydet = new Button { Text = "İlanı Kaydet", Location = new Point(sagCtlX, startY + stepY * 10), Size = new Size(190, 28) };
             btnKaydet.Click += btnKaydet_Click;
             ilanEklePanel.Controls.Add(btnKaydet);
 
@@ -1306,6 +1307,7 @@ ORDER BY h.Hasar_id DESC;";
             cmbGuncelleMensei = SecimEkle(ilanGuncellePanel, "Menşei:", solLblX, solCtlX, startY + stepY * 7, 95, 165, 21);
             txtGuncelleKm = MetinEkle(ilanGuncellePanel, "KM:", solLblX, solCtlX, startY + stepY * 8, "0", 95, 165, 21);
             txtGuncelleRandevulu = MetinEkle(ilanGuncellePanel, "Randevu:", solLblX, solCtlX, startY + stepY * 9, "Randevu Yok", 95, 165, 21);
+            txtGuncellePlaka = MetinEkle(ilanGuncellePanel, "Plaka:", solLblX, solCtlX, startY + stepY * 10, "", 95, 165, 21);
 
             txtGuncelleYil = MetinEkle(ilanGuncellePanel, "Yıl:", sagLblX, sagCtlX, startY + stepY * 0, "2020", 95, 165, 21);
             cmbGuncelleTakas = SecimEkle(ilanGuncellePanel, "Takas:", sagLblX, sagCtlX, startY + stepY * 1, 95, 165, 21);
@@ -1320,7 +1322,7 @@ ORDER BY h.Hasar_id DESC;";
             btnGuncelleKaydet = new Button
             {
                 Text = "Secili Ilani Guncelle",
-                Location = new Point(sagCtlX, startY + stepY * 9 - 2),
+                Location = new Point(sagCtlX, startY + stepY * 10 - 2),
                 Size = new Size(165, 24)
             };
             btnGuncelleKaydet.Click += btnGuncelleKaydet_Click;
@@ -1328,7 +1330,7 @@ ORDER BY h.Hasar_id DESC;";
             var btnGuncelleSil = new Button
             {
                 Text = "Secili Ilani Kaldir",
-                Location = new Point(sagCtlX + 175, startY + stepY * 9 - 2),
+                Location = new Point(sagCtlX + 175, startY + stepY * 10 - 2),
                 Size = new Size(150, 24)
             };
             btnGuncelleSil.Click += btnGuncelleIlanSil_Click;
@@ -1975,23 +1977,13 @@ WHERE Satis_id = @Id";
 
             if (!SayisalAlanlarGecerliMi(km, yil, beygir, motorCc, fiyat)) return;
 
-            string sql = @"
-INSERT INTO Arac_Satis
-(Arac_Marka, Arac_Model, Arac_Vites, Arac_Yakit, Arac_Karoseri, Hasar_Kaydi,
-Arac_konumu, Arac_Mensei, Arac_Kilometre, Arac_Yil, Arac_Takas, Arac_Kimden,
-Arac_Renk, Arac_Cekis, Arac_Durum, Arac_Fiyat, Arac_Beygir, Arac_Motor_Hacim_Cc, Randevulu)
-VALUES
-(@Arac_Marka, @Arac_Model, @Arac_Vites, @Arac_Yakit, @Arac_Karoseri, @Hasar_Kaydi,
-@Arac_konumu, @Arac_Mensei, @Arac_Kilometre, @Arac_Yil, @Arac_Takas, @Arac_Kimden,
-@Arac_Renk, @Arac_Cekis, @Arac_Durum, @Arac_Fiyat, @Arac_Beygir, @Arac_Motor_Hacim_Cc, @Randevulu);
-SELECT CAST(SCOPE_IDENTITY() AS INT);";
-
             try
             {
                 int yeniId;
                 using (var baglanti = new SqlConnection(_baglantiCumlesi))
-                using (var komut = new SqlCommand(sql, baglanti))
+                using (var komut = new SqlCommand("dbo.sp_Arac_Satis_Insert", baglanti))
                 {
+                    komut.CommandType = CommandType.StoredProcedure;
                     komut.Parameters.Add("@Arac_Marka", SqlDbType.Int).Value = Convert.ToInt32(cmbMarka.SelectedValue);
                     komut.Parameters.Add("@Arac_Model", SqlDbType.NVarChar, 100).Value = txtModel.Text.Trim();
                     komut.Parameters.Add("@Arac_Vites", SqlDbType.Int).Value = Convert.ToInt32(cmbVites.SelectedValue);
@@ -2014,6 +2006,8 @@ SELECT CAST(SCOPE_IDENTITY() AS INT);";
                     komut.Parameters.Add("@Arac_Beygir", SqlDbType.Int).Value = beygir;
                     komut.Parameters.Add("@Arac_Motor_Hacim_Cc", SqlDbType.Int).Value = motorCc;
                     komut.Parameters.Add("@Randevulu", SqlDbType.NVarChar, 400).Value = "Randevu Yok";
+                    var plaka = string.IsNullOrWhiteSpace(txtPlaka.Text) ? (object)DBNull.Value : txtPlaka.Text.Trim().ToUpper();
+                    komut.Parameters.Add("@Plaka_No", SqlDbType.NVarChar, 20).Value = plaka;
 
                     baglanti.Open();
                     yeniId = Convert.ToInt32(komut.ExecuteScalar());
@@ -2025,6 +2019,7 @@ SELECT CAST(SCOPE_IDENTITY() AS INT);";
                 ? "0 KM ilan eklendi ve hasar kaydı otomatik 'Hatasız / Hayır / 0 TL' olarak işlendi."
                 : "İlan başarıyla eklendi (Durum: Randevu Yok).");
                 txtModel.Clear();
+                txtPlaka.Clear();
                 GeriDon();
             }
             catch (Exception ex) { MessageBox.Show("Kayıt hatası: " + ex.Message); }
@@ -2096,6 +2091,21 @@ SELECT CAST(SCOPE_IDENTITY() AS INT);";
                         txtGuncelleBeygir.Text = dr["Arac_Beygir"].ToString();
                         txtGuncelleMotorCc.Text = dr["Arac_Motor_Hacim_Cc"].ToString();
                         txtGuncelleRandevulu.Text = dr["Randevulu"].ToString();
+                    }
+                }
+
+                // Plaka bilgisini SP ile getir
+                txtGuncellePlaka.Text = "";
+                using (var baglanti = new SqlConnection(_baglantiCumlesi))
+                using (var komut = new SqlCommand("dbo.sp_Arac_Plaka_SelectBySatisId", baglanti))
+                {
+                    komut.CommandType = CommandType.StoredProcedure;
+                    komut.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
+                    baglanti.Open();
+                    using (var pr = komut.ExecuteReader())
+                    {
+                        if (pr.Read())
+                            txtGuncellePlaka.Text = pr["Plaka_No"] == DBNull.Value ? "" : pr["Plaka_No"].ToString();
                     }
                 }
             }
@@ -2244,34 +2254,12 @@ SELECT CAST(SCOPE_IDENTITY() AS INT);";
 
             if (onay != DialogResult.Yes) return;
 
-            string sql = @"
-UPDATE dbo.Arac_Satis SET
-Arac_Marka = @Arac_Marka,
-Arac_Model = @Arac_Model,
-Arac_Vites = @Arac_Vites,
-Arac_Yakit = @Arac_Yakit,
-Arac_Karoseri = @Arac_Karoseri,
-Hasar_Kaydi = @Hasar_Kaydi,
-Arac_konumu = @Arac_konumu,
-Arac_Mensei = @Arac_Mensei,
-Arac_Kilometre = @Arac_Kilometre,
-Arac_Yil = @Arac_Yil,
-Arac_Takas = @Arac_Takas,
-Arac_Kimden = @Arac_Kimden,
-Arac_Renk = @Arac_Renk,
-Arac_Cekis = @Arac_Cekis,
-Arac_Durum = @Arac_Durum,
-Arac_Fiyat = @Arac_Fiyat,
-Arac_Beygir = @Arac_Beygir,
-Arac_Motor_Hacim_Cc = @Arac_Motor_Hacim_Cc,
-Randevulu = @Randevulu
-WHERE Satis_id = @Satis_id";
-
             try
             {
                 using (var baglanti = new SqlConnection(_baglantiCumlesi))
-                using (var komut = new SqlCommand(sql, baglanti))
+                using (var komut = new SqlCommand("dbo.sp_Arac_Satis_Update", baglanti))
                 {
+                    komut.CommandType = CommandType.StoredProcedure;
                     komut.Parameters.Add("@Satis_id", SqlDbType.Int).Value = _seciliSatisId.Value;
                     komut.Parameters.Add("@Arac_Marka", SqlDbType.Int).Value = Convert.ToInt32(cmbGuncelleMarka.SelectedValue);
                     komut.Parameters.Add("@Arac_Model", SqlDbType.NVarChar, 100).Value = txtGuncelleModel.Text.Trim();
@@ -2295,6 +2283,8 @@ WHERE Satis_id = @Satis_id";
                     komut.Parameters.Add("@Arac_Beygir", SqlDbType.Int).Value = beygir;
                     komut.Parameters.Add("@Arac_Motor_Hacim_Cc", SqlDbType.Int).Value = motorCc;
                     komut.Parameters.Add("@Randevulu", SqlDbType.NVarChar, 400).Value = txtGuncelleRandevulu.Text.Trim();
+                    var plaka = string.IsNullOrWhiteSpace(txtGuncellePlaka.Text) ? (object)DBNull.Value : txtGuncellePlaka.Text.Trim().ToUpper();
+                    komut.Parameters.Add("@Plaka_No", SqlDbType.NVarChar, 20).Value = plaka;
 
                     baglanti.Open();
                     komut.ExecuteNonQuery();

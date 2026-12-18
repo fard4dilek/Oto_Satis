@@ -20,3 +20,6 @@ C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\bin\Debug\Otosati
 C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\obj\Debug\Otosatis_Proje.exe
 C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\obj\Debug\Otosatis_Proje.pdb
 C:\Users\Fard4Dilek\source\repos\Otosatis_Proje\Otosatis_Proje\bin\Debug\Otosatis_Proje.pdb
+C:\Users\Fard4Dilek\AppData\Local\Temp\opencode\oto_build\Otosatis_Proje.exe.config
+C:\Users\Fard4Dilek\AppData\Local\Temp\opencode\oto_build\Otosatis_Proje.exe
+C:\Users\Fard4Dilek\AppData\Local\Temp\opencode\oto_build\Otosatis_Proje.pdb
