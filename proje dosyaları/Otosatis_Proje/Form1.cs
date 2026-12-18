@@ -319,56 +319,46 @@ private void Form1_Resize(object sender, EventArgs e)
             try
             {
                 using (var baglanti = new SqlConnection(_baglantiCumlesi))
+                using (var komut = new SqlCommand("dbo.sp_Dashboard_Ozet", baglanti))
                 {
+                    komut.CommandType = CommandType.StoredProcedure;
                     baglanti.Open();
 
-                    int toplamIlan = 0;
-                    using (var cmdToplam = new SqlCommand("SELECT COUNT(*) FROM dbo.Arac_Satis;", baglanti))
-                        toplamIlan = Convert.ToInt32(cmdToplam.ExecuteScalar());
-
-                    var markaSatirlari = new List<string>();
-                    using (var cmdMarka = new SqlCommand(@"
-SELECT
-ISNULL(m.MarkaAdi, N'Belirtilmemiş') AS MarkaAdi,
-COUNT(*) AS Adet
-FROM dbo.Arac_Satis s
-LEFT JOIN dbo.Arac_Marka m ON s.Arac_Marka = m.Marka_id
-GROUP BY ISNULL(m.MarkaAdi, N'Belirtilmemiş')
-ORDER BY Adet DESC, MarkaAdi ASC;", baglanti))
-                    using (var dr = cmdMarka.ExecuteReader())
+                    using (var dr = komut.ExecuteReader())
                     {
-                        while (dr.Read()) markaSatirlari.Add($"  • {dr["MarkaAdi"]}: {dr["Adet"]} ilan");
+                        int toplamIlan = 0;
+                        if (dr.Read()) toplamIlan = Convert.ToInt32(dr["ToplamIlan"]);
+
+                        var markaSatirlari = new List<string>();
+                        if (dr.NextResult())
+                        {
+                            while (dr.Read())
+                                markaSatirlari.Add($"  • {dr["MarkaAdi"]}: {dr["Adet"]} ilan");
+                        }
+
+                        int takasBekleyen = 0;
+                        if (dr.NextResult() && dr.Read())
+                            takasBekleyen = Convert.ToInt32(dr[0]);
+
+                        int agirHasarli = 0;
+                        if (dr.NextResult() && dr.Read())
+                            agirHasarli = Convert.ToInt32(dr[0]);
+
+                        var sb = new StringBuilder();
+                        sb.AppendLine($"Toplam İlan Sayısı: {toplamIlan}");
+                        sb.AppendLine();
+                        sb.AppendLine("Marka Bazlı İlan Dağılımı:");
+                        if (markaSatirlari.Count > 0)
+                        {
+                            foreach (var satir in markaSatirlari) sb.AppendLine(satir);
+                        }
+                        else sb.AppendLine("  • Kayıtlı ilan yok");
+                        sb.AppendLine();
+                        sb.AppendLine($"Takas teklifleri: {takasBekleyen}");
+                        sb.AppendLine($"Ağır Kayıtlı Araç Sayısı: {agirHasarli}");
+
+                        MessageBox.Show(sb.ToString(), "İlan özetleri", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
-
-                    int takasBekleyen = 0;
-                    using (var cmdTakas = new SqlCommand(@"
-SELECT COUNT(*)
-FROM dbo.Takas_Teklifleri
-WHERE Teklif_Durumu = N'Beklemede';", baglanti))
-                        takasBekleyen = Convert.ToInt32(cmdTakas.ExecuteScalar());
-
-                    int agirHasarli = 0;
-                    using (var cmdHasar = new SqlCommand(@"
-SELECT COUNT(DISTINCT h.Satis_id)
-FROM dbo.Arac_Hasar h
-INNER JOIN dbo.Arac_Satis s ON h.Satis_id = s.Satis_id
-WHERE h.Agir_Hasar_Kaydi = N'Evet';", baglanti))
-                        agirHasarli = Convert.ToInt32(cmdHasar.ExecuteScalar());
-
-                    var sb = new StringBuilder();
-                    sb.AppendLine($"Toplam İlan Sayısı: {toplamIlan}");
-                    sb.AppendLine();
-                    sb.AppendLine("Marka Bazlı İlan Dağılımı:");
-                    if (markaSatirlari.Count > 0)
-                    {
-                        foreach (var satir in markaSatirlari) sb.AppendLine(satir);
-                    }
-                    else sb.AppendLine("  • Kayıtlı ilan yok");
-                    sb.AppendLine();
-                    sb.AppendLine($"Takas teklifleri: {takasBekleyen}");
-                    sb.AppendLine($"Ağır Kayıtlı Araç Sayısı: {agirHasarli}");
-
-                    MessageBox.Show(sb.ToString(), "İlan özetleri", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
             catch (Exception ex) { MessageBox.Show("İlan kontrolü yapılırken hata oluştu: " + ex.Message); }
@@ -379,39 +369,21 @@ WHERE h.Agir_Hasar_Kaydi = N'Evet';", baglanti))
             try
             {
                 using (var baglanti = new SqlConnection(_baglantiCumlesi))
-                using (var komut = new SqlCommand(@"
-SELECT TOP 1
-CAST(s.Arac_Takas AS NVARCHAR(50)) AS TakasDeger
-FROM dbo.Arac_Satis s
-WHERE s.Satis_id = @Satis_id;", baglanti))
+                using (var komut = new SqlCommand("dbo.sp_Arac_Satis_GetTakasDurumById", baglanti))
                 {
+                    komut.CommandType = CommandType.StoredProcedure;
                     komut.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
                     baglanti.Open();
 
-                    var raw = komut.ExecuteScalar()?.ToString()?.Trim() ?? "";
-                    if (string.Equals(raw, "Evet", StringComparison.OrdinalIgnoreCase) || raw == "1" || string.Equals(raw, "True", StringComparison.OrdinalIgnoreCase)) return "Evet";
-                    if (string.Equals(raw, "Hayır", StringComparison.OrdinalIgnoreCase) || string.Equals(raw, "Hayir", StringComparison.OrdinalIgnoreCase) || raw == "2" || raw == "0" || string.Equals(raw, "False", StringComparison.OrdinalIgnoreCase)) return "Hayır";
-
-                    using (var lookupCmd = new SqlCommand(@"
-SELECT TOP 1 *
-FROM dbo.Arac_Takas
-WHERE Takas_id = @Id;", baglanti))
+                    using (var dr = komut.ExecuteReader())
                     {
-                        if (int.TryParse(raw, out int takasId))
+                        if (dr.Read())
                         {
-                            lookupCmd.Parameters.Add("@Id", SqlDbType.Int).Value = takasId;
-                            using (var dr = lookupCmd.ExecuteReader())
-                            {
-                                if (dr.Read())
-                                {
-                                    for (int i = 0; i < dr.FieldCount; i++)
-                                    {
-                                        string val = dr.GetValue(i)?.ToString()?.Trim() ?? "";
-                                        if (string.Equals(val, "Evet", StringComparison.OrdinalIgnoreCase)) return "Evet";
-                                        if (string.Equals(val, "Hayır", StringComparison.OrdinalIgnoreCase) || string.Equals(val, "Hayir", StringComparison.OrdinalIgnoreCase)) return "Hayır";
-                                    }
-                                }
-                            }
+                            string raw = dr["Arac_Takas"] == DBNull.Value ? "" : dr["Arac_Takas"].ToString().Trim();
+                            string lookup = dr["Takas"] == DBNull.Value ? "" : dr["Takas"].ToString().Trim();
+
+                            if (TryTakasDeger(raw, out string sonuc)) return sonuc;
+                            if (int.TryParse(raw, out _) && TryTakasDeger(lookup, out sonuc)) return sonuc;
                         }
                     }
                 }
@@ -419,6 +391,23 @@ WHERE Takas_id = @Id;", baglanti))
             catch { }
 
             return "Hayır";
+
+            bool TryTakasDeger(string deger, out string sonuc)
+            {
+                if (string.Equals(deger, "Evet", StringComparison.OrdinalIgnoreCase) ||
+                    deger == "1" ||
+                    string.Equals(deger, "True", StringComparison.OrdinalIgnoreCase))
+                { sonuc = "Evet"; return true; }
+
+                if (string.Equals(deger, "Hayır", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(deger, "Hayir", StringComparison.OrdinalIgnoreCase) ||
+                    deger == "2" || deger == "0" ||
+                    string.Equals(deger, "False", StringComparison.OrdinalIgnoreCase))
+                { sonuc = "Hayır"; return true; }
+
+                sonuc = "";
+                return false;
+            }
         }
 
         private void TakasKuraliniUygula()
@@ -556,27 +545,23 @@ btnTakasEkle, btnTakasGuncelle, btnTakasSil, btnTakasTemizle
             try
             {
                 using (var baglanti = new SqlConnection(_baglantiCumlesi))
+                using (var komut = new SqlCommand("dbo.sp_Arac_Satis_SelectIlanBasliklari", baglanti))
                 {
-                    string sql = @"
-SELECT
-a.Satis_id,
-ISNULL(m.MarkaAdi, N'') + N' ' + a.Arac_Model + N' (' + CAST(CAST(a.Arac_Fiyat AS BIGINT) AS NVARCHAR(20)) + N' TL)' AS IlanBaslik
-FROM dbo.Arac_Satis a
-LEFT JOIN dbo.Arac_Marka m ON a.Arac_Marka = m.Marka_id
-ORDER BY a.Satis_id DESC;";
+                    komut.CommandType = CommandType.StoredProcedure;
+                    using (var da = new SqlDataAdapter(komut))
+                    {
+                        var dt = new DataTable();
+                        da.Fill(dt);
 
-                    var da = new SqlDataAdapter(sql, baglanti);
-                    var dt = new DataTable();
-                    da.Fill(dt);
-
-                    cmbTakasIstenenArac.SelectedIndexChanged -= cmbTakasIstenenArac_SelectedIndexChanged;
-                    cmbTakasIstenenArac.DisplayMember = "IlanBaslik";
-                    cmbTakasIstenenArac.ValueMember = "Satis_id";
-                    cmbTakasIstenenArac.DataSource = dt;
-                    cmbTakasIstenenArac.SelectedIndexChanged += cmbTakasIstenenArac_SelectedIndexChanged;
-
-                    TakasKuraliniUygula();
+                        cmbTakasIstenenArac.SelectedIndexChanged -= cmbTakasIstenenArac_SelectedIndexChanged;
+                        cmbTakasIstenenArac.DisplayMember = "IlanBaslik";
+                        cmbTakasIstenenArac.ValueMember = "Satis_id";
+                        cmbTakasIstenenArac.DataSource = dt;
+                        cmbTakasIstenenArac.SelectedIndexChanged += cmbTakasIstenenArac_SelectedIndexChanged;
+                    }
                 }
+
+                TakasKuraliniUygula();
             }
             catch (Exception ex) { MessageBox.Show("Takas ilan listesi yüklenemedi: " + ex.Message); }
         }
@@ -621,7 +606,9 @@ ORDER BY a.Satis_id DESC;";
             TakasTuruDurumuAyarla();
 
             txtTakasUsteFiyat.Text = r.Cells["Uste_Verilen_Fiyat"].Value?.ToString() ?? "0";
-            cmbTakasDurumu.SelectedItem = r.Cells["Teklif_Durumu"].Value?.ToString() ?? "Beklemede";
+            string dbDurum = r.Cells["Teklif_Durumu"].Value?.ToString() ?? "Beklemede";
+            if (string.Equals(dbDurum, "Onaylandi", StringComparison.OrdinalIgnoreCase)) dbDurum = "Onaylandı";
+            cmbTakasDurumu.SelectedItem = dbDurum;
             txtTakasAciklama.Text = r.Cells["Aciklama"].Value?.ToString() ?? "";
 
             lblTakasSeciliKayit.Text = $"Seçili Takas Kaydı: #{_seciliTakasId.Value} - {txtTakasMusteriAdSoyad.Text} ({tur})";
@@ -644,6 +631,7 @@ ORDER BY a.Satis_id DESC;";
             string ilanTakasDurumu = IlanTakasDurumuGetir(istenenSatisId);
             string tur = cmbTakasTuru.SelectedItem?.ToString() ?? "Kafa Kafaya";
             string durum = cmbTakasDurumu.SelectedItem?.ToString() ?? "Beklemede";
+            string dbDurum = string.Equals(durum, "Onaylandı", StringComparison.OrdinalIgnoreCase) ? "Onaylandi" : durum;
 
             if (string.Equals(tur, "Üste Para", StringComparison.OrdinalIgnoreCase) && usteFiyat <= 0)
             { MessageBox.Show("Girilen değer 0'dan büyük olmalıdır."); return; }
@@ -657,6 +645,7 @@ ORDER BY a.Satis_id DESC;";
                 {
                     baglanti.Open();
 
+                    int yeniTakasId = 0;
                     using (var komut = new SqlCommand("dbo.sp_Takas_Insert", baglanti))
                     {
                         komut.CommandType = CommandType.StoredProcedure;
@@ -673,18 +662,26 @@ ORDER BY a.Satis_id DESC;";
                         pFiyat.Precision = 12; pFiyat.Scale = 0;
                         pFiyat.Value = string.Equals(tur, "Kafa Kafaya", StringComparison.OrdinalIgnoreCase) ? 0m : usteFiyat;
 
-                        komut.Parameters.Add("@Teklif_Durumu", SqlDbType.NVarChar, 30).Value = durum;
+                        komut.Parameters.Add("@Teklif_Durumu", SqlDbType.NVarChar, 30).Value = dbDurum;
                         komut.Parameters.Add("@Aciklama", SqlDbType.NVarChar, 250).Value =
                         string.IsNullOrWhiteSpace(txtTakasAciklama.Text) ? (object)DBNull.Value : txtTakasAciklama.Text.Trim();
 
-                        komut.ExecuteNonQuery();
+                        var sonuc = komut.ExecuteScalar();
+                        if (sonuc != null && sonuc != DBNull.Value) yeniTakasId = Convert.ToInt32(sonuc);
                     }
 
-                    if (string.Equals(durum, "Onaylandı", StringComparison.OrdinalIgnoreCase))
+                    if (string.Equals(dbDurum, "Onaylandi", StringComparison.OrdinalIgnoreCase))
                     {
-                        int sonTakasId;
-                        using (var idCmd = new SqlCommand("SELECT TOP 1 Takas_ID FROM dbo.Takas_Teklifleri ORDER BY Takas_ID DESC", baglanti))
-                            sonTakasId = Convert.ToInt32(idCmd.ExecuteScalar());
+                        int sonTakasId = yeniTakasId;
+                        if (sonTakasId <= 0)
+                        {
+                            using (var idCmd = new SqlCommand("dbo.sp_Takas_SelectLastId", baglanti))
+                            {
+                                idCmd.CommandType = CommandType.StoredProcedure;
+                                var idSonuc = idCmd.ExecuteScalar();
+                                if (idSonuc != null && idSonuc != DBNull.Value) sonTakasId = Convert.ToInt32(idSonuc);
+                            }
+                        }
 
                         using (var onayCmd = new SqlCommand("dbo.sp_Takas_OnaylaVeAktar", baglanti))
                         {
@@ -718,6 +715,7 @@ ORDER BY a.Satis_id DESC;";
 
             string tur = cmbTakasTuru.SelectedItem?.ToString() ?? "Kafa Kafaya";
             string durum = cmbTakasDurumu.SelectedItem?.ToString() ?? "Beklemede";
+            string dbDurum = string.Equals(durum, "Onaylandı", StringComparison.OrdinalIgnoreCase) ? "Onaylandi" : durum;
 
             if (string.Equals(tur, "Üste Para", StringComparison.OrdinalIgnoreCase) && usteFiyat <= 0)
             { MessageBox.Show("Değer 0'dan büyük olmalıdır."); return; }
@@ -735,7 +733,7 @@ ORDER BY a.Satis_id DESC;";
                     pFiyat.Precision = 12; pFiyat.Scale = 0;
                     pFiyat.Value = string.Equals(tur, "Kafa Kafaya", StringComparison.OrdinalIgnoreCase) ? 0m : usteFiyat;
 
-                    komut.Parameters.Add("@Teklif_Durumu", SqlDbType.NVarChar, 30).Value = durum;
+                    komut.Parameters.Add("@Teklif_Durumu", SqlDbType.NVarChar, 30).Value = dbDurum;
                     komut.Parameters.Add("@Aciklama", SqlDbType.NVarChar, 250).Value =
                     string.IsNullOrWhiteSpace(txtTakasAciklama.Text) ? (object)DBNull.Value : txtTakasAciklama.Text.Trim();
 
@@ -743,7 +741,7 @@ ORDER BY a.Satis_id DESC;";
                     komut.ExecuteNonQuery();
                 }
 
-                if (string.Equals(durum, "Onaylandı", StringComparison.OrdinalIgnoreCase)) MessageBox.Show("Takas onaylandı! Müşterinin aracı ilanlara eklendi.");
+                if (string.Equals(dbDurum, "Onaylandi", StringComparison.OrdinalIgnoreCase)) MessageBox.Show("Takas onaylandı! Müşterinin aracı ilanlara eklendi.");
                 else if (string.Equals(durum, "Reddedildi", StringComparison.OrdinalIgnoreCase)) MessageBox.Show("Takas teklifi reddedildi.");
                 else MessageBox.Show("Takas teklifi 'Beklemede' olarak güncellendi.");
 
@@ -802,59 +800,16 @@ ORDER BY a.Satis_id DESC;";
 
         private int SifirKmHasarKaydiYaz(SqlConnection baglanti, int satisId, string marka, string model)
         {
-            int? mevcutId = null;
-            using (var checkCmd = new SqlCommand(
-            "SELECT TOP 1 Hasar_id FROM dbo.Arac_Hasar WHERE Satis_id = @Satis_id ORDER BY Hasar_id DESC", baglanti))
+            using (var komut = new SqlCommand("dbo.sp_Arac_Hasar_UpsertSifirKm", baglanti))
             {
-                checkCmd.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
-                var res = checkCmd.ExecuteScalar();
-                if (res != null && res != DBNull.Value) mevcutId = Convert.ToInt32(res);
-            }
+                komut.CommandType = CommandType.StoredProcedure;
+                komut.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
+                komut.Parameters.Add("@Arac_Marka", SqlDbType.NVarChar, 200).Value = marka ?? "";
+                komut.Parameters.Add("@Arac_Model", SqlDbType.NVarChar, 200).Value = model ?? "";
 
-            int hId;
-            if (mevcutId.HasValue)
-            {
-                using (var updCmd = new SqlCommand(@"
-UPDATE dbo.Arac_Hasar
-SET Arac_Marka = @Arac_Marka,
-Arac_Model = @Arac_Model,
-Agir_Hasar_Kaydi = N'Hayır',
-Hasar_Aciklamasi = N'Hatasız',
-Tramer_Tutari = 0
-WHERE Hasar_id = @Hasar_id;", baglanti))
-                {
-                    updCmd.Parameters.Add("@Hasar_id", SqlDbType.Int).Value = mevcutId.Value;
-                    updCmd.Parameters.Add("@Arac_Marka", SqlDbType.NVarChar, 100).Value = marka ?? "";
-                    updCmd.Parameters.Add("@Arac_Model", SqlDbType.NVarChar, 100).Value = model ?? "";
-                    updCmd.ExecuteNonQuery();
-                }
-                hId = mevcutId.Value;
+                var sonuc = komut.ExecuteScalar();
+                return sonuc != null && sonuc != DBNull.Value ? Convert.ToInt32(sonuc) : 0;
             }
-            else
-            {
-                using (var insCmd = new SqlCommand(@"
-INSERT INTO dbo.Arac_Hasar
-(Satis_id, Arac_Marka, Arac_Model, Agir_Hasar_Kaydi, Hasar_Aciklamasi, Tramer_Tutari)
-VALUES
-(@Satis_id, @Arac_Marka, @Arac_Model, N'Hayır', N'Hatasız', 0);
-SELECT CAST(SCOPE_IDENTITY() AS INT);", baglanti))
-                {
-                    insCmd.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
-                    insCmd.Parameters.Add("@Arac_Marka", SqlDbType.NVarChar, 100).Value = marka ?? "";
-                    insCmd.Parameters.Add("@Arac_Model", SqlDbType.NVarChar, 100).Value = model ?? "";
-                    hId = Convert.ToInt32(insCmd.ExecuteScalar());
-                }
-            }
-
-            using (var updSatis = new SqlCommand(
-            "UPDATE dbo.Arac_Satis SET Hasar_Kaydi = @Hasar_Kaydi WHERE Satis_id = @Satis_id", baglanti))
-            {
-                updSatis.Parameters.Add("@Hasar_Kaydi", SqlDbType.Int).Value = hId;
-                updSatis.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
-                updSatis.ExecuteNonQuery();
-            }
-
-            return hId;
         }
 
         private void SifirKmAraclariEsitle()
@@ -866,20 +821,19 @@ SELECT CAST(SCOPE_IDENTITY() AS INT);", baglanti))
                     baglanti.Open();
 
                     var sifirKmListesi = new List<(int SatisId, string Marka, string Model)>();
-                    using (var selCmd = new SqlCommand(@"
-SELECT s.Satis_id, ISNULL(m.MarkaAdi, N'') AS MarkaAdi, ISNULL(s.Arac_Model, N'') AS Arac_Model
-FROM dbo.Arac_Satis s
-LEFT JOIN dbo.Arac_Marka m ON s.Arac_Marka = m.Marka_id
-WHERE s.Arac_Kilometre = 0;", baglanti))
-                    using (var dr = selCmd.ExecuteReader())
+                    using (var komut = new SqlCommand("dbo.sp_Arac_Satis_SelectSifirKm", baglanti))
                     {
-                        while (dr.Read())
+                        komut.CommandType = CommandType.StoredProcedure;
+                        using (var dr = komut.ExecuteReader())
                         {
-                            sifirKmListesi.Add((
-                            Convert.ToInt32(dr["Satis_id"]),
-                            dr["MarkaAdi"].ToString(),
-                            dr["Arac_Model"].ToString()
-                            ));
+                            while (dr.Read())
+                            {
+                                sifirKmListesi.Add((
+                                Convert.ToInt32(dr["Satis_id"]),
+                                dr["Arac_Marka"] == DBNull.Value ? "" : dr["Arac_Marka"].ToString(),
+                                dr["Arac_Model"] == DBNull.Value ? "" : dr["Arac_Model"].ToString()
+                                ));
+                            }
                         }
                     }
 
@@ -960,30 +914,16 @@ lblAgir, cmbHasarAgirKaydi, btnEksperKaydet, btnHasarSorgula
             {
                 SifirKmAraclariEsitle();
 
-                string sql = @"
-SELECT
-s.Satis_id,
-m.MarkaAdi AS Marka,
-s.Arac_Model AS Model,
-s.Arac_Yil AS Yil,
-s.Arac_Kilometre AS Kilometre,
-s.Arac_Fiyat AS Fiyat,
-h.Hasar_id,
-ISNULL(h.Agir_Hasar_Kaydi, N'Kayıt Yok') AS Agir_Hasar_Kaydi,
-ISNULL(h.Tramer_Tutari, 0) AS Tramer_Tutari,
-ISNULL(h.Hasar_Aciklamasi, N'Eksper kaydı girilmemiş') AS Hasar_Aciklamasi
-FROM dbo.Arac_Satis s
-LEFT JOIN dbo.Arac_Marka m ON s.Arac_Marka = m.Marka_id
-LEFT JOIN dbo.Arac_Hasar h ON h.Satis_id = s.Satis_id
-ORDER BY s.Satis_id DESC;";
-
                 using (var baglanti = new SqlConnection(_baglantiCumlesi))
-                using (var komut = new SqlCommand(sql, baglanti))
+                using (var komut = new SqlCommand("dbo.sp_Arac_Hasar_SelectDetayListe", baglanti))
                 {
-                    var da = new SqlDataAdapter(komut);
-                    var dt = new DataTable();
-                    da.Fill(dt);
-                    dgvHasarAraclar.DataSource = dt;
+                    komut.CommandType = CommandType.StoredProcedure;
+                    using (var da = new SqlDataAdapter(komut))
+                    {
+                        var dt = new DataTable();
+                        da.Fill(dt);
+                        dgvHasarAraclar.DataSource = dt;
+                    }
                 }
             }
             catch (Exception ex) { MessageBox.Show("Hasar listesi yüklenemedi: " + ex.Message); }
@@ -1043,9 +983,9 @@ ORDER BY s.Satis_id DESC;";
                     baglanti.Open();
 
                     int aracKm = -1;
-                    using (var kmCmd = new SqlCommand(
-                    "SELECT TOP 1 Arac_Kilometre FROM dbo.Arac_Satis WHERE Satis_id = @Satis_id", baglanti))
+                    using (var kmCmd = new SqlCommand("dbo.sp_Arac_Satis_GetKilometreById", baglanti))
                     {
+                        kmCmd.CommandType = CommandType.StoredProcedure;
                         kmCmd.Parameters.Add("@Satis_id", SqlDbType.Int).Value = _hasarSeciliSatisId.Value;
                         var kmObj = kmCmd.ExecuteScalar();
                         if (kmObj != null && kmObj != DBNull.Value) aracKm = Convert.ToInt32(kmObj);
@@ -1072,70 +1012,37 @@ ORDER BY s.Satis_id DESC;";
                     { MessageBox.Show("Tramer tutarına 0 veya pozitif bir sayı gir."); return; }
 
                     int? mevcutHasarId = null;
-                    using (var checkCmd = new SqlCommand(
-                    "SELECT TOP 1 Hasar_id FROM dbo.Arac_Hasar WHERE Satis_id = @Satis_id ORDER BY Hasar_id DESC", baglanti))
+                    using (var idCmd = new SqlCommand("dbo.sp_Arac_Hasar_GetBySatisId", baglanti))
                     {
-                        checkCmd.Parameters.Add("@Satis_id", SqlDbType.Int).Value = _hasarSeciliSatisId.Value;
-                        var res = checkCmd.ExecuteScalar();
+                        idCmd.CommandType = CommandType.StoredProcedure;
+                        idCmd.Parameters.Add("@Satis_id", SqlDbType.Int).Value = _hasarSeciliSatisId.Value;
+                        var res = idCmd.ExecuteScalar();
                         if (res != null && res != DBNull.Value) mevcutHasarId = Convert.ToInt32(res);
                     }
 
                     int kaydedilenId;
-                    if (mevcutHasarId.HasValue)
+                    using (var upsertCmd = new SqlCommand("dbo.sp_Arac_Hasar_UpsertManuel", baglanti))
                     {
-                        string updSql = @"
-UPDATE dbo.Arac_Hasar
-SET Arac_Marka = @Arac_Marka,
-Arac_Model = @Arac_Model,
-Agir_Hasar_Kaydi = @Agir_Hasar_Kaydi,
-Hasar_Aciklamasi = @Hasar_Aciklamasi,
-Tramer_Tutari = @Tramer_Tutari
-WHERE Hasar_id = @Hasar_id;";
+                        upsertCmd.CommandType = CommandType.StoredProcedure;
+                        upsertCmd.Parameters.Add("@Hasar_id", SqlDbType.Int).Value = mevcutHasarId.HasValue ? (object)mevcutHasarId.Value : DBNull.Value;
+                        upsertCmd.Parameters.Add("@Satis_id", SqlDbType.Int).Value = _hasarSeciliSatisId.Value;
+                        upsertCmd.Parameters.Add("@Arac_Marka", SqlDbType.NVarChar, 200).Value = marka;
+                        upsertCmd.Parameters.Add("@Arac_Model", SqlDbType.NVarChar, 200).Value = model;
+                        upsertCmd.Parameters.Add("@Agir_Hasar_Kaydi", SqlDbType.NVarChar, 40).Value = agirKaydi;
+                        upsertCmd.Parameters.Add("@Hasar_Aciklamasi", SqlDbType.NVarChar, 1000).Value = aciklama;
 
-                        using (var updCmd = new SqlCommand(updSql, baglanti))
-                        {
-                            updCmd.Parameters.Add("@Hasar_id", SqlDbType.Int).Value = mevcutHasarId.Value;
-                            updCmd.Parameters.Add("@Arac_Marka", SqlDbType.NVarChar, 100).Value = marka;
-                            updCmd.Parameters.Add("@Arac_Model", SqlDbType.NVarChar, 100).Value = model;
-                            updCmd.Parameters.Add("@Agir_Hasar_Kaydi", SqlDbType.NVarChar, 5).Value = agirKaydi;
-                            updCmd.Parameters.Add("@Hasar_Aciklamasi", SqlDbType.NVarChar, 500).Value = aciklama;
+                        var pTramer = upsertCmd.Parameters.Add("@Tramer_Tutari", SqlDbType.Decimal);
+                        pTramer.Precision = 12; pTramer.Scale = 0; pTramer.Value = tramer;
 
-                            var pTramer = updCmd.Parameters.Add("@Tramer_Tutari", SqlDbType.Decimal);
-                            pTramer.Precision = 12; pTramer.Scale = 0; pTramer.Value = tramer;
-
-                            updCmd.ExecuteNonQuery();
-                        }
-                        kaydedilenId = mevcutHasarId.Value;
-                    }
-                    else
-                    {
-                        string insSql = @"
-INSERT INTO dbo.Arac_Hasar
-(Satis_id, Arac_Marka, Arac_Model, Agir_Hasar_Kaydi, Hasar_Aciklamasi, Tramer_Tutari)
-VALUES
-(@Satis_id, @Arac_Marka, @Arac_Model, @Agir_Hasar_Kaydi, @Hasar_Aciklamasi, @Tramer_Tutari);
-SELECT CAST(SCOPE_IDENTITY() AS INT);";
-
-                        using (var insCmd = new SqlCommand(insSql, baglanti))
-                        {
-                            insCmd.Parameters.Add("@Satis_id", SqlDbType.Int).Value = _hasarSeciliSatisId.Value;
-                            insCmd.Parameters.Add("@Arac_Marka", SqlDbType.NVarChar, 100).Value = marka;
-                            insCmd.Parameters.Add("@Arac_Model", SqlDbType.NVarChar, 100).Value = model;
-                            insCmd.Parameters.Add("@Agir_Hasar_Kaydi", SqlDbType.NVarChar, 5).Value = agirKaydi;
-                            insCmd.Parameters.Add("@Hasar_Aciklamasi", SqlDbType.NVarChar, 500).Value = aciklama;
-
-                            var pTramer = insCmd.Parameters.Add("@Tramer_Tutari", SqlDbType.Decimal);
-                            pTramer.Precision = 12; pTramer.Scale = 0; pTramer.Value = tramer;
-
-                            kaydedilenId = Convert.ToInt32(insCmd.ExecuteScalar());
-                        }
+                        var sonuc = upsertCmd.ExecuteScalar();
+                        kaydedilenId = sonuc != null && sonuc != DBNull.Value ? Convert.ToInt32(sonuc) : 0;
                     }
 
-                    using (var updSatis = new SqlCommand(
-                    "UPDATE dbo.Arac_Satis SET Hasar_Kaydi = @Hasar_Kaydi WHERE Satis_id = @Satis_id", baglanti))
+                    using (var updSatis = new SqlCommand("dbo.sp_Arac_Satis_UpdateHasarKaydi", baglanti))
                     {
-                        updSatis.Parameters.Add("@Hasar_Kaydi", SqlDbType.Int).Value = kaydedilenId;
+                        updSatis.CommandType = CommandType.StoredProcedure;
                         updSatis.Parameters.Add("@Satis_id", SqlDbType.Int).Value = _hasarSeciliSatisId.Value;
+                        updSatis.Parameters.Add("@Hasar_Kaydi", SqlDbType.Int).Value = kaydedilenId;
                         updSatis.ExecuteNonQuery();
                     }
 
@@ -1158,57 +1065,40 @@ SELECT CAST(SCOPE_IDENTITY() AS INT);";
                 SifirKmAraclariEsitle();
 
                 using (var baglanti = new SqlConnection(_baglantiCumlesi))
+                using (var komut = new SqlCommand("dbo.sp_Arac_Hasar_SelectSorguBySatisId", baglanti))
                 {
+                    komut.CommandType = CommandType.StoredProcedure;
+                    komut.Parameters.Add("@Satis_id", SqlDbType.Int).Value = _hasarSeciliSatisId.Value;
                     baglanti.Open();
 
-                    string sql = @"
-SELECT TOP 1
-s.Satis_id,
-s.Arac_Kilometre,
-ISNULL(h.Arac_Marka, m.MarkaAdi) AS Marka,
-ISNULL(h.Arac_Model, s.Arac_Model) AS Model,
-h.Hasar_id,
-h.Agir_Hasar_Kaydi,
-h.Tramer_Tutari,
-h.Hasar_Aciklamasi
-FROM dbo.Arac_Satis s
-LEFT JOIN dbo.Arac_Marka m ON s.Arac_Marka = m.Marka_id
-LEFT JOIN dbo.Arac_Hasar h ON h.Satis_id = s.Satis_id
-WHERE s.Satis_id = @Satis_id
-ORDER BY h.Hasar_id DESC;";
-
-                    using (var komut = new SqlCommand(sql, baglanti))
+                    using (var dr = komut.ExecuteReader())
                     {
-                        komut.Parameters.Add("@Satis_id", SqlDbType.Int).Value = _hasarSeciliSatisId.Value;
-                        using (var dr = komut.ExecuteReader())
+                        if (!dr.Read()) { MessageBox.Show("Seçilen araç kaydı bulunamadı."); return; }
+
+                        string marka = dr["Marka"]?.ToString() ?? "";
+                        string model = dr["Model"]?.ToString() ?? "";
+
+                        if (dr["Hasar_id"] == DBNull.Value)
                         {
-                            if (!dr.Read()) { MessageBox.Show("Seçilen araç kaydı bulunamadı."); return; }
-
-                            string marka = dr["Marka"]?.ToString() ?? "";
-                            string model = dr["Model"]?.ToString() ?? "";
-
-                            if (dr["Hasar_id"] == DBNull.Value)
-                            {
-                                MessageBox.Show(
-                                $"Araç: {marka} {model} (Satış ID: #{_hasarSeciliSatisId.Value})\n\nBu araç için henüz eksper / hasar kaydı girilmemiş.",
-                                "Hasar Durumu Sorgulama",
-                                MessageBoxButtons.OK,
-                                MessageBoxIcon.Information);
-                                return;
-                            }
-
-                            string agir = dr["Agir_Hasar_Kaydi"]?.ToString() ?? "Hayır";
-                            decimal tramer = dr["Tramer_Tutari"] != DBNull.Value ? Convert.ToDecimal(dr["Tramer_Tutari"]) : 0m;
-                            string aciklama = dr["Hasar_Aciklamasi"]?.ToString() ?? "Açıklama yok";
-
-                            string msg =
-                            $"Araç: {marka} {model} (Satış ID: #{_hasarSeciliSatisId.Value})\n" +
-                            $"Ağır Hasar Kaydı: {agir}\n" +
-                            $"Tramer Tutarı: {tramer:N0} TL\n" +
-                            $"Boya / Değişen / Eksper Açıklaması: {aciklama}";
-
-                            MessageBox.Show(msg, "Hasar Durumu Sorgulama", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            MessageBox.Show(
+                            $"Araç: {marka} {model} (Satış ID: #{_hasarSeciliSatisId.Value})\n\nBu araç için henüz eksper / hasar kaydı girilmemiş.",
+                            "Hasar Durumu Sorgulama",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Information);
+                            return;
                         }
+
+                        string agir = dr["Agir_Hasar_Kaydi"]?.ToString() ?? "Hayır";
+                        decimal tramer = dr["Tramer_Tutari"] != DBNull.Value ? Convert.ToDecimal(dr["Tramer_Tutari"]) : 0m;
+                        string aciklama = dr["Hasar_Aciklamasi"]?.ToString() ?? "Açıklama yok";
+
+                        string msg =
+                        $"Araç: {marka} {model} (Satış ID: #{_hasarSeciliSatisId.Value})\n" +
+                        $"Ağır Hasar Kaydı: {agir}\n" +
+                        $"Tramer Tutarı: {tramer:N0} TL\n" +
+                        $"Boya / Değişen / Eksper Açıklaması: {aciklama}";
+
+                        MessageBox.Show(msg, "Hasar Durumu Sorgulama", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                 }
             }
@@ -1476,19 +1366,25 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
 
         private void ComboBoxBagla(SqlConnection baglanti, ComboBox cmb, string tabloAdi, string idSutun)
         {
-            using (var da = new SqlDataAdapter($"SELECT * FROM [{tabloAdi}]", baglanti))
+            using (var komut = new SqlCommand("dbo.sp_Lookup_Select", baglanti))
             {
-                var dt = new DataTable();
-                da.Fill(dt);
+                komut.CommandType = CommandType.StoredProcedure;
+                komut.Parameters.Add("@TabloAdi", SqlDbType.NVarChar, 128).Value = tabloAdi;
 
-                var gorunenKolon = dt.Columns
-                .Cast<DataColumn>()
-                .FirstOrDefault(c => !string.Equals(c.ColumnName, idSutun, StringComparison.OrdinalIgnoreCase))
-                ?? dt.Columns[idSutun];
+                using (var da = new SqlDataAdapter(komut))
+                {
+                    var dt = new DataTable();
+                    da.Fill(dt);
 
-                cmb.DataSource = dt;
-                cmb.ValueMember = idSutun;
-                cmb.DisplayMember = gorunenKolon.ColumnName;
+                    var gorunenKolon = dt.Columns
+                    .Cast<DataColumn>()
+                    .FirstOrDefault(c => !string.Equals(c.ColumnName, idSutun, StringComparison.OrdinalIgnoreCase))
+                    ?? dt.Columns[idSutun];
+
+                    cmb.DataSource = dt;
+                    cmb.ValueMember = idSutun;
+                    cmb.DisplayMember = gorunenKolon.ColumnName;
+                }
             }
         }
 
@@ -1498,49 +1394,34 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
             {
                 using (var baglanti = new SqlConnection(_baglantiCumlesi))
                 {
-                    baglanti.Open();
-
-                    using (var daRandevulu = new SqlDataAdapter(@"
-SELECT
-    ar.Arac_Randevu_id,
-    ar.Satis_id,
-    ar.Musteri_id,
-    ar.Randevu_id,
-    ISNULL(m.MarkaAdi, ar.Arac_Marka) AS Marka,
-    ar.Arac_Model AS Model,
-    ar.Arac_Yil AS Yil,
-    ar.Musteri_Ad_Soyad,
-    ar.Iletisim_No,
-    ar.Randevu_Notu,
-    ar.Randevu_Tarihi
-FROM dbo.Arac_Randevu ar
-LEFT JOIN dbo.Arac_Marka m ON TRY_CONVERT(int, ar.Arac_Marka) = m.Marka_id
-ORDER BY ar.Arac_Randevu_id DESC", baglanti))
+                    using (var randevuluCmd = new SqlCommand("dbo.sp_Arac_Randevu_SelectDetay", baglanti))
                     {
-                        var dtRandevulu = new DataTable();
-                        daRandevulu.Fill(dtRandevulu);
-                        dgvRandevuluAraclar.DataSource = dtRandevulu;
-                        if (dgvRandevuluAraclar.Columns.Contains("Arac_Randevu_id")) dgvRandevuluAraclar.Columns["Arac_Randevu_id"].HeaderText = "Randevu ID";
-                        if (dgvRandevuluAraclar.Columns.Contains("Satis_id")) dgvRandevuluAraclar.Columns["Satis_id"].HeaderText = "Ilan ID";
-                        if (dgvRandevuluAraclar.Columns.Contains("Musteri_id")) dgvRandevuluAraclar.Columns["Musteri_id"].Visible = false;
-                        if (dgvRandevuluAraclar.Columns.Contains("Randevu_id")) dgvRandevuluAraclar.Columns["Randevu_id"].Visible = false;
-                        if (dgvRandevuluAraclar.Columns.Contains("Musteri_Ad_Soyad")) dgvRandevuluAraclar.Columns["Musteri_Ad_Soyad"].HeaderText = "Musteri";
-                        if (dgvRandevuluAraclar.Columns.Contains("Iletisim_No")) dgvRandevuluAraclar.Columns["Iletisim_No"].HeaderText = "Iletisim";
-                        if (dgvRandevuluAraclar.Columns.Contains("Randevu_Notu")) dgvRandevuluAraclar.Columns["Randevu_Notu"].HeaderText = "Not";
-                        if (dgvRandevuluAraclar.Columns.Contains("Randevu_Tarihi")) dgvRandevuluAraclar.Columns["Randevu_Tarihi"].HeaderText = "Tarih";
+                        randevuluCmd.CommandType = CommandType.StoredProcedure;
+                        using (var daRandevulu = new SqlDataAdapter(randevuluCmd))
+                        {
+                            var dtRandevulu = new DataTable();
+                            daRandevulu.Fill(dtRandevulu);
+                            dgvRandevuluAraclar.DataSource = dtRandevulu;
+                            if (dgvRandevuluAraclar.Columns.Contains("Arac_Randevu_id")) dgvRandevuluAraclar.Columns["Arac_Randevu_id"].HeaderText = "Randevu ID";
+                            if (dgvRandevuluAraclar.Columns.Contains("Satis_id")) dgvRandevuluAraclar.Columns["Satis_id"].HeaderText = "Ilan ID";
+                            if (dgvRandevuluAraclar.Columns.Contains("Musteri_id")) dgvRandevuluAraclar.Columns["Musteri_id"].Visible = false;
+                            if (dgvRandevuluAraclar.Columns.Contains("Randevu_id")) dgvRandevuluAraclar.Columns["Randevu_id"].Visible = false;
+                            if (dgvRandevuluAraclar.Columns.Contains("Musteri_Ad_Soyad")) dgvRandevuluAraclar.Columns["Musteri_Ad_Soyad"].HeaderText = "Musteri";
+                            if (dgvRandevuluAraclar.Columns.Contains("Iletisim_No")) dgvRandevuluAraclar.Columns["Iletisim_No"].HeaderText = "Iletisim";
+                            if (dgvRandevuluAraclar.Columns.Contains("Randevu_Notu")) dgvRandevuluAraclar.Columns["Randevu_Notu"].HeaderText = "Not";
+                            if (dgvRandevuluAraclar.Columns.Contains("Randevu_Tarihi")) dgvRandevuluAraclar.Columns["Randevu_Tarihi"].HeaderText = "Tarih";
+                        }
                     }
 
-                    using (var daRandevusuz = new SqlDataAdapter(@"
-SELECT v.*
-FROM dbo.vw_Arac_Satis_Detay v
-WHERE NOT EXISTS (
-SELECT 1 FROM dbo.Arac_Randevu ar WHERE ar.Satis_id = v.Satis_id
-)
-ORDER BY v.Satis_id DESC", baglanti))
+                    using (var randevusuzCmd = new SqlCommand("dbo.sp_Arac_Satis_SelectRandevusuz", baglanti))
                     {
-                        var dtRandevusuz = new DataTable();
-                        daRandevusuz.Fill(dtRandevusuz);
-                        dgvRandevusuzAraclar.DataSource = dtRandevusuz;
+                        randevusuzCmd.CommandType = CommandType.StoredProcedure;
+                        using (var daRandevusuz = new SqlDataAdapter(randevusuzCmd))
+                        {
+                            var dtRandevusuz = new DataTable();
+                            daRandevusuz.Fill(dtRandevusuz);
+                            dgvRandevusuzAraclar.DataSource = dtRandevusuz;
+                        }
                     }
                 }
             }
@@ -1596,10 +1477,6 @@ ORDER BY v.Satis_id DESC", baglanti))
             if (string.IsNullOrWhiteSpace(adSoyad) || string.IsNullOrWhiteSpace(tel))
             { MessageBox.Show("İsim Soyisim ve İletişim No alanlarını doldur."); return; }
 
-            var parcalar = adSoyad.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            string ad = parcalar.Length > 0 ? parcalar[0] : adSoyad;
-            string soyad = parcalar.Length > 1 ? string.Join(" ", parcalar.Skip(1)) : "";
-
             string randevuNotu = string.IsNullOrWhiteSpace(girilenNot) ? $"{adSoyad} ({tel})" : girilenNot;
 
             var onay = MessageBox.Show(
@@ -1616,43 +1493,43 @@ ORDER BY v.Satis_id DESC", baglanti))
                 {
                     baglanti.Open();
 
-                    string musteriTablo = MusteriTablosunuBul(baglanti);
-                    if (string.IsNullOrEmpty(musteriTablo)) { MessageBox.Show("Müşteri tablosu bulunamadı."); return; }
-
-                    int musteriId = MusteriGetirVeyaEkle(baglanti, musteriTablo, ad, soyad, tel);
-                    int? siradakiRandevuId = SiradakiRandevuIdGetir(baglanti);
-                    bool randevuIdKolonuVar = KolonVarMi(baglanti, "Arac_Randevu", "Randevu_id");
-
-                    string insertSql = randevuIdKolonuVar && siradakiRandevuId.HasValue
-                    ? @"INSERT INTO dbo.Arac_Randevu
-(Satis_id, Musteri_id, Randevu_id, Arac_Marka, Arac_Model, Arac_Yil, Musteri_Ad_Soyad, Iletisim_No, Randevu_Notu)
-VALUES
-(@Satis_id, @Musteri_id, @Randevu_id, @Arac_Marka, @Arac_Model, @Arac_Yil, @Musteri_Ad_Soyad, @Iletisim_No, @Randevu_Notu)"
-                    : @"INSERT INTO dbo.Arac_Randevu
-(Satis_id, Musteri_id, Arac_Marka, Arac_Model, Arac_Yil, Musteri_Ad_Soyad, Iletisim_No, Randevu_Notu)
-VALUES
-(@Satis_id, @Musteri_id, @Arac_Marka, @Arac_Model, @Arac_Yil, @Musteri_Ad_Soyad, @Iletisim_No, @Randevu_Notu)";
-
-                    using (var insertCmd = new SqlCommand(insertSql, baglanti))
+                    int musteriId;
+                    using (var musteriCmd = new SqlCommand("dbo.sp_Musteri_GetOrCreate", baglanti))
                     {
+                        musteriCmd.CommandType = CommandType.StoredProcedure;
+                        musteriCmd.Parameters.Add("@Musteri_Ad_Soyad", SqlDbType.NVarChar, 200).Value = adSoyad;
+                        musteriCmd.Parameters.Add("@Musteri_Telefon", SqlDbType.NVarChar, 40).Value = tel;
+                        musteriId = Convert.ToInt32(musteriCmd.ExecuteScalar());
+                    }
+
+                    int? siradakiRandevuId = null;
+                    using (var randevuIdCmd = new SqlCommand("dbo.sp_Randevular_GetNextId", baglanti))
+                    {
+                        randevuIdCmd.CommandType = CommandType.StoredProcedure;
+                        var idSonuc = randevuIdCmd.ExecuteScalar();
+                        if (idSonuc != null && idSonuc != DBNull.Value) siradakiRandevuId = Convert.ToInt32(idSonuc);
+                    }
+
+                    using (var insertCmd = new SqlCommand("dbo.sp_Arac_Randevu_InsertDetay", baglanti))
+                    {
+                        insertCmd.CommandType = CommandType.StoredProcedure;
                         insertCmd.Parameters.Add("@Satis_id", SqlDbType.Int).Value = _randevuSeciliSatisId.Value;
                         insertCmd.Parameters.Add("@Musteri_id", SqlDbType.Int).Value = musteriId;
-                        if (randevuIdKolonuVar && siradakiRandevuId.HasValue)
-                            insertCmd.Parameters.Add("@Randevu_id", SqlDbType.Int).Value = siradakiRandevuId.Value;
-                        insertCmd.Parameters.Add("@Arac_Marka", SqlDbType.NVarChar, 100).Value = _randevuSeciliMarka;
-                        insertCmd.Parameters.Add("@Arac_Model", SqlDbType.NVarChar, 100).Value = _randevuSeciliModel;
+                        insertCmd.Parameters.Add("@Randevu_id", SqlDbType.Int).Value = siradakiRandevuId.HasValue ? (object)siradakiRandevuId.Value : DBNull.Value;
+                        insertCmd.Parameters.Add("@Arac_Marka", SqlDbType.NVarChar, 100).Value = _randevuSeciliMarka ?? "";
+                        insertCmd.Parameters.Add("@Arac_Model", SqlDbType.NVarChar, 100).Value = _randevuSeciliModel ?? "";
                         insertCmd.Parameters.Add("@Arac_Yil", SqlDbType.Int).Value = _randevuSeciliYil;
-                        insertCmd.Parameters.Add("@Musteri_Ad_Soyad", SqlDbType.NVarChar, 200).Value = adSoyad;
                         insertCmd.Parameters.Add("@Iletisim_No", SqlDbType.NVarChar, 50).Value = tel;
                         insertCmd.Parameters.Add("@Randevu_Notu", SqlDbType.NVarChar, 400).Value = randevuNotu;
+                        insertCmd.Parameters.Add("@Musteri_Ad_Soyad", SqlDbType.NVarChar, 200).Value = adSoyad;
                         insertCmd.ExecuteNonQuery();
                     }
 
-                    using (var updateSatis = new SqlCommand(
-                    "UPDATE dbo.Arac_Satis SET Randevulu = @Randevulu WHERE Satis_id = @Satis_id", baglanti))
+                    using (var updateSatis = new SqlCommand("dbo.sp_Arac_Satis_UpdateRandevuDurum", baglanti))
                     {
-                        updateSatis.Parameters.Add("@Randevulu", SqlDbType.NVarChar, 400).Value = randevuNotu;
+                        updateSatis.CommandType = CommandType.StoredProcedure;
                         updateSatis.Parameters.Add("@Satis_id", SqlDbType.Int).Value = _randevuSeciliSatisId.Value;
+                        updateSatis.Parameters.Add("@Randevulu", SqlDbType.NVarChar, 400).Value = randevuNotu;
                         updateSatis.ExecuteNonQuery();
                     }
                 }
@@ -1695,43 +1572,48 @@ VALUES
                     int? hedefSatisId = _guncellenecekSatisId;
                     if (!hedefSatisId.HasValue && _guncellenecekRandevuId.HasValue)
                     {
-                        using (var getSatisCmd = new SqlCommand(
-                        "SELECT TOP 1 Satis_id FROM dbo.Arac_Randevu WHERE Arac_Randevu_id = @Arac_Randevu_id", baglanti))
+                        using (var getSatisCmd = new SqlCommand("dbo.sp_Arac_Randevu_GetSatisIdById", baglanti))
                         {
+                            getSatisCmd.CommandType = CommandType.StoredProcedure;
                             getSatisCmd.Parameters.Add("@Arac_Randevu_id", SqlDbType.Int).Value = _guncellenecekRandevuId.Value;
                             var res = getSatisCmd.ExecuteScalar();
                             if (res != null && res != DBNull.Value) hedefSatisId = Convert.ToInt32(res);
                         }
                     }
 
-                    string updRandevuSql = _guncellenecekRandevuId.HasValue
-                    ? @"UPDATE dbo.Arac_Randevu
-SET Musteri_Ad_Soyad = @Musteri_Ad_Soyad,
-Iletisim_No = @Iletisim_No,
-Randevu_Notu = @Randevu_Notu
-WHERE Arac_Randevu_id = @Id"
-                    : @"UPDATE dbo.Arac_Randevu
-SET Musteri_Ad_Soyad = @Musteri_Ad_Soyad,
-Iletisim_No = @Iletisim_No,
-Randevu_Notu = @Randevu_Notu
-WHERE Satis_id = @Id";
-
-                    using (var updRandevuCmd = new SqlCommand(updRandevuSql, baglanti))
+                    if (_guncellenecekRandevuId.HasValue)
                     {
-                        updRandevuCmd.Parameters.Add("@Musteri_Ad_Soyad", SqlDbType.NVarChar, 200).Value = adSoyad;
-                        updRandevuCmd.Parameters.Add("@Iletisim_No", SqlDbType.NVarChar, 50).Value = tel;
-                        updRandevuCmd.Parameters.Add("@Randevu_Notu", SqlDbType.NVarChar, 400).Value = randevuNotu;
-                        updRandevuCmd.Parameters.Add("@Id", SqlDbType.Int).Value = _guncellenecekRandevuId ?? hedefSatisId.Value;
-                        updRandevuCmd.ExecuteNonQuery();
+                        using (var updCmd = new SqlCommand("dbo.sp_Arac_Randevu_UpdateDetay", baglanti))
+                        {
+                            updCmd.CommandType = CommandType.StoredProcedure;
+                            updCmd.Parameters.Add("@Arac_Randevu_id", SqlDbType.Int).Value = _guncellenecekRandevuId.Value;
+                            updCmd.Parameters.Add("@Satis_id", SqlDbType.Int).Value = hedefSatisId.HasValue ? (object)hedefSatisId.Value : DBNull.Value;
+                            updCmd.Parameters.Add("@Musteri_Ad_Soyad", SqlDbType.NVarChar, 200).Value = adSoyad;
+                            updCmd.Parameters.Add("@Iletisim_No", SqlDbType.NVarChar, 50).Value = tel;
+                            updCmd.Parameters.Add("@Randevu_Notu", SqlDbType.NVarChar, 400).Value = randevuNotu;
+                            updCmd.ExecuteNonQuery();
+                        }
+                    }
+                    else if (hedefSatisId.HasValue)
+                    {
+                        using (var updCmd = new SqlCommand("dbo.sp_Arac_Randevu_UpdateBySatisId", baglanti))
+                        {
+                            updCmd.CommandType = CommandType.StoredProcedure;
+                            updCmd.Parameters.Add("@Satis_id", SqlDbType.Int).Value = hedefSatisId.Value;
+                            updCmd.Parameters.Add("@Musteri_Ad_Soyad", SqlDbType.NVarChar, 200).Value = adSoyad;
+                            updCmd.Parameters.Add("@Iletisim_No", SqlDbType.NVarChar, 50).Value = tel;
+                            updCmd.Parameters.Add("@Randevu_Notu", SqlDbType.NVarChar, 400).Value = randevuNotu;
+                            updCmd.ExecuteNonQuery();
+                        }
                     }
 
                     if (hedefSatisId.HasValue)
                     {
-                        using (var updSatisCmd = new SqlCommand(
-                        "UPDATE dbo.Arac_Satis SET Randevulu = @Randevulu WHERE Satis_id = @Satis_id", baglanti))
+                        using (var updSatisCmd = new SqlCommand("dbo.sp_Arac_Satis_UpdateRandevuDurum", baglanti))
                         {
-                            updSatisCmd.Parameters.Add("@Randevulu", SqlDbType.NVarChar, 400).Value = randevuNotu;
+                            updSatisCmd.CommandType = CommandType.StoredProcedure;
                             updSatisCmd.Parameters.Add("@Satis_id", SqlDbType.Int).Value = hedefSatisId.Value;
+                            updSatisCmd.Parameters.Add("@Randevulu", SqlDbType.NVarChar, 400).Value = randevuNotu;
                             updSatisCmd.ExecuteNonQuery();
                         }
                     }
@@ -1769,30 +1651,41 @@ WHERE Satis_id = @Id";
                     int? hedefSatisId = _silinecekSatisId;
                     if (!hedefSatisId.HasValue && _silinecekRandevuId.HasValue)
                     {
-                        using (var getSatisCmd = new SqlCommand(
-                        "SELECT TOP 1 Satis_id FROM dbo.Arac_Randevu WHERE Arac_Randevu_id = @Arac_Randevu_id", baglanti))
+                        using (var getSatisCmd = new SqlCommand("dbo.sp_Arac_Randevu_GetSatisIdById", baglanti))
                         {
+                            getSatisCmd.CommandType = CommandType.StoredProcedure;
                             getSatisCmd.Parameters.Add("@Arac_Randevu_id", SqlDbType.Int).Value = _silinecekRandevuId.Value;
                             var res = getSatisCmd.ExecuteScalar();
                             if (res != null && res != DBNull.Value) hedefSatisId = Convert.ToInt32(res);
                         }
                     }
 
-                    using (var delCmd = new SqlCommand(
-                    _silinecekRandevuId.HasValue
-                    ? "DELETE FROM dbo.Arac_Randevu WHERE Arac_Randevu_id = @Id"
-                    : "DELETE FROM dbo.Arac_Randevu WHERE Satis_id = @Id", baglanti))
+                    if (_silinecekRandevuId.HasValue)
                     {
-                        delCmd.Parameters.Add("@Id", SqlDbType.Int).Value = _silinecekRandevuId ?? hedefSatisId.Value;
-                        delCmd.ExecuteNonQuery();
+                        using (var delCmd = new SqlCommand("dbo.sp_Arac_Randevu_DeleteById", baglanti))
+                        {
+                            delCmd.CommandType = CommandType.StoredProcedure;
+                            delCmd.Parameters.Add("@Arac_Randevu_id", SqlDbType.Int).Value = _silinecekRandevuId.Value;
+                            delCmd.ExecuteNonQuery();
+                        }
+                    }
+                    else if (hedefSatisId.HasValue)
+                    {
+                        using (var delCmd = new SqlCommand("dbo.sp_Arac_Randevu_DeleteBySatisId", baglanti))
+                        {
+                            delCmd.CommandType = CommandType.StoredProcedure;
+                            delCmd.Parameters.Add("@Satis_id", SqlDbType.Int).Value = hedefSatisId.Value;
+                            delCmd.ExecuteNonQuery();
+                        }
                     }
 
                     if (hedefSatisId.HasValue)
                     {
-                        using (var updCmd = new SqlCommand(
-                        "UPDATE dbo.Arac_Satis SET Randevulu = 'Randevu Yok' WHERE Satis_id = @Satis_id", baglanti))
+                        using (var updCmd = new SqlCommand("dbo.sp_Arac_Satis_UpdateRandevuDurum", baglanti))
                         {
+                            updCmd.CommandType = CommandType.StoredProcedure;
                             updCmd.Parameters.Add("@Satis_id", SqlDbType.Int).Value = hedefSatisId.Value;
+                            updCmd.Parameters.Add("@Randevulu", SqlDbType.NVarChar, 400).Value = "Randevu Yok";
                             updCmd.ExecuteNonQuery();
                         }
                     }
@@ -1810,126 +1703,45 @@ WHERE Satis_id = @Id";
 
         private bool KolonVarMi(SqlConnection baglanti, string tabloAdi, string kolonAdi)
         {
-            using (var cmd = new SqlCommand(
-            "SELECT CASE WHEN COL_LENGTH('dbo.' + QUOTENAME(@Tablo), @Kolon) IS NOT NULL THEN 1 ELSE 0 END", baglanti))
+            using (var komut = new SqlCommand("dbo.sp_Kolon_VarMi", baglanti))
             {
-                cmd.Parameters.Add("@Tablo", SqlDbType.NVarChar, 128).Value = tabloAdi;
-                cmd.Parameters.Add("@Kolon", SqlDbType.NVarChar, 128).Value = kolonAdi;
-                return Convert.ToInt32(cmd.ExecuteScalar()) == 1;
+                komut.CommandType = CommandType.StoredProcedure;
+                komut.Parameters.Add("@TabloAdi", SqlDbType.NVarChar, 128).Value = tabloAdi;
+                komut.Parameters.Add("@KolonAdi", SqlDbType.NVarChar, 128).Value = kolonAdi;
+                return Convert.ToInt32(komut.ExecuteScalar()) == 1;
             }
         }
 
         private int? SiradakiRandevuIdGetir(SqlConnection baglanti)
         {
-            string[] adaylar = { "Randevu", "Randevular", "randevu", "randevular" };
-            string randevuTablo = null;
-
-            foreach (var t in adaylar)
+            using (var komut = new SqlCommand("dbo.sp_Randevular_GetNextId", baglanti))
             {
-                using (var cmd = new SqlCommand("SELECT CASE WHEN OBJECT_ID(@TabloAdi, 'U') IS NOT NULL THEN 1 ELSE 0 END", baglanti))
-                {
-                    cmd.Parameters.Add("@TabloAdi", SqlDbType.NVarChar, 128).Value = "dbo." + t;
-                    if (Convert.ToInt32(cmd.ExecuteScalar()) == 1) { randevuTablo = t; break; }
-                }
+                komut.CommandType = CommandType.StoredProcedure;
+                var sonuc = komut.ExecuteScalar();
+                return sonuc != null && sonuc != DBNull.Value ? Convert.ToInt32(sonuc) : (int?)null;
             }
-
-            if (string.IsNullOrEmpty(randevuTablo)) return null;
-
-            var dt = new DataTable();
-            using (var da = new SqlDataAdapter($"SELECT * FROM dbo.[{randevuTablo}]", baglanti)) da.Fill(dt);
-
-            if (dt.Rows.Count == 0) return null;
-
-            string pkCol = dt.Columns[0].ColumnName;
-            var ids = dt.Rows.Cast<DataRow>()
-            .Where(row => row[pkCol] != DBNull.Value)
-            .Select(row => Convert.ToInt32(row[pkCol]))
-            .OrderBy(val => val)
-            .ToList();
-
-            if (ids.Count == 0) return null;
-
-            int mevcutSayi;
-            using (var cntCmd = new SqlCommand("SELECT COUNT(*) FROM dbo.Arac_Randevu", baglanti))
-                mevcutSayi = Convert.ToInt32(cntCmd.ExecuteScalar());
-
-            return ids[mevcutSayi % ids.Count];
         }
 
         private string MusteriTablosunuBul(SqlConnection baglanti)
         {
-            string[] adaylar = { "musteri", "Musteriler", "Musteri", "musteriler" };
-            foreach (var t in adaylar)
+            using (var komut = new SqlCommand("dbo.sp_Musteri_Tablosu_Bul", baglanti))
             {
-                using (var cmd = new SqlCommand("SELECT CASE WHEN OBJECT_ID(@TabloAdi, 'U') IS NOT NULL THEN 1 ELSE 0 END", baglanti))
-                {
-                    cmd.Parameters.Add("@TabloAdi", SqlDbType.NVarChar, 128).Value = "dbo." + t;
-                    if (Convert.ToInt32(cmd.ExecuteScalar()) == 1) return t;
-                }
+                komut.CommandType = CommandType.StoredProcedure;
+                var sonuc = komut.ExecuteScalar();
+                return sonuc != null && sonuc != DBNull.Value ? sonuc.ToString() : null;
             }
-            return null;
         }
 
         private int MusteriGetirVeyaEkle(SqlConnection baglanti, string musteriTablo, string ad, string soyad, string tel)
         {
-            var semasi = new DataTable();
-            using (var da = new SqlDataAdapter($"SELECT TOP 1 * FROM dbo.[{musteriTablo}]", baglanti))
-                da.FillSchema(semasi, SchemaType.Source);
+            string adSoyad = string.IsNullOrWhiteSpace(soyad) ? ad : (ad + " " + soyad).Trim();
 
-            string pkCol = semasi.PrimaryKey.Length > 0 ? semasi.PrimaryKey[0].ColumnName : semasi.Columns[0].ColumnName;
-
-            string adCol = semasi.Columns.Cast<DataColumn>()
-            .FirstOrDefault(c => c.ColumnName != pkCol &&
-            (c.ColumnName.IndexOf("ad", StringComparison.OrdinalIgnoreCase) >= 0 ||
-            c.ColumnName.IndexOf("isim", StringComparison.OrdinalIgnoreCase) >= 0) &&
-            c.ColumnName.IndexOf("soy", StringComparison.OrdinalIgnoreCase) < 0)?.ColumnName;
-
-            string soyadCol = semasi.Columns.Cast<DataColumn>()
-            .FirstOrDefault(c => c.ColumnName != pkCol && c.ColumnName.IndexOf("soy", StringComparison.OrdinalIgnoreCase) >= 0)?.ColumnName;
-
-            string telCol = semasi.Columns.Cast<DataColumn>()
-            .FirstOrDefault(c => c.ColumnName != pkCol &&
-            (c.ColumnName.IndexOf("tel", StringComparison.OrdinalIgnoreCase) >= 0 ||
-            c.ColumnName.IndexOf("num", StringComparison.OrdinalIgnoreCase) >= 0 ||
-            c.ColumnName.IndexOf("iletisim", StringComparison.OrdinalIgnoreCase) >= 0 ||
-            c.ColumnName.IndexOf("gsm", StringComparison.OrdinalIgnoreCase) >= 0 ||
-            c.ColumnName.IndexOf("cep", StringComparison.OrdinalIgnoreCase) >= 0))?.ColumnName;
-
-            if (!string.IsNullOrEmpty(adCol) && !string.IsNullOrEmpty(soyadCol))
+            using (var komut = new SqlCommand("dbo.sp_Musteri_GetOrCreate", baglanti))
             {
-                string checkSql = $"SELECT TOP 1 [{pkCol}] FROM dbo.[{musteriTablo}] WHERE [{adCol}] = @Ad AND [{soyadCol}] = @Soyad";
-                using (var checkCmd = new SqlCommand(checkSql, baglanti))
-                {
-                    checkCmd.Parameters.Add("@Ad", SqlDbType.NVarChar, 100).Value = ad;
-                    checkCmd.Parameters.Add("@Soyad", SqlDbType.NVarChar, 100).Value = soyad;
-                    var existing = checkCmd.ExecuteScalar();
-                    if (existing != null && existing != DBNull.Value) return Convert.ToInt32(existing);
-                }
-            }
-
-            var cols = new List<string>();
-            var vals = new List<string>();
-            var insCmd = new SqlCommand { Connection = baglanti };
-
-            if (!string.IsNullOrEmpty(adCol)) { cols.Add($"[{adCol}]"); vals.Add("@Ad"); insCmd.Parameters.Add("@Ad", SqlDbType.NVarChar, 100).Value = ad; }
-            if (!string.IsNullOrEmpty(soyadCol)) { cols.Add($"[{soyadCol}]"); vals.Add("@Soyad"); insCmd.Parameters.Add("@Soyad", SqlDbType.NVarChar, 100).Value = soyad; }
-            if (!string.IsNullOrEmpty(telCol)) { cols.Add($"[{telCol}]"); vals.Add("@Tel"); insCmd.Parameters.Add("@Tel", SqlDbType.NVarChar, 50).Value = tel; }
-
-            if (cols.Count == 0)
-            {
-                using (var fallbackCmd = new SqlCommand($"SELECT TOP 1 [{pkCol}] FROM dbo.[{musteriTablo}]", baglanti))
-                {
-                    var idObj = fallbackCmd.ExecuteScalar();
-                    if (idObj != null && idObj != DBNull.Value) return Convert.ToInt32(idObj);
-                }
-                throw new Exception("Müşteri tablosuna eklenecek uygun sütun bulunamadı.");
-            }
-
-            insCmd.CommandText = $"INSERT INTO dbo.[{musteriTablo}] ({string.Join(", ", cols)}) VALUES ({string.Join(", ", vals)}); SELECT CAST(SCOPE_IDENTITY() AS INT);";
-            using (insCmd)
-            {
-                var newId = insCmd.ExecuteScalar();
-                return Convert.ToInt32(newId);
+                komut.CommandType = CommandType.StoredProcedure;
+                komut.Parameters.Add("@Musteri_Ad_Soyad", SqlDbType.NVarChar, 200).Value = adSoyad;
+                komut.Parameters.Add("@Musteri_Telefon", SqlDbType.NVarChar, 40).Value = tel;
+                return Convert.ToInt32(komut.ExecuteScalar());
             }
         }
 
@@ -2044,12 +1856,15 @@ WHERE Satis_id = @Id";
             try
             {
                 using (var baglanti = new SqlConnection(_baglantiCumlesi))
-                using (var komut = new SqlCommand("SELECT * FROM dbo.vw_Arac_Satis_Detay", baglanti))
+                using (var komut = new SqlCommand("dbo.sp_Arac_Satis_SelectDetay", baglanti))
                 {
-                    var da = new SqlDataAdapter(komut);
-                    var dt = new DataTable();
-                    da.Fill(dt);
-                    dgvGuncelleIlanlar.DataSource = dt;
+                    komut.CommandType = CommandType.StoredProcedure;
+                    using (var da = new SqlDataAdapter(komut))
+                    {
+                        var dt = new DataTable();
+                        da.Fill(dt);
+                        dgvGuncelleIlanlar.DataSource = dt;
+                    }
                 }
             }
             catch (Exception ex) { MessageBox.Show("İlan listesi yüklenemedi: " + ex.Message); }
@@ -2060,8 +1875,9 @@ WHERE Satis_id = @Id";
             try
             {
                 using (var baglanti = new SqlConnection(_baglantiCumlesi))
-                using (var komut = new SqlCommand("SELECT TOP 1 * FROM dbo.Arac_Satis WHERE Satis_id = @Satis_id", baglanti))
+                using (var komut = new SqlCommand("dbo.sp_Arac_Satis_SelectById", baglanti))
                 {
+                    komut.CommandType = CommandType.StoredProcedure;
                     komut.Parameters.Add("@Satis_id", SqlDbType.Int).Value = satisId;
                     baglanti.Open();
 
