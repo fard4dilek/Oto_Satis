@@ -1,4 +1,4 @@
-﻿OtoSatis - Galeri Otomasyonu
+OtoSatis - Galeri Otomasyonu
 
 OtoSatis, bir oto galerinin kullanabilecegi sekilde tasarlanmis olup, gunluk hayatta galericinin yapabilecegi tum islemlerin kaydini yapan bir otomasyondur. Sistem uzerinden arac ilani eklenebilir, hasar kaydi girilebilir, musteri randevusu olusturulabilir, kayitlar goruntulenebilir ve takas teklifleri yonetilebilir. Veri Tabani Yonetim Sistemleri dersi final projesi olarak SQL Server ile C# (.NET Framework) kullanilarak hazirlanmistir.
 
@@ -9,9 +9,9 @@ Ozellikler
 3. Randevu Yonetimi: Musteriler icin arac gorme randevusu olusturma ve durum takibi.
 4. Takas Teklifleri: Mevcut ilanlara gelen kafa kafaya veya uste odemeli takas tekliflerinin kaydi. Onaylanan takaslarda gelen arac otomatik olarak yeni ilan seklinde stoka aktarilir.
 5. Islem Kayitlari (Log): Ilanlar uzerindeki ekleme, guncelleme, silme ve onaylanan takas islemleri arka planda otomatik olarak loglanir; bu hareketler uygulama uzerinden takip edilebilir.
-6. Arac Plaka Takibi: Ilanlara plaka bilgisi eklenebilir (opsiyonel, elle girilebilir). Plaka bilgisi `Arac_Plaka` tablosundan tutulur ve liste/detay ekranlarinda gosterilir.
+6. Arac Plaka Takibi: Ilanlara plaka bilgisi eklenebilir (opsiyonel, elle girilebilir). Plaka bilgisi Arac_Plaka tablosundan tutulur ve liste/detay ekranlarinda gosterilir.
 7. Satis / Takas / Alim Hareketleri: Ana menuden acilan ekranda alim (ilan ekleme), satis/guncelleme, silme ve takas teklifleri (beklemede/onaylandi/reddedildi) tek tabloda; arac bilgisi, hasar durumu, tramer, plaka, fiyat ve takas ise yerine gelen arac bilgisiyle birlikte goruntulenir.
-8. Raporlar Sekmesi: Ana menudeki "Raporlar" ekraninda secilen rapor SP uzerinden okunur ve tek sonuc (TOP 1) gosterilir. Raporlar: en cok satilan arac (marka/model), en pahali arac, en ucuz arac, tramer tutari en yuksek arac, en cok ilani olan arac (marka/model), en cok takas istenen arac. Sonuclarda ID yerine marka/vites/yakit/karoseri/hasar/sube/mensei/takas/kimden/renk/cekis/durum gibi okunabilir alanlar ve arac bilgileri gosterilir.
+8. Filtreleme ve Top Tier'a Bakılabilir.
 
 Veritabani Yapisi (Oto_Satis)
 
@@ -29,13 +29,14 @@ Triggerlar:
 - trg_Arac_Randevu_Insert: Arac_Randevu tablosuna kayit eklendiginde ilgili ilanin Arac_Satis.Randevulu alanini otomatik gunceller.
 - trg_Arac_Randevu_Delete: Arac_Randevu tablosundan kayit silindiginde ilgili ilana ait baska randevu kalmadiysa Arac_Satis.Randevulu alanini "Randevu Yok" olarak gunceller.
 
-Stored Procedure Yapilari: Tablolar icin temel Select, Insert, Update ve Delete prosedurleri ile onaylanan takaslari otomatik ilana donusturen `sp_Takas_OnaylaVeAktar` proseduru yer alir. Uygulamadaki veritabani islemleri de bu stored procedure'ler uzerinden yurutulur. Plaka islemleri icin `sp_Arac_Plaka_*`, hareket ozeti icin `sp_Arac_Hareket_Select`, raporlar icin `sp_Rapor_*` prosedurleri kullanilir.
+Stored Procedure Yapilari: Tablolar icin temel Select, Insert, Update ve Delete prosedurleri ile onaylanan takaslari otomatik ilana donusturen sp_Takas_OnaylaVeAktar proseduru yer alir. Uygulamadaki veritabani islemleri de bu stored procedure'ler uzerinden yurutulur. Plaka islemleri icin sp_Arac_Plaka_*, hareket ozeti icin sp_Arac_Hareket_Select, raporlar icin sp_Rapor_* prosedurleri kullanilir.
 
 Indeksler: IX_Arac_Satis_Fiyat, IX_Arac_Satis_Marka, IX_Arac_Satis_Marka_Fiyat, IX_Arac_Satis_Sube_Durum, IX_Arac_Satis_Yil_KM, IX_Musteri_AdSoyad, IX_Randevular_Musteri_Tarih, IX_Randevular_Satis, IX_Arac_Randevu_Satis_id, IX_Takas_Teklifleri_Arac_Teklif, IX_Takas_Teklifleri_Durum_Arac
 
+
 Kurulum ve Calistirma
 
-1. SSMS uzerinden proje klasorundeki `otosatis_son.sql` scriptini calistirarak Oto_Satis veritabanini, tablolarini ve diger nesnelerini olusturun.
+1. SSMS uzerinden proje klasorundeki otosatis_son.sql scriptini calistirarak Oto_Satis veritabanini, tablolarini ve diger nesnelerini olusturun.
 2. C# projesini Visual Studio ile acin ve baglanti cumlesindeki (Server=...;Database=Oto_Satis;...) sunucu adini kendi SQL Server orneginize gore duzenleyin. Varsayilan olarak localhost\SQLEXPRESS ayarlidir.
 3. Projeyi derleyip calistirin.
 

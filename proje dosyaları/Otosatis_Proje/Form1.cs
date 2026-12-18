@@ -2588,21 +2588,26 @@ WHERE Satis_id = @Satis_id";
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Location = new Point(90, 44),
-                Size = new Size(320, 24)
+                Size = new Size(360, 24)
             };
             cmbRaporTuru.Items.AddRange(new object[]
             {
                 "En cok satilan arac (marka/model) - tek arac",
                 "En pahali arac (tek)",
                 "En ucuz arac (tek)",
-                "Tramer tutari en yuksek arac (tek)",
                 "En cok ilani olan arac (marka/model) - tek arac",
-                "En cok takas istenen arac (tek)"
+                "En cok takas istenen arac (tek)",
+                "Marka bazli COK SATAN (ilk 10)",
+                "Marka bazli AZ SATAN (ilk 10)",
+                "Marka bazli EN COK BULUNAN (ilk 10)",
+                "Marka bazli EN AZ BULUNAN (ilk 10)",
+                "Karoseri/model EN COK BULUNAN (ilk 15)",
+                "Karoseri/model EN AZ BULUNAN (ilk 15)"
             });
             cmbRaporTuru.SelectedIndex = 0;
             cmbRaporTuru.SelectedIndexChanged += (s, e) => RaporYukle();
 
-            var btnGoster = new Button { Text = "Raporu Göster", Location = new Point(425, 43), Size = new Size(120, 26) };
+            var btnGoster = new Button { Text = "Raporu Göster", Location = new Point(465, 43), Size = new Size(120, 26) };
             btnGoster.Click += (s, e) => RaporYukle();
 
             dgvRapor = new DataGridView
@@ -2631,9 +2636,14 @@ WHERE Satis_id = @Satis_id";
                 case 0: proc = "dbo.sp_Rapor_EnCokSatilanArac"; break;
                 case 1: proc = "dbo.sp_Rapor_EnPahaliArac"; break;
                 case 2: proc = "dbo.sp_Rapor_EnUcuzArac"; break;
-                case 3: proc = "dbo.sp_Rapor_TramerTutariEnYuksek"; break;
-                case 4: proc = "dbo.sp_Rapor_EnCokIlaniOlanArac"; break;
-                case 5: proc = "dbo.sp_Rapor_EnCokTakasIstenenArac"; break;
+                case 3: proc = "dbo.sp_Rapor_EnCokIlaniOlanArac"; break;
+                case 4: proc = "dbo.sp_Rapor_EnCokTakasIstenenArac"; break;
+                case 5: proc = "dbo.sp_Rapor_MarkaCokSatan"; break;
+                case 6: proc = "dbo.sp_Rapor_MarkaAzSatan"; break;
+                case 7: proc = "dbo.sp_Rapor_MarkaEnCokBulunan"; break;
+                case 8: proc = "dbo.sp_Rapor_MarkaEnAzBulunan"; break;
+                case 9: proc = "dbo.sp_Rapor_KaroseriModelEnCok"; break;
+                case 10: proc = "dbo.sp_Rapor_KaroseriModelEnAz"; break;
                 default: proc = "dbo.sp_Rapor_EnCokSatilanArac"; break;
             }
 

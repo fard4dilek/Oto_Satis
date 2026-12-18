@@ -1,4 +1,5 @@
 ﻿-- Oto_Satis - guncel script (triggerlar dahil)
+-- Yeniden olusturma: 2026-12-18 03:32:10
 USE [master];
 GO
 IF DB_ID(N'Oto_Satis') IS NULL CREATE DATABASE [Oto_Satis];
@@ -585,7 +586,6 @@ ALTER TABLE [dbo].[Takas_Teklifleri]  WITH CHECK ADD CHECK  (([Uste_Verilen_Fiya
 ALTER TABLE [dbo].[Takas_Teklifleri]  WITH CHECK ADD  CONSTRAINT [CK_Takas_Fiyat_Tutarliligi] CHECK  (([Teklif_Turu]=N'Kafa Kafaya' AND [Uste_Verilen_Fiyat]=(0) OR [Teklif_Turu]=N'Üste Para' AND [Uste_Verilen_Fiyat]>(0)))
 ALTER TABLE [dbo].[Takas_Teklifleri] CHECK CONSTRAINT [CK_Takas_Fiyat_Tutarliligi]
 
--- TABLES: 19
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
 
@@ -919,7 +919,6 @@ INNER JOIN dbo.Arac_Satis a ON t.Takas_Istenen_Arac_ID = a.Satis_id
 LEFT JOIN dbo.Arac_Marka m ON a.Arac_Marka = m.Marka_id;
 
 
--- VIEWS: 7
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
 CREATE   PROCEDURE [dbo].[sp_Arac_Cekis_Tipi_Delete]
@@ -3178,56 +3177,3 @@ BEGIN
 END;
 
 
--- PROCS: 122
--- FUNCS: 0
-SET ANSI_NULLS ON
-SET QUOTED_IDENTIFIER ON
-
-ALTER TABLE [dbo].[Arac_Hasar] ENABLE TRIGGER [trg_Arac_Hasar_Senkronize]
-
-SET ANSI_NULLS ON
-SET QUOTED_IDENTIFIER ON
-
-ALTER TABLE [dbo].[Arac_Randevu] ENABLE TRIGGER [trg_Arac_Randevu_Delete]
-
-SET ANSI_NULLS ON
-SET QUOTED_IDENTIFIER ON
-
-ALTER TABLE [dbo].[Arac_Randevu] ENABLE TRIGGER [trg_Arac_Randevu_Insert]
-
-SET ANSI_NULLS ON
-SET QUOTED_IDENTIFIER OFF
-    -- Guncellenen ilanlar
-    IF EXISTS (SELECT 1 FROM inserted) AND EXISTS (SELECT 1 FROM deleted)
-    BEGIN
-        INSERT INTO dbo.Arac_Satis_Log
-            (Satis_id, Islem_Tipi, Arac_Model, Arac_Fiyat, Randevulu, Aciklama)
-        SELECT
-            i.Satis_id,
-            N'UPDATE',
-            i.Arac_Model,
-            i.Arac_Fiyat,
-            i.Randevulu,
-            N'Mevcut arac ilani guncellendi'
-        FROM inserted i;
-    END
-
-    -- Silinen ilanlar (FK nedeniyle Satis_id NULL yazilir)
-    IF EXISTS (SELECT 1 FROM deleted) AND NOT EXISTS (SELECT 1 FROM inserted)
-    BEGIN
-        INSERT INTO dbo.Arac_Satis_Log
-            (Satis_id, Islem_Tipi, Arac_Model, Arac_Fiyat, Randevulu, Aciklama)
-        SELECT
-            NULL,
-            N'DELETE',
-            d.Arac_Model,
-            d.Arac_Fiyat,
-            d.Randevulu,
-            N'Arac ilani silindi (Eski Satis_id=' + CAST(d.Satis_id AS NVARCHAR(20)) + N')'
-        FROM deleted d;
-    END
-END;
-
-ALTER TABLE [dbo].[Arac_Satis] ENABLE TRIGGER [trg_Arac_Satis_Log]
-
--- TRIGGERS: 4
