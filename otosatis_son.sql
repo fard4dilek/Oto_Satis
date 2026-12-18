@@ -1,5 +1,5 @@
 ﻿-- Oto_Satis - guncel script (triggerlar dahil)
--- Yeniden olusturma: 2026-12-18 03:32:10
+-- Yeniden olusturma: 2026-12-18 18:32:01
 USE [master];
 GO
 IF DB_ID(N'Oto_Satis') IS NULL CREATE DATABASE [Oto_Satis];
@@ -999,6 +999,16 @@ AS BEGIN SET NOCOUNT ON; DELETE FROM [dbo].[Arac_Hasar] WHERE [Hasar_id] = @Hasa
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+CREATE   PROCEDURE dbo.sp_Arac_Hasar_GetBySatisId
+    @Satis_id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT TOP 1 Hasar_id FROM dbo.Arac_Hasar WHERE Satis_id=@Satis_id ORDER BY Hasar_id DESC;
+END
+
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Hasar_Insert]
     @Satis_id int = NULL,
@@ -1061,23 +1071,22 @@ END
 
 
 SET ANSI_NULLS ON
-SET QUOTED_IDENTIFIER OFF
-
-CREATE   PROCEDURE [dbo].[sp_Arac_Hasar_SelectDetayListe]
+SET QUOTED_IDENTIFIER ON
+CREATE   PROCEDURE dbo.sp_Arac_Hasar_SelectDetayListe
 AS
 BEGIN
     SET NOCOUNT ON;
     SELECT
         s.Satis_id,
-        m.MarkaAdi AS Marka,
+        ISNULL(m.MarkaAdi, N'-') AS Marka,
         s.Arac_Model AS Model,
         s.Arac_Yil AS Yil,
         s.Arac_Kilometre AS Kilometre,
         s.Arac_Fiyat AS Fiyat,
         h.Hasar_id,
-        ISNULL(h.Agir_Hasar_Kaydi, N'Kayit Yok') AS Agir_Hasar_Kaydi,
+        ISNULL(h.Agir_Hasar_Kaydi, N'Kay' + NCHAR(253) + N't Yok') AS Agir_Hasar_Kaydi,
         ISNULL(h.Tramer_Tutari, 0) AS Tramer_Tutari,
-        ISNULL(h.Hasar_Aciklamasi, N'Eksper kaydi girilmemis') AS Hasar_Aciklamasi
+        ISNULL(h.Hasar_Aciklamasi, N'Eksper kayd' + NCHAR(253) + N' girilmemi' + NCHAR(351)) AS Hasar_Aciklamasi
     FROM dbo.Arac_Satis s
     LEFT JOIN dbo.Arac_Marka m ON s.Arac_Marka = m.Marka_id
     OUTER APPLY (
@@ -1086,32 +1095,46 @@ BEGIN
     ORDER BY s.Satis_id DESC;
 END
 
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
+CREATE   PROCEDURE dbo.sp_Arac_Hasar_SelectListe
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT
+        s.Satis_id,
+        ISNULL(m.MarkaAdi, N'-') AS Marka,
+        s.Arac_Model AS Model,
+        s.Arac_Yil AS Yil,
+        s.Arac_Kilometre AS Kilometre,
+        s.Arac_Fiyat AS Fiyat,
+        h.Hasar_id,
+        ISNULL(h.Agir_Hasar_Kaydi, N'Kayıt Yok') AS Agir_Hasar_Kaydi,
+        ISNULL(h.Tramer_Tutari, 0) AS Tramer_Tutari,
+        ISNULL(h.Hasar_Aciklamasi, N'Eksper kaydı girilmemiş') AS Hasar_Aciklamasi
+    FROM dbo.Arac_Satis s
+    LEFT JOIN dbo.Arac_Marka m ON s.Arac_Marka = m.Marka_id
+    LEFT JOIN dbo.Arac_Hasar h ON h.Satis_id = s.Satis_id
+    ORDER BY s.Satis_id DESC;
+END
 
 SET ANSI_NULLS ON
-SET QUOTED_IDENTIFIER OFF
-
-CREATE   PROCEDURE [dbo].[sp_Arac_Hasar_SelectSorguBySatisId]
-    @Satis_id INT
+SET QUOTED_IDENTIFIER ON
+CREATE   PROCEDURE dbo.sp_Arac_Hasar_SelectSorguBySatisId @Satis_id INT
 AS
 BEGIN
     SET NOCOUNT ON;
     SELECT TOP 1
-        s.Satis_id,
-        s.Arac_Kilometre,
+        s.Satis_id, s.Arac_Kilometre,
         ISNULL(h.Arac_Marka, m.MarkaAdi) AS Marka,
         ISNULL(h.Arac_Model, s.Arac_Model) AS Model,
-        h.Hasar_id,
-        h.Agir_Hasar_Kaydi,
-        h.Tramer_Tutari,
-        h.Hasar_Aciklamasi
+        h.Hasar_id, h.Agir_Hasar_Kaydi, h.Tramer_Tutari, h.Hasar_Aciklamasi
     FROM dbo.Arac_Satis s
     LEFT JOIN dbo.Arac_Marka m ON s.Arac_Marka = m.Marka_id
-    OUTER APPLY (
-        SELECT TOP 1 x.* FROM dbo.Arac_Hasar x WHERE x.Satis_id = s.Satis_id ORDER BY x.Hasar_id DESC
-    ) h
-    WHERE s.Satis_id = @Satis_id;
+    LEFT JOIN dbo.Arac_Hasar h ON h.Satis_id = s.Satis_id
+    WHERE s.Satis_id = @Satis_id
+    ORDER BY h.Hasar_id DESC;
 END
-
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
@@ -1136,6 +1159,77 @@ BEGIN
         [Hasar_Aciklamasi] = @Hasar_Aciklamasi,
         [Tramer_Tutari] = @Tramer_Tutari
     WHERE [Hasar_id] = @Hasar_id;
+END
+
+
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
+CREATE   PROCEDURE dbo.sp_Arac_Hasar_UpsertManuel
+    @Hasar_id INT = NULL,
+    @Satis_id INT,
+    @Arac_Marka NVARCHAR(200),
+    @Arac_Model NVARCHAR(200),
+    @Agir_Hasar_Kaydi NVARCHAR(40),
+    @Hasar_Aciklamasi NVARCHAR(1000),
+    @Tramer_Tutari DECIMAL(12,0)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF @Hasar_id IS NOT NULL AND EXISTS (SELECT 1 FROM dbo.Arac_Hasar WHERE Hasar_id=@Hasar_id)
+    BEGIN
+        UPDATE dbo.Arac_Hasar
+        SET Satis_id=@Satis_id, Arac_Marka=@Arac_Marka, Arac_Model=@Arac_Model,
+            Agir_Hasar_Kaydi=@Agir_Hasar_Kaydi, Hasar_Aciklamasi=@Hasar_Aciklamasi, Tramer_Tutari=@Tramer_Tutari
+        WHERE Hasar_id=@Hasar_id;
+        SELECT @Hasar_id AS Hasar_id;
+    END
+    ELSE
+    BEGIN
+        INSERT INTO dbo.Arac_Hasar (Satis_id, Arac_Marka, Arac_Model, Agir_Hasar_Kaydi, Hasar_Aciklamasi, Tramer_Tutari, Kayit_Tarihi)
+        VALUES (@Satis_id, @Arac_Marka, @Arac_Model, @Agir_Hasar_Kaydi, @Hasar_Aciklamasi, @Tramer_Tutari, GETDATE());
+        DECLARE @NewId INT = CAST(SCOPE_IDENTITY() AS INT);
+        UPDATE dbo.Arac_Satis SET Hasar_Kaydi=@NewId WHERE Satis_id=@Satis_id;
+        SELECT @NewId AS Hasar_id;
+    END
+END
+
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
+
+CREATE   PROCEDURE dbo.sp_Arac_Hasar_UpsertSifirKm
+    @Satis_id INT,
+    @Arac_Marka NVARCHAR(200),
+    @Arac_Model NVARCHAR(200)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @MevcutId INT;
+    SELECT TOP 1 @MevcutId = Hasar_id
+    FROM dbo.Arac_Hasar
+    WHERE Satis_id = @Satis_id
+    ORDER BY Hasar_id DESC;
+
+    IF @MevcutId IS NOT NULL
+    BEGIN
+        UPDATE dbo.Arac_Hasar
+        SET Arac_Marka = @Arac_Marka,
+            Arac_Model = @Arac_Model,
+            Agir_Hasar_Kaydi = N'Hayır',
+            Hasar_Aciklamasi = N'Hatasız',
+            Tramer_Tutari = 0
+        WHERE Hasar_id = @MevcutId;
+    END
+    ELSE
+    BEGIN
+        INSERT INTO dbo.Arac_Hasar
+            (Satis_id, Arac_Marka, Arac_Model, Agir_Hasar_Kaydi, Hasar_Aciklamasi, Tramer_Tutari, Kayit_Tarihi)
+        VALUES
+            (@Satis_id, @Arac_Marka, @Arac_Model, N'Hayır', N'Hatasız', 0, GETDATE());
+        SET @MevcutId = CAST(SCOPE_IDENTITY() AS INT);
+    END
+
+    UPDATE dbo.Arac_Satis SET Hasar_Kaydi = @MevcutId WHERE Satis_id = @Satis_id;
+    SELECT @MevcutId AS Hasar_id;
 END
 
 
@@ -1344,6 +1438,15 @@ END
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+CREATE   PROCEDURE dbo.sp_Arac_Randevu_Count
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT COUNT(*) AS Toplam FROM dbo.Arac_Randevu;
+END
+
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Randevu_Delete]
     @Arac_Randevu_id INT
@@ -1357,15 +1460,31 @@ END
 
 
 SET ANSI_NULLS ON
-SET QUOTED_IDENTIFIER OFF
-CREATE   PROCEDURE [dbo].[sp_Arac_Randevu_DeleteBySatisId]
-    @Satis_id INT
+SET QUOTED_IDENTIFIER ON
+
+CREATE   PROCEDURE dbo.sp_Arac_Randevu_DeleteById
+    @Arac_Randevu_id INT
 AS
 BEGIN
     SET NOCOUNT ON;
-    DELETE FROM dbo.Arac_Randevu WHERE Satis_id = @Satis_id;
+    DELETE FROM dbo.Arac_Randevu WHERE Arac_Randevu_id = @Arac_Randevu_id;
 END
 
+
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
+CREATE   PROCEDURE dbo.sp_Arac_Randevu_DeleteBySatisId @Satis_id INT
+AS BEGIN SET NOCOUNT ON; DELETE FROM dbo.Arac_Randevu WHERE Satis_id=@Satis_id; END
+
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
+CREATE   PROCEDURE dbo.sp_Arac_Randevu_GetById
+    @Arac_Randevu_id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT TOP 1 Satis_id FROM dbo.Arac_Randevu WHERE Arac_Randevu_id = @Arac_Randevu_id;
+END
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER OFF
@@ -1434,6 +1553,31 @@ END
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
 
+CREATE   PROCEDURE dbo.sp_Arac_Randevu_InsertDetay
+    @Satis_id INT,
+    @Musteri_id INT,
+    @Randevu_id INT = NULL,
+    @Arac_Marka NVARCHAR(100) = NULL,
+    @Arac_Model NVARCHAR(100) = NULL,
+    @Arac_Yil INT = NULL,
+    @Iletisim_No NVARCHAR(50) = NULL,
+    @Randevu_Notu NVARCHAR(400) = NULL,
+    @Randevu_Tarihi DATETIME = NULL,
+    @Musteri_Ad_Soyad NVARCHAR(200) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    INSERT INTO dbo.Arac_Randevu
+        (Satis_id, Musteri_id, Randevu_id, Arac_Marka, Arac_Model, Arac_Yil, Iletisim_No, Randevu_Notu, Randevu_Tarihi, Musteri_Ad_Soyad)
+    VALUES
+        (@Satis_id, @Musteri_id, @Randevu_id, @Arac_Marka, @Arac_Model, @Arac_Yil, @Iletisim_No, @Randevu_Notu, ISNULL(@Randevu_Tarihi, GETDATE()), @Musteri_Ad_Soyad);
+    SELECT CAST(SCOPE_IDENTITY() AS INT) AS NewId;
+END
+
+
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
+
 /* =========================================================
    Arac_Randevu - CRUD Stored Procedures
    ========================================================= */
@@ -1483,15 +1627,43 @@ END
 
 
 SET ANSI_NULLS ON
-SET QUOTED_IDENTIFIER OFF
-CREATE   PROCEDURE [dbo].[sp_Arac_Randevu_SelectBySatisId]
+SET QUOTED_IDENTIFIER ON
+CREATE   PROCEDURE dbo.sp_Arac_Randevu_SelectBySatisId
     @Satis_id INT
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT TOP 1 * FROM dbo.Arac_Randevu WHERE Satis_id = @Satis_id ORDER BY Arac_Randevu_id DESC;
+    SELECT TOP 1 * FROM dbo.Arac_Randevu WHERE Satis_id=@Satis_id ORDER BY Arac_Randevu_id DESC;
 END
 
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
+CREATE   PROCEDURE dbo.sp_Arac_Randevu_SelectDetay
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT
+        ar.Arac_Randevu_id AS Arac_Randevu_id,
+        ar.Arac_Randevu_id AS Randevu_id,
+        ar.Satis_id,
+        ISNULL(m.Musteri_Ad_Soyad, ar.Musteri_Ad_Soyad) AS Musteri_Ad_Soyad,
+        ISNULL(m.Musteri_Telefon, ar.Iletisim_No) AS Musteri_Telefon,
+        ISNULL(mrk.MarkaAdi, ar.Arac_Marka) AS Marka,
+        ar.Arac_Marka,
+        ISNULL(s.Arac_Model, ar.Arac_Model) AS Model,
+        ar.Arac_Model,
+        ISNULL(s.Arac_Yil, ar.Arac_Yil) AS Yil,
+        ar.Arac_Yil,
+        ar.Musteri_id,
+        ar.Iletisim_No,
+        ar.Randevu_Notu,
+        ar.Randevu_Tarihi
+    FROM dbo.Arac_Randevu ar
+    LEFT JOIN dbo.Musteri m ON m.Musteri_id = ar.Musteri_id
+    LEFT JOIN dbo.Arac_Satis s ON s.Satis_id = ar.Satis_id
+    LEFT JOIN dbo.Arac_Marka mrk ON mrk.Marka_id = s.Arac_Marka
+    ORDER BY ar.Arac_Randevu_id DESC;
+END
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
@@ -1533,6 +1705,84 @@ END
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+CREATE   PROCEDURE dbo.sp_Arac_Randevu_UpdateBySatisId
+    @Satis_id INT,
+    @Musteri_id INT = NULL,
+    @Randevu_Notu NVARCHAR(400) = NULL,
+    @Randevu_Tarihi DATETIME = NULL,
+    @Musteri_Ad_Soyad NVARCHAR(200) = NULL,
+    @Iletisim_No NVARCHAR(50) = NULL,
+    @Arac_Marka NVARCHAR(100) = NULL,
+    @Arac_Model NVARCHAR(100) = NULL,
+    @Arac_Yil INT = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE dbo.Arac_Randevu
+    SET Musteri_id = @Musteri_id,
+        Randevu_Notu = @Randevu_Notu,
+        Randevu_Tarihi = ISNULL(@Randevu_Tarihi, Randevu_Tarihi),
+        Musteri_Ad_Soyad = @Musteri_Ad_Soyad,
+        Iletisim_No = @Iletisim_No,
+        Arac_Marka = @Arac_Marka,
+        Arac_Model = @Arac_Model,
+        Arac_Yil = @Arac_Yil
+    WHERE Satis_id = @Satis_id;
+END
+
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
+CREATE   PROCEDURE dbo.sp_Arac_Randevu_UpdateDetay
+    @Arac_Randevu_id INT,
+    @Satis_id INT = NULL,
+    @Musteri_id INT = NULL,
+    @Randevu_Notu NVARCHAR(400) = NULL,
+    @Randevu_Tarihi DATETIME = NULL,
+    @Musteri_Ad_Soyad NVARCHAR(200) = NULL,
+    @Iletisim_No NVARCHAR(50) = NULL,
+    @Arac_Marka NVARCHAR(100) = NULL,
+    @Arac_Model NVARCHAR(100) = NULL,
+    @Arac_Yil INT = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE dbo.Arac_Randevu
+    SET Satis_id = ISNULL(@Satis_id, Satis_id),
+        Musteri_id = @Musteri_id,
+        Randevu_Notu = @Randevu_Notu,
+        Randevu_Tarihi = ISNULL(@Randevu_Tarihi, Randevu_Tarihi),
+        Musteri_Ad_Soyad = @Musteri_Ad_Soyad,
+        Iletisim_No = @Iletisim_No,
+        Arac_Marka = @Arac_Marka,
+        Arac_Model = @Arac_Model,
+        Arac_Yil = @Arac_Yil
+    WHERE Arac_Randevu_id = @Arac_Randevu_id;
+END
+
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
+CREATE   PROCEDURE dbo.sp_Arac_Randevu_UygunIlanlar
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT
+        s.Satis_id,
+        m.MarkaAdi AS Arac_Marka,
+        s.Arac_Model,
+        s.Arac_Yil,
+        ISNULL(d.Arac_Durum, N'-') AS Durum,
+        ISNULL(s.Randevulu, N'Randevu Yok') AS Randevulu
+    FROM dbo.Arac_Satis s
+    LEFT JOIN dbo.Arac_Marka m ON m.Marka_id = s.Arac_Marka
+    LEFT JOIN dbo.Arac_Durum d ON d.Durum_id = s.Arac_Durum
+    WHERE s.Satis_id IS NOT NULL
+      AND (d.Durum_id <> 4 OR d.Durum_id IS NULL)
+      AND NOT EXISTS (SELECT 1 FROM dbo.Arac_Randevu ar WHERE ar.Satis_id = s.Satis_id)
+    ORDER BY s.Satis_id DESC;
+END
+
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
 CREATE   PROCEDURE [dbo].[sp_Arac_Renk_Delete]
     @Renk_id int
 AS BEGIN SET NOCOUNT ON; DELETE FROM [dbo].[Arac_Renk] WHERE [Renk_id] = @Renk_id; END
@@ -1557,6 +1807,17 @@ SET QUOTED_IDENTIFIER ON
 CREATE   PROCEDURE [dbo].[sp_Arac_Renk_Update]
     @Renk_id int, @Arac_Renk nvarchar(50)
 AS BEGIN SET NOCOUNT ON; UPDATE [dbo].[Arac_Renk] SET [Arac_Renk] = @Arac_Renk WHERE [Renk_id] = @Renk_id; END
+
+
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
+
+CREATE   PROCEDURE dbo.sp_Arac_Satis_Count
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT COUNT(*) AS Toplam FROM dbo.Arac_Satis;
+END
 
 
 SET ANSI_NULLS ON
@@ -1591,6 +1852,16 @@ BEGIN
     COMMIT;
 END
 
+
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
+CREATE   PROCEDURE dbo.sp_Arac_Satis_GetKilometreById
+    @Satis_id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT TOP 1 Arac_Kilometre FROM dbo.Arac_Satis WHERE Satis_id = @Satis_id;
+END
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER OFF
@@ -1764,6 +2035,19 @@ END
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+CREATE   PROCEDURE dbo.sp_Arac_Satis_MarkaOzet
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT ISNULL(m.MarkaAdi, N'Belirtilmemis') AS MarkaAdi, COUNT(*) AS Adet
+    FROM dbo.Arac_Satis s
+    LEFT JOIN dbo.Arac_Marka m ON s.Arac_Marka = m.Marka_id
+    GROUP BY ISNULL(m.MarkaAdi, N'Belirtilmemis')
+    ORDER BY Adet DESC, MarkaAdi ASC;
+END
+
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
 CREATE   PROCEDURE dbo.sp_Arac_Satis_SatildiYap
     @Satis_id INT
 AS
@@ -1854,11 +2138,12 @@ END
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+
 CREATE   PROCEDURE dbo.sp_Arac_Satis_SelectDetay
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT * FROM dbo.vw_Arac_Satis_Detay ORDER BY Satis_id DESC;
+    SELECT * FROM dbo.vw_Arac_Satis_Detay;
 END
 
 
@@ -1935,17 +2220,16 @@ END
 
 
 SET ANSI_NULLS ON
-SET QUOTED_IDENTIFIER OFF
-CREATE   PROCEDURE [dbo].[sp_Arac_Satis_SelectSifirKm]
+SET QUOTED_IDENTIFIER ON
+CREATE   PROCEDURE dbo.sp_Arac_Satis_SelectSifirKm
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT s.Satis_id, ISNULL(m.MarkaAdi, N'') AS MarkaAdi, ISNULL(s.Arac_Model, N'') AS Arac_Model
+    SELECT s.Satis_id, m.MarkaAdi AS Arac_Marka, s.Arac_Model, s.Arac_Yil, s.Arac_Kilometre
     FROM dbo.Arac_Satis s
-    LEFT JOIN dbo.Arac_Marka m ON s.Arac_Marka = m.Marka_id
+    LEFT JOIN dbo.Arac_Marka m ON m.Marka_id = s.Arac_Marka
     WHERE s.Arac_Kilometre = 0;
 END
-
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
@@ -2068,9 +2352,9 @@ END
 
 
 SET ANSI_NULLS ON
-SET QUOTED_IDENTIFIER OFF
+SET QUOTED_IDENTIFIER ON
 
-CREATE   PROCEDURE [dbo].[sp_Arac_Satis_UpdateRandevuDurum]
+CREATE   PROCEDURE dbo.sp_Arac_Satis_UpdateRandevuDurum
     @Satis_id INT,
     @Randevulu NVARCHAR(400)
 AS
@@ -2165,17 +2449,17 @@ AS BEGIN SET NOCOUNT ON; UPDATE [dbo].[Arac_Yakit_Tipi] SET [Yakit_turu] = @Yaki
 
 
 SET ANSI_NULLS ON
-SET QUOTED_IDENTIFIER OFF
+SET QUOTED_IDENTIFIER ON
 CREATE   PROCEDURE dbo.sp_Dashboard_Ozet
 AS
 BEGIN
     SET NOCOUNT ON;
     SELECT COUNT(*) AS ToplamIlan FROM dbo.Arac_Satis;
 
-    SELECT ISNULL(m.MarkaAdi, N'Belirtilmemis') AS MarkaAdi, COUNT(*) AS Adet
+    SELECT ISNULL(m.MarkaAdi, N'Belirtilmemi' + NCHAR(351)) AS MarkaAdi, COUNT(*) AS Adet
     FROM dbo.Arac_Satis s
     LEFT JOIN dbo.Arac_Marka m ON s.Arac_Marka = m.Marka_id
-    GROUP BY ISNULL(m.MarkaAdi, N'Belirtilmemis')
+    GROUP BY ISNULL(m.MarkaAdi, N'Belirtilmemi' + NCHAR(351))
     ORDER BY Adet DESC;
 
     SELECT COUNT(*) AS BekleyenTakas
@@ -2188,24 +2472,35 @@ BEGIN
     WHERE h.Agir_Hasar_Kaydi = N'Evet';
 END
 
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
+CREATE   PROCEDURE dbo.sp_Kolon_VarMi
+    @TabloAdi NVARCHAR(128),
+    @KolonAdi NVARCHAR(128)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT CASE WHEN COL_LENGTH(N'dbo.' + QUOTENAME(@TabloAdi), @KolonAdi) IS NOT NULL THEN 1 ELSE 0 END AS VarMi;
+END
 
 SET ANSI_NULLS ON
-SET QUOTED_IDENTIFIER OFF
-
+SET QUOTED_IDENTIFIER ON
 CREATE   PROCEDURE dbo.sp_Lookup_Select
     @TabloAdi sysname
 AS
 BEGIN
     SET NOCOUNT ON;
-    IF @TabloAdi NOT IN (N'Arac_Marka', N'Arac_Kasa_Tipi', N'Arac_Vites_Turu', N'Arac_Yakit_Turu', N'Arac_Model')
+    IF @TabloAdi NOT IN (
+        N'Arac_Marka', N'Arac_Vites', N'Arac_Yakit_Tipi', N'Arac_Karoseri',
+        N'Arac_Hasar', N'Subeler', N'Arac_Mensei', N'Arac_Takas',
+        N'Arac_Kimden', N'Arac_Renk', N'Arac_Cekis_Tipi', N'Arac_Durum')
     BEGIN
         RAISERROR('Gecersiz tablo.', 16, 1);
         RETURN;
-    END
+    END;
     DECLARE @sql nvarchar(max) = N'SELECT * FROM dbo.' + QUOTENAME(@TabloAdi);
     EXEC sp_executesql @sql;
 END
-
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
@@ -2215,30 +2510,22 @@ AS BEGIN SET NOCOUNT ON; DELETE FROM [dbo].[Musteri] WHERE [Musteri_id] = @Muste
 
 
 SET ANSI_NULLS ON
-SET QUOTED_IDENTIFIER OFF
-
-CREATE   PROCEDURE [dbo].[sp_Musteri_GetOrCreate]
-    @Musteri_Ad_Soyad NVARCHAR(100),
-    @Musteri_Telefon NVARCHAR(20) = NULL
+SET QUOTED_IDENTIFIER ON
+CREATE   PROCEDURE dbo.sp_Musteri_GetOrCreate
+    @Musteri_Ad_Soyad NVARCHAR(200),
+    @Musteri_Telefon NVARCHAR(40) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
-
-    DECLARE @Musteri_id INT;
-    SELECT TOP 1 @Musteri_id = Musteri_id
-    FROM dbo.Musteri
-    WHERE Musteri_Ad_Soyad = @Musteri_Ad_Soyad AND (Musteri_Telefon = @Musteri_Telefon OR (@Musteri_Telefon IS NULL AND Musteri_Telefon IS NULL));
-
-    IF @Musteri_id IS NULL
+    DECLARE @id INT;
+    SELECT TOP 1 @id = Musteri_id FROM dbo.Musteri WHERE Musteri_Ad_Soyad = @Musteri_Ad_Soyad AND (@Musteri_Telefon IS NULL OR Musteri_Telefon=@Musteri_Telefon) ORDER BY Musteri_id DESC;
+    IF @id IS NULL
     BEGIN
-        INSERT INTO dbo.Musteri (Musteri_Ad_Soyad, Musteri_Telefon)
-        VALUES (@Musteri_Ad_Soyad, @Musteri_Telefon);
-        SET @Musteri_id = CAST(SCOPE_IDENTITY() AS INT);
+        INSERT INTO dbo.Musteri (Musteri_Ad_Soyad, Musteri_Telefon) VALUES (@Musteri_Ad_Soyad, @Musteri_Telefon);
+        SET @id = CAST(SCOPE_IDENTITY() AS INT);
     END
-
-    SELECT @Musteri_id AS Musteri_id;
+    SELECT @id AS Musteri_id;
 END
-
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
@@ -2254,6 +2541,22 @@ SET QUOTED_IDENTIFIER ON
 CREATE   PROCEDURE [dbo].[sp_Musteri_Select]
 AS BEGIN SET NOCOUNT ON; SELECT [Musteri_id], [Musteri_Ad_Soyad], [Musteri_Telefon] FROM [dbo].[Musteri] ORDER BY [Musteri_Ad_Soyad]; END
 
+
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
+CREATE   PROCEDURE dbo.sp_Musteri_Tablosu_Bul
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF OBJECT_ID(N'dbo.Musteri', N'U') IS NOT NULL
+        SELECT N'Musteri' AS TabloAdi;
+    ELSE IF OBJECT_ID(N'dbo.Musteriler', N'U') IS NOT NULL
+        SELECT N'Musteriler' AS TabloAdi;
+    ELSE IF OBJECT_ID(N'dbo.musteri', N'U') IS NOT NULL
+        SELECT N'musteri' AS TabloAdi;
+    ELSE
+        SELECT NULL AS TabloAdi;
+END
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
@@ -2877,9 +3180,8 @@ END;
 
 
 SET ANSI_NULLS ON
-SET QUOTED_IDENTIFIER OFF
--- also make sp_Takas_Insert return NewId for consistency
-CREATE   PROCEDURE [dbo].[sp_Takas_Insert]
+SET QUOTED_IDENTIFIER ON
+CREATE   PROCEDURE dbo.sp_Takas_Insert
     @Takas_Istenen_Arac_ID INT,
     @Musteri_id INT = NULL,
     @Musteri_Ad_Soyad NVARCHAR(120),
@@ -2894,6 +3196,8 @@ CREATE   PROCEDURE [dbo].[sp_Takas_Insert]
 AS
 BEGIN
     SET NOCOUNT ON;
+    IF @Teklif_Durumu = N'Onayland' + NCHAR(253)
+        SET @Teklif_Durumu = N'Onaylandi';
     IF @Teklif_Turu = N'Kafa Kafaya'
         SET @Uste_Verilen_Fiyat = 0;
 
@@ -2907,7 +3211,6 @@ BEGIN
          @Teklif_Turu, @Uste_Verilen_Fiyat, @Teklif_Durumu, @Aciklama);
     SELECT CAST(SCOPE_IDENTITY() AS INT) AS NewId;
 END
-
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
@@ -3054,6 +3357,11 @@ END;
 
 
 SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
+CREATE   PROCEDURE dbo.sp_Takas_SelectLastId
+AS BEGIN SET NOCOUNT ON; SELECT TOP 1 Takas_ID FROM dbo.Takas_Teklifleri ORDER BY Takas_ID DESC; END
+
+SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER OFF
 
 CREATE   PROCEDURE [dbo].[sp_Takas_Teklifleri_Delete]
@@ -3143,7 +3451,6 @@ END
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-
 CREATE   PROCEDURE dbo.sp_Takas_Update
     @Takas_ID INT,
     @Teklif_Turu NVARCHAR(20),
@@ -3153,6 +3460,8 @@ CREATE   PROCEDURE dbo.sp_Takas_Update
 AS
 BEGIN
     SET NOCOUNT ON;
+    IF @Teklif_Durumu = N'Onayland' + NCHAR(253)
+        SET @Teklif_Durumu = N'Onaylandi';
 
     IF @Teklif_Durumu = N'Reddedildi'
     BEGIN
@@ -3170,10 +3479,9 @@ BEGIN
         Aciklama = @Aciklama
     WHERE Takas_ID = @Takas_ID;
 
-    IF @Teklif_Durumu = N'Onaylandı'
+    IF @Teklif_Durumu = N'Onaylandi'
     BEGIN
         EXEC dbo.sp_Takas_OnaylaVeAktar @Takas_ID = @Takas_ID;
     END;
-END;
-
+END
 
