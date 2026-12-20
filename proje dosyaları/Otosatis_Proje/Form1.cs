@@ -27,12 +27,13 @@ namespace Otosatis_Proje
 
         private Panel ilanGuncellePanel;
         private DataGridView dgvGuncelleIlanlar;
-        private ComboBox cmbGuncelleMarka, cmbGuncelleVites, cmbGuncelleYakit, cmbGuncelleKaroseri, cmbGuncelleHasar, cmbGuncelleSube;
+        private ComboBox cmbGuncelleMarka, cmbGuncelleVites, cmbGuncelleYakit, cmbGuncelleKaroseri, cmbGuncelleSube;
         private ComboBox cmbGuncelleMensei, cmbGuncelleTakas, cmbGuncelleKimden, cmbGuncelleRenk, cmbGuncelleCekis, cmbGuncelleDurum;
         private TextBox txtGuncelleModel, txtGuncelleKm, txtGuncelleYil, txtGuncelleFiyat, txtGuncelleBeygir, txtGuncelleMotorCc, txtGuncelleRandevulu, txtGuncellePlaka;
         private Label lblSeciliSatisId;
         private Button btnGuncelleKaydet, btnGuncelleGeri;
         private int? _seciliSatisId = null;
+        private int? _seciliGuncelleHasarKaydi = null;
 
         private Panel randevuPanel;
         private DataGridView dgvRandevuluAraclar, dgvRandevusuzAraclar;
@@ -1192,12 +1193,11 @@ lblAgir, cmbHasarAgirKaydi, btnEksperKaydet, btnHasarSorgula
             cmbGuncelleVites = SecimEkle(ilanGuncellePanel, "Vites:", solLblX, solCtlX, startY + stepY * 2, 95, 165, 21);
             cmbGuncelleYakit = SecimEkle(ilanGuncellePanel, "Yakıt:", solLblX, solCtlX, startY + stepY * 3, 95, 165, 21);
             cmbGuncelleKaroseri = SecimEkle(ilanGuncellePanel, "Karoseri:", solLblX, solCtlX, startY + stepY * 4, 95, 165, 21);
-            cmbGuncelleHasar = SecimEkle(ilanGuncellePanel, "Hasar:", solLblX, solCtlX, startY + stepY * 5, 95, 165, 21);
-            cmbGuncelleSube = SecimEkle(ilanGuncellePanel, "Şube:", solLblX, solCtlX, startY + stepY * 6, 95, 165, 21);
-            cmbGuncelleMensei = SecimEkle(ilanGuncellePanel, "Menşei:", solLblX, solCtlX, startY + stepY * 7, 95, 165, 21);
-            txtGuncelleKm = MetinEkle(ilanGuncellePanel, "KM:", solLblX, solCtlX, startY + stepY * 8, "0", 95, 165, 21);
-            txtGuncelleRandevulu = MetinEkle(ilanGuncellePanel, "Randevu:", solLblX, solCtlX, startY + stepY * 9, "Randevu Yok", 95, 165, 21);
-            txtGuncellePlaka = MetinEkle(ilanGuncellePanel, "Plaka:", solLblX, solCtlX, startY + stepY * 10, "", 95, 165, 21);
+            cmbGuncelleSube = SecimEkle(ilanGuncellePanel, "Şube:", solLblX, solCtlX, startY + stepY * 5, 95, 165, 21);
+            cmbGuncelleMensei = SecimEkle(ilanGuncellePanel, "Menşei:", solLblX, solCtlX, startY + stepY * 6, 95, 165, 21);
+            txtGuncelleKm = MetinEkle(ilanGuncellePanel, "KM:", solLblX, solCtlX, startY + stepY * 7, "0", 95, 165, 21);
+            txtGuncelleRandevulu = MetinEkle(ilanGuncellePanel, "Randevu:", solLblX, solCtlX, startY + stepY * 8, "Randevu Yok", 95, 165, 21);
+            txtGuncellePlaka = MetinEkle(ilanGuncellePanel, "Plaka:", solLblX, solCtlX, startY + stepY * 9, "", 95, 165, 21);
 
             txtGuncelleYil = MetinEkle(ilanGuncellePanel, "Yıl:", sagLblX, sagCtlX, startY + stepY * 0, "2020", 95, 165, 21);
             cmbGuncelleTakas = SecimEkle(ilanGuncellePanel, "Takas:", sagLblX, sagCtlX, startY + stepY * 1, 95, 165, 21);
@@ -1351,7 +1351,7 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
                     ComboBoxBagla(baglanti, v, "Arac_Vites", "Vites_id");
                     ComboBoxBagla(baglanti, y, "Arac_Yakit_Tipi", "Yakit_id");
                     ComboBoxBagla(baglanti, k, "Arac_Karoseri", "Karoseri_id");
-                    ComboBoxBagla(baglanti, h, "Arac_Hasar", "Hasar_id");
+                    if (h != null) ComboBoxBagla(baglanti, h, "Arac_Hasar", "Hasar_id");
                     ComboBoxBagla(baglanti, s, "Subeler", "Sube_id");
                     ComboBoxBagla(baglanti, mn, "Arac_Mensei", "mensei_id");
                     ComboBoxBagla(baglanti, tk, "Arac_Takas", "Takas_id");
@@ -1893,7 +1893,7 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
                         cmbGuncelleVites.SelectedValue = Convert.ToInt32(dr["Arac_Vites"]);
                         cmbGuncelleYakit.SelectedValue = Convert.ToInt32(dr["Arac_Yakit"]);
                         cmbGuncelleKaroseri.SelectedValue = Convert.ToInt32(dr["Arac_Karoseri"]);
-                        cmbGuncelleHasar.SelectedValue = Convert.ToInt32(dr["Hasar_Kaydi"]);
+                        _seciliGuncelleHasarKaydi = dr["Hasar_Kaydi"] == DBNull.Value ? (int?)null : Convert.ToInt32(dr["Hasar_Kaydi"]);
                         cmbGuncelleSube.SelectedValue = Convert.ToInt32(dr["Arac_konumu"]);
                         cmbGuncelleMensei.SelectedValue = Convert.ToInt32(dr["Arac_Mensei"]);
                         txtGuncelleKm.Text = dr["Arac_Kilometre"].ToString();
@@ -1997,10 +1997,13 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
             { MessageBox.Show("Model ve Randevu alanlari bos birakilamaz."); return; }
 
             if (cmbGuncelleMarka.SelectedValue == null || cmbGuncelleVites.SelectedValue == null || cmbGuncelleYakit.SelectedValue == null ||
-            cmbGuncelleKaroseri.SelectedValue == null || cmbGuncelleHasar.SelectedValue == null || cmbGuncelleSube.SelectedValue == null ||
+            cmbGuncelleKaroseri.SelectedValue == null || cmbGuncelleSube.SelectedValue == null ||
             cmbGuncelleMensei.SelectedValue == null || cmbGuncelleTakas.SelectedValue == null || cmbGuncelleKimden.SelectedValue == null ||
             cmbGuncelleRenk.SelectedValue == null || cmbGuncelleCekis.SelectedValue == null || cmbGuncelleDurum.SelectedValue == null)
             { MessageBox.Show("Tum secim kutularindan deger secildiginden emin ol."); return; }
+
+            if (!_seciliGuncelleHasarKaydi.HasValue)
+            { MessageBox.Show("Seçili ilanın hasar kaydı bulunamadı. Lütfen ilanı listeden tekrar seç."); return; }
 
             if (!int.TryParse(txtGuncelleKm.Text.Trim(), out int km) ||
             !int.TryParse(txtGuncelleYil.Text.Trim(), out int yil) ||
@@ -2082,7 +2085,7 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
                     komut.Parameters.Add("@Arac_Vites", SqlDbType.Int).Value = Convert.ToInt32(cmbGuncelleVites.SelectedValue);
                     komut.Parameters.Add("@Arac_Yakit", SqlDbType.Int).Value = Convert.ToInt32(cmbGuncelleYakit.SelectedValue);
                     komut.Parameters.Add("@Arac_Karoseri", SqlDbType.Int).Value = Convert.ToInt32(cmbGuncelleKaroseri.SelectedValue);
-                    komut.Parameters.Add("@Hasar_Kaydi", SqlDbType.Int).Value = Convert.ToInt32(cmbGuncelleHasar.SelectedValue);
+                    komut.Parameters.Add("@Hasar_Kaydi", SqlDbType.Int).Value = _seciliGuncelleHasarKaydi.Value;
                     komut.Parameters.Add("@Arac_konumu", SqlDbType.Int).Value = Convert.ToInt32(cmbGuncelleSube.SelectedValue);
                     komut.Parameters.Add("@Arac_Mensei", SqlDbType.Int).Value = Convert.ToInt32(cmbGuncelleMensei.SelectedValue);
                     komut.Parameters.Add("@Arac_Kilometre", SqlDbType.Int).Value = km;
@@ -2326,9 +2329,10 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
         private void update_Click(object sender, EventArgs e)
         {
             _seciliSatisId = null;
+            _seciliGuncelleHasarKaydi = null;
             lblSeciliSatisId.Text = "Seçili İlan: Yok (Listeden bir ilana tıkla)";
             SecenekleriYukle(
-            cmbGuncelleMarka, cmbGuncelleVites, cmbGuncelleYakit, cmbGuncelleKaroseri, cmbGuncelleHasar, cmbGuncelleSube,
+            cmbGuncelleMarka, cmbGuncelleVites, cmbGuncelleYakit, cmbGuncelleKaroseri, null, cmbGuncelleSube,
             cmbGuncelleMensei, cmbGuncelleTakas, cmbGuncelleKimden, cmbGuncelleRenk, cmbGuncelleCekis, cmbGuncelleDurum);
             GuncelleListesiniYukle();
             PanelAc(ilanGuncellePanel);
