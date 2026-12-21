@@ -1,14 +1,11 @@
-﻿-- Oto_Satis - guncel script (triggerlar dahil)
--- Yeniden olusturma: 2026-12-18 18:32:01
-USE [master];
+﻿-- Oto_Satis export (regenerated)
+-- Generated: 2026-12-21T15:42:14
 GO
-IF DB_ID(N'Oto_Satis') IS NULL CREATE DATABASE [Oto_Satis];
-GO
-USE [Oto_Satis];
-GO
-
+/****** Object:  Table [dbo].[Arac_Cekis_Tipi]    Script Date: 21.12.2026 15:42:33 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE TABLE [dbo].[Arac_Cekis_Tipi](
 	[cekis_id] [int] IDENTITY(1,1) NOT NULL,
 	[Arac_cekis] [nvarchar](50) COLLATE Turkish_CI_AS NOT NULL,
@@ -18,9 +15,12 @@ CREATE TABLE [dbo].[Arac_Cekis_Tipi](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
-
+GO
+/****** Object:  Table [dbo].[Arac_Durum]    Script Date: 21.12.2026 15:42:51 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE TABLE [dbo].[Arac_Durum](
 	[Durum_id] [int] IDENTITY(1,1) NOT NULL,
 	[Arac_Durum] [nvarchar](50) COLLATE Turkish_CI_AS NOT NULL,
@@ -30,9 +30,12 @@ CREATE TABLE [dbo].[Arac_Durum](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
-
+GO
+/****** Object:  Table [dbo].[Arac_Hasar]    Script Date: 21.12.2026 15:42:52 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE TABLE [dbo].[Arac_Hasar](
 	[Hasar_id] [int] IDENTITY(1,1) NOT NULL,
 	[Satis_id] [int] NULL,
@@ -48,15 +51,26 @@ CREATE TABLE [dbo].[Arac_Hasar](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
+GO
 ALTER TABLE [dbo].[Arac_Hasar] ADD  CONSTRAINT [DF_Arac_Hasar_Aciklama]  DEFAULT (N'Hatasız boyasız') FOR [Hasar_Aciklamasi]
+GO
 ALTER TABLE [dbo].[Arac_Hasar] ADD  CONSTRAINT [DF_Arac_Hasar_Tramer]  DEFAULT ((0)) FOR [Tramer_Tutari]
+GO
 ALTER TABLE [dbo].[Arac_Hasar] ADD  CONSTRAINT [DF_Arac_Hasar_Tarih]  DEFAULT (getdate()) FOR [Kayit_Tarihi]
+GO
 ALTER TABLE [dbo].[Arac_Hasar]  WITH CHECK ADD  CONSTRAINT [CK_Arac_Hasar_AgirHasar] CHECK  (([Agir_Hasar_Kaydi]=N'Hayır' OR [Agir_Hasar_Kaydi]=N'Evet'))
+GO
 ALTER TABLE [dbo].[Arac_Hasar] CHECK CONSTRAINT [CK_Arac_Hasar_AgirHasar]
+GO
 ALTER TABLE [dbo].[Arac_Hasar]  WITH CHECK ADD  CONSTRAINT [CK_Arac_Hasar_Tramer] CHECK  (([Tramer_Tutari]>=(0)))
+GO
 ALTER TABLE [dbo].[Arac_Hasar] CHECK CONSTRAINT [CK_Arac_Hasar_Tramer]
+GO
+/****** Object:  Trigger [dbo].[trg_Arac_Hasar_Senkronize]    Script Date: 21.12.2026 15:42:52 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE TRIGGER [dbo].[trg_Arac_Hasar_Senkronize]
 ON [dbo].[Arac_Hasar]
@@ -73,10 +87,14 @@ BEGIN
       AND s.Hasar_Kaydi <> i.Hasar_id;
 END;
 
+GO
 ALTER TABLE [dbo].[Arac_Hasar] ENABLE TRIGGER [trg_Arac_Hasar_Senkronize]
-
+GO
+/****** Object:  Table [dbo].[Arac_Karoseri]    Script Date: 21.12.2026 15:42:53 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE TABLE [dbo].[Arac_Karoseri](
 	[Karoseri_id] [int] IDENTITY(1,1) NOT NULL,
 	[Karoseri_tip] [nvarchar](40) COLLATE Turkish_CI_AS NOT NULL,
@@ -86,9 +104,12 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
-
+GO
+/****** Object:  Table [dbo].[Arac_Kimden]    Script Date: 21.12.2026 15:42:53 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE TABLE [dbo].[Arac_Kimden](
 	[Kimden_id] [int] IDENTITY(1,1) NOT NULL,
 	[Kimden] [nvarchar](30) COLLATE Turkish_CI_AS NOT NULL,
@@ -98,9 +119,12 @@ CREATE TABLE [dbo].[Arac_Kimden](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
-
+GO
+/****** Object:  Table [dbo].[Arac_Marka]    Script Date: 21.12.2026 15:42:53 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE TABLE [dbo].[Arac_Marka](
 	[Marka_id] [int] IDENTITY(1,1) NOT NULL,
 	[MarkaAdi] [nvarchar](50) COLLATE Turkish_CI_AS NOT NULL,
@@ -110,9 +134,12 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
-
+GO
+/****** Object:  Table [dbo].[Arac_Mensei]    Script Date: 21.12.2026 15:42:54 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE TABLE [dbo].[Arac_Mensei](
 	[mensei_id] [int] IDENTITY(1,1) NOT NULL,
 	[mensei] [nvarchar](50) COLLATE Turkish_CI_AS NOT NULL,
@@ -122,9 +149,12 @@ CREATE TABLE [dbo].[Arac_Mensei](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
-
+GO
+/****** Object:  Table [dbo].[Arac_Plaka]    Script Date: 21.12.2026 15:42:54 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE TABLE [dbo].[Arac_Plaka](
 	[Plaka_id] [int] IDENTITY(1,1) NOT NULL,
 	[Satis_id] [int] NOT NULL,
@@ -140,22 +170,31 @@ CREATE TABLE [dbo].[Arac_Plaka](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
+GO
 SET ANSI_PADDING ON
 
+GO
+/****** Object:  Index [UX_Arac_Plaka_PlakaNo_NotNull]    Script Date: 21.12.2026 15:42:54 ******/
 CREATE UNIQUE NONCLUSTERED INDEX [UX_Arac_Plaka_PlakaNo_NotNull] ON [dbo].[Arac_Plaka]
 (
 	[Plaka_No] ASC
 )
 WHERE ([Plaka_No] IS NOT NULL)
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
 ALTER TABLE [dbo].[Arac_Plaka] ADD  CONSTRAINT [DF_Arac_Plaka_KayitTarihi]  DEFAULT (getdate()) FOR [Kayit_Tarihi]
+GO
 ALTER TABLE [dbo].[Arac_Plaka]  WITH CHECK ADD  CONSTRAINT [FK_Arac_Plaka_Arac_Satis] FOREIGN KEY([Satis_id])
 REFERENCES [dbo].[Arac_Satis] ([Satis_id])
 ON DELETE CASCADE
+GO
 ALTER TABLE [dbo].[Arac_Plaka] CHECK CONSTRAINT [FK_Arac_Plaka_Arac_Satis]
-
+GO
+/****** Object:  Table [dbo].[Arac_Randevu]    Script Date: 21.12.2026 15:42:54 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE TABLE [dbo].[Arac_Randevu](
 	[Arac_Randevu_id] [int] IDENTITY(1,1) NOT NULL,
 	[Satis_id] [int] NOT NULL,
@@ -178,24 +217,37 @@ UNIQUE NONCLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
+GO
+/****** Object:  Index [IX_Arac_Randevu_Satis_id]    Script Date: 21.12.2026 15:42:54 ******/
 CREATE NONCLUSTERED INDEX [IX_Arac_Randevu_Satis_id] ON [dbo].[Arac_Randevu]
 (
 	[Satis_id] ASC
 )
 INCLUDE([Musteri_Ad_Soyad],[Iletisim_No]) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
 ALTER TABLE [dbo].[Arac_Randevu] ADD  DEFAULT (getdate()) FOR [Randevu_Tarihi]
+GO
 ALTER TABLE [dbo].[Arac_Randevu]  WITH CHECK ADD  CONSTRAINT [FK_AracRandevu_AracSatis] FOREIGN KEY([Satis_id])
 REFERENCES [dbo].[Arac_Satis] ([Satis_id])
+GO
 ALTER TABLE [dbo].[Arac_Randevu] CHECK CONSTRAINT [FK_AracRandevu_AracSatis]
+GO
 ALTER TABLE [dbo].[Arac_Randevu]  WITH CHECK ADD  CONSTRAINT [FK_AracRandevu_Musteri] FOREIGN KEY([Musteri_id])
 REFERENCES [dbo].[Musteri] ([Musteri_id])
+GO
 ALTER TABLE [dbo].[Arac_Randevu] CHECK CONSTRAINT [FK_AracRandevu_Musteri]
+GO
 ALTER TABLE [dbo].[Arac_Randevu]  WITH CHECK ADD  CONSTRAINT [FK_AracRandevu_Randevu] FOREIGN KEY([Randevu_id])
 REFERENCES [dbo].[Randevular] ([Randevu_id])
 ON DELETE CASCADE
+GO
 ALTER TABLE [dbo].[Arac_Randevu] CHECK CONSTRAINT [FK_AracRandevu_Randevu]
+GO
+/****** Object:  Trigger [dbo].[trg_Arac_Randevu_Delete]    Script Date: 21.12.2026 15:42:54 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   TRIGGER [dbo].[trg_Arac_Randevu_Delete]
 ON [dbo].[Arac_Randevu]
@@ -215,9 +267,14 @@ BEGIN
     );
 END
 
+GO
 ALTER TABLE [dbo].[Arac_Randevu] ENABLE TRIGGER [trg_Arac_Randevu_Delete]
+GO
+/****** Object:  Trigger [dbo].[trg_Arac_Randevu_Insert]    Script Date: 21.12.2026 15:42:54 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   TRIGGER [dbo].[trg_Arac_Randevu_Insert]
 ON [dbo].[Arac_Randevu]
@@ -236,10 +293,14 @@ BEGIN
     INNER JOIN inserted AS i ON s.[Satis_id] = i.[Satis_id];
 END
 
+GO
 ALTER TABLE [dbo].[Arac_Randevu] ENABLE TRIGGER [trg_Arac_Randevu_Insert]
-
+GO
+/****** Object:  Table [dbo].[Arac_Renk]    Script Date: 21.12.2026 15:42:54 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE TABLE [dbo].[Arac_Renk](
 	[Renk_id] [int] IDENTITY(1,1) NOT NULL,
 	[Arac_Renk] [nvarchar](50) COLLATE Turkish_CI_AS NOT NULL,
@@ -249,9 +310,12 @@ CREATE TABLE [dbo].[Arac_Renk](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
-
+GO
+/****** Object:  Table [dbo].[Arac_Satis]    Script Date: 21.12.2026 15:42:55 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE TABLE [dbo].[Arac_Satis](
 	[Satis_id] [int] IDENTITY(1,1) NOT NULL,
 	[Arac_Marka] [int] NOT NULL,
@@ -279,81 +343,131 @@ CREATE TABLE [dbo].[Arac_Satis](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
+GO
+/****** Object:  Index [IX_Arac_Satis_Fiyat]    Script Date: 21.12.2026 15:42:55 ******/
 CREATE NONCLUSTERED INDEX [IX_Arac_Satis_Fiyat] ON [dbo].[Arac_Satis]
 (
 	[Arac_Fiyat] DESC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+/****** Object:  Index [IX_Arac_Satis_Marka]    Script Date: 21.12.2026 15:42:55 ******/
 CREATE NONCLUSTERED INDEX [IX_Arac_Satis_Marka] ON [dbo].[Arac_Satis]
 (
 	[Arac_Marka] ASC
 )
 INCLUDE([Arac_Model],[Arac_Fiyat],[Arac_Yil],[Arac_Durum]) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+/****** Object:  Index [IX_Arac_Satis_Marka_Fiyat]    Script Date: 21.12.2026 15:42:55 ******/
 CREATE NONCLUSTERED INDEX [IX_Arac_Satis_Marka_Fiyat] ON [dbo].[Arac_Satis]
 (
 	[Arac_Marka] ASC,
 	[Arac_Fiyat] ASC
 )
 INCLUDE([Arac_Model],[Arac_Yil],[Arac_Kilometre],[Arac_Takas]) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+/****** Object:  Index [IX_Arac_Satis_Sube_Durum]    Script Date: 21.12.2026 15:42:55 ******/
 CREATE NONCLUSTERED INDEX [IX_Arac_Satis_Sube_Durum] ON [dbo].[Arac_Satis]
 (
 	[Arac_konumu] ASC,
 	[Arac_Durum] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+/****** Object:  Index [IX_Arac_Satis_Yil_KM]    Script Date: 21.12.2026 15:42:55 ******/
 CREATE NONCLUSTERED INDEX [IX_Arac_Satis_Yil_KM] ON [dbo].[Arac_Satis]
 (
 	[Arac_Yil] ASC,
 	[Arac_Kilometre] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
 ALTER TABLE [dbo].[Arac_Satis] ADD  CONSTRAINT [DF_Arac_Satis_MotorCc_Yeni]  DEFAULT ((0)) FOR [Arac_Motor_Hacim_Cc]
+GO
 ALTER TABLE [dbo].[Arac_Satis] ADD  CONSTRAINT [DF_Arac_Satis_Randevulu]  DEFAULT (N'Randevu Yok') FOR [Randevulu]
+GO
 ALTER TABLE [dbo].[Arac_Satis]  WITH CHECK ADD  CONSTRAINT [FK_Arac_Satis_Arac_Hasar] FOREIGN KEY([Hasar_Kaydi])
 REFERENCES [dbo].[Arac_Hasar] ([Hasar_id])
+GO
 ALTER TABLE [dbo].[Arac_Satis] CHECK CONSTRAINT [FK_Arac_Satis_Arac_Hasar]
+GO
 ALTER TABLE [dbo].[Arac_Satis]  WITH CHECK ADD  CONSTRAINT [FK_Arac_Satis_Cekis] FOREIGN KEY([Arac_Cekis])
 REFERENCES [dbo].[Arac_Cekis_Tipi] ([cekis_id])
+GO
 ALTER TABLE [dbo].[Arac_Satis] CHECK CONSTRAINT [FK_Arac_Satis_Cekis]
+GO
 ALTER TABLE [dbo].[Arac_Satis]  WITH CHECK ADD  CONSTRAINT [FK_Arac_Satis_Durum] FOREIGN KEY([Arac_Durum])
 REFERENCES [dbo].[Arac_Durum] ([Durum_id])
+GO
 ALTER TABLE [dbo].[Arac_Satis] CHECK CONSTRAINT [FK_Arac_Satis_Durum]
+GO
 ALTER TABLE [dbo].[Arac_Satis]  WITH CHECK ADD  CONSTRAINT [FK_Arac_Satis_Karoseri] FOREIGN KEY([Arac_Karoseri])
 REFERENCES [dbo].[Arac_Karoseri] ([Karoseri_id])
+GO
 ALTER TABLE [dbo].[Arac_Satis] CHECK CONSTRAINT [FK_Arac_Satis_Karoseri]
+GO
 ALTER TABLE [dbo].[Arac_Satis]  WITH CHECK ADD  CONSTRAINT [FK_Arac_Satis_Kimden] FOREIGN KEY([Arac_Kimden])
 REFERENCES [dbo].[Arac_Kimden] ([Kimden_id])
+GO
 ALTER TABLE [dbo].[Arac_Satis] CHECK CONSTRAINT [FK_Arac_Satis_Kimden]
+GO
 ALTER TABLE [dbo].[Arac_Satis]  WITH CHECK ADD  CONSTRAINT [FK_Arac_Satis_Marka] FOREIGN KEY([Arac_Marka])
 REFERENCES [dbo].[Arac_Marka] ([Marka_id])
+GO
 ALTER TABLE [dbo].[Arac_Satis] CHECK CONSTRAINT [FK_Arac_Satis_Marka]
+GO
 ALTER TABLE [dbo].[Arac_Satis]  WITH CHECK ADD  CONSTRAINT [FK_Arac_Satis_Mensei] FOREIGN KEY([Arac_Mensei])
 REFERENCES [dbo].[Arac_Mensei] ([mensei_id])
+GO
 ALTER TABLE [dbo].[Arac_Satis] CHECK CONSTRAINT [FK_Arac_Satis_Mensei]
+GO
 ALTER TABLE [dbo].[Arac_Satis]  WITH CHECK ADD  CONSTRAINT [FK_Arac_Satis_Renk] FOREIGN KEY([Arac_Renk])
 REFERENCES [dbo].[Arac_Renk] ([Renk_id])
+GO
 ALTER TABLE [dbo].[Arac_Satis] CHECK CONSTRAINT [FK_Arac_Satis_Renk]
+GO
 ALTER TABLE [dbo].[Arac_Satis]  WITH CHECK ADD  CONSTRAINT [FK_Arac_Satis_Sube] FOREIGN KEY([Arac_konumu])
 REFERENCES [dbo].[Subeler] ([Sube_id])
+GO
 ALTER TABLE [dbo].[Arac_Satis] CHECK CONSTRAINT [FK_Arac_Satis_Sube]
+GO
 ALTER TABLE [dbo].[Arac_Satis]  WITH CHECK ADD  CONSTRAINT [FK_Arac_Satis_Takas] FOREIGN KEY([Arac_Takas])
 REFERENCES [dbo].[Arac_Takas] ([Takas_id])
+GO
 ALTER TABLE [dbo].[Arac_Satis] CHECK CONSTRAINT [FK_Arac_Satis_Takas]
+GO
 ALTER TABLE [dbo].[Arac_Satis]  WITH CHECK ADD  CONSTRAINT [FK_Arac_Satis_Vites] FOREIGN KEY([Arac_Vites])
 REFERENCES [dbo].[Arac_Vites] ([Vites_id])
+GO
 ALTER TABLE [dbo].[Arac_Satis] CHECK CONSTRAINT [FK_Arac_Satis_Vites]
+GO
 ALTER TABLE [dbo].[Arac_Satis]  WITH CHECK ADD  CONSTRAINT [FK_Arac_Satis_Yakit] FOREIGN KEY([Arac_Yakit])
 REFERENCES [dbo].[Arac_Yakit_Tipi] ([Yakit_id])
+GO
 ALTER TABLE [dbo].[Arac_Satis] CHECK CONSTRAINT [FK_Arac_Satis_Yakit]
+GO
 ALTER TABLE [dbo].[Arac_Satis]  WITH CHECK ADD  CONSTRAINT [CK_Arac_Satis_Beygir] CHECK  (([Arac_Beygir]>=(0)))
+GO
 ALTER TABLE [dbo].[Arac_Satis] CHECK CONSTRAINT [CK_Arac_Satis_Beygir]
+GO
 ALTER TABLE [dbo].[Arac_Satis]  WITH CHECK ADD  CONSTRAINT [CK_Arac_Satis_Fiyat] CHECK  (([Arac_Fiyat]>=(0)))
+GO
 ALTER TABLE [dbo].[Arac_Satis] CHECK CONSTRAINT [CK_Arac_Satis_Fiyat]
+GO
 ALTER TABLE [dbo].[Arac_Satis]  WITH CHECK ADD  CONSTRAINT [CK_Arac_Satis_Km] CHECK  (([Arac_Kilometre]>=(0)))
+GO
 ALTER TABLE [dbo].[Arac_Satis] CHECK CONSTRAINT [CK_Arac_Satis_Km]
+GO
 ALTER TABLE [dbo].[Arac_Satis]  WITH CHECK ADD  CONSTRAINT [CK_Arac_Satis_MotorCC] CHECK  (([Arac_Motor_Hacim_Cc]>=(0)))
+GO
 ALTER TABLE [dbo].[Arac_Satis] CHECK CONSTRAINT [CK_Arac_Satis_MotorCC]
+GO
 ALTER TABLE [dbo].[Arac_Satis]  WITH CHECK ADD  CONSTRAINT [CK_Arac_Satis_Yil] CHECK  (([Arac_Yil]>=(1950) AND [Arac_Yil]<=(2027)))
+GO
 ALTER TABLE [dbo].[Arac_Satis] CHECK CONSTRAINT [CK_Arac_Satis_Yil]
+GO
+/****** Object:  Trigger [dbo].[trg_Arac_Satis_Log]    Script Date: 21.12.2026 15:42:55 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER OFF
+GO
 CREATE   TRIGGER [dbo].[trg_Arac_Satis_Log]
 ON [dbo].[Arac_Satis]
 AFTER INSERT, UPDATE, DELETE
@@ -407,10 +521,14 @@ BEGIN
     END
 END;
 
+GO
 ALTER TABLE [dbo].[Arac_Satis] ENABLE TRIGGER [trg_Arac_Satis_Log]
-
+GO
+/****** Object:  Table [dbo].[Arac_Satis_Log]    Script Date: 21.12.2026 15:42:55 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE TABLE [dbo].[Arac_Satis_Log](
 	[Log_Id] [int] IDENTITY(1,1) NOT NULL,
 	[Satis_id] [int] NULL,
@@ -426,14 +544,20 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
+GO
 ALTER TABLE [dbo].[Arac_Satis_Log] ADD  DEFAULT (getdate()) FOR [Islem_Tarihi]
+GO
 ALTER TABLE [dbo].[Arac_Satis_Log]  WITH CHECK ADD  CONSTRAINT [FK_Arac_Satis_Log_Arac_Satis] FOREIGN KEY([Satis_id])
 REFERENCES [dbo].[Arac_Satis] ([Satis_id])
 ON DELETE SET NULL
+GO
 ALTER TABLE [dbo].[Arac_Satis_Log] CHECK CONSTRAINT [FK_Arac_Satis_Log_Arac_Satis]
-
+GO
+/****** Object:  Table [dbo].[Arac_Takas]    Script Date: 21.12.2026 15:42:55 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE TABLE [dbo].[Arac_Takas](
 	[Takas_id] [int] IDENTITY(1,1) NOT NULL,
 	[Takas] [nvarchar](6) COLLATE Turkish_CI_AS NOT NULL,
@@ -443,9 +567,12 @@ CREATE TABLE [dbo].[Arac_Takas](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
-
+GO
+/****** Object:  Table [dbo].[Arac_Vites]    Script Date: 21.12.2026 15:42:55 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE TABLE [dbo].[Arac_Vites](
 	[Vites_id] [int] IDENTITY(1,1) NOT NULL,
 	[Vites_tipi] [nvarchar](40) COLLATE Turkish_CI_AS NOT NULL,
@@ -455,9 +582,12 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
-
+GO
+/****** Object:  Table [dbo].[Arac_Yakit_Tipi]    Script Date: 21.12.2026 15:42:55 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE TABLE [dbo].[Arac_Yakit_Tipi](
 	[Yakit_id] [int] IDENTITY(1,1) NOT NULL,
 	[Yakit_turu] [nvarchar](30) COLLATE Turkish_CI_AS NOT NULL,
@@ -467,9 +597,12 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
-
+GO
+/****** Object:  Table [dbo].[Musteri]    Script Date: 21.12.2026 15:42:55 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE TABLE [dbo].[Musteri](
 	[Musteri_id] [int] IDENTITY(1,1) NOT NULL,
 	[Musteri_Ad_Soyad] [nvarchar](100) COLLATE Turkish_CI_AS NOT NULL,
@@ -480,15 +613,21 @@ CREATE TABLE [dbo].[Musteri](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
+GO
 SET ANSI_PADDING ON
 
+GO
+/****** Object:  Index [IX_Musteri_AdSoyad]    Script Date: 21.12.2026 15:42:55 ******/
 CREATE NONCLUSTERED INDEX [IX_Musteri_AdSoyad] ON [dbo].[Musteri]
 (
 	[Musteri_Ad_Soyad] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
-
+GO
+/****** Object:  Table [dbo].[Randevular]    Script Date: 21.12.2026 15:42:56 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE TABLE [dbo].[Randevular](
 	[Randevu_id] [int] IDENTITY(1,1) NOT NULL,
 	[Musteri_id] [int] NOT NULL,
@@ -503,25 +642,36 @@ CREATE TABLE [dbo].[Randevular](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
+GO
+/****** Object:  Index [IX_Randevular_Musteri_Tarih]    Script Date: 21.12.2026 15:42:56 ******/
 CREATE NONCLUSTERED INDEX [IX_Randevular_Musteri_Tarih] ON [dbo].[Randevular]
 (
 	[Musteri_id] ASC,
 	[Randevu_Tarihi] ASC
 )
 INCLUDE([Satis_id],[Randevu_Durumu]) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+/****** Object:  Index [IX_Randevular_Satis]    Script Date: 21.12.2026 15:42:56 ******/
 CREATE NONCLUSTERED INDEX [IX_Randevular_Satis] ON [dbo].[Randevular]
 (
 	[Satis_id] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
 ALTER TABLE [dbo].[Randevular]  WITH CHECK ADD  CONSTRAINT [FK_Randevular_Arac_Satis] FOREIGN KEY([Satis_id])
 REFERENCES [dbo].[Arac_Satis] ([Satis_id])
+GO
 ALTER TABLE [dbo].[Randevular] CHECK CONSTRAINT [FK_Randevular_Arac_Satis]
+GO
 ALTER TABLE [dbo].[Randevular]  WITH CHECK ADD  CONSTRAINT [FK_Randevular_Musteri] FOREIGN KEY([Musteri_id])
 REFERENCES [dbo].[Musteri] ([Musteri_id])
+GO
 ALTER TABLE [dbo].[Randevular] CHECK CONSTRAINT [FK_Randevular_Musteri]
-
+GO
+/****** Object:  Table [dbo].[Subeler]    Script Date: 21.12.2026 15:42:56 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE TABLE [dbo].[Subeler](
 	[Sube_id] [int] IDENTITY(1,1) NOT NULL,
 	[Sube_adi] [nvarchar](60) COLLATE Turkish_CI_AS NOT NULL,
@@ -532,9 +682,12 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
-
+GO
+/****** Object:  Table [dbo].[Takas_Teklifleri]    Script Date: 21.12.2026 15:42:56 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE TABLE [dbo].[Takas_Teklifleri](
 	[Takas_ID] [int] IDENTITY(1,1) NOT NULL,
 	[Takas_Istenen_Arac_ID] [int] NOT NULL,
@@ -555,39 +708,61 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
+GO
 SET ANSI_PADDING ON
 
+GO
+/****** Object:  Index [IX_Takas_Teklifleri_Arac_Teklif]    Script Date: 21.12.2026 15:42:56 ******/
 CREATE NONCLUSTERED INDEX [IX_Takas_Teklifleri_Arac_Teklif] ON [dbo].[Takas_Teklifleri]
 (
 	[Takas_Istenen_Arac_ID] ASC,
 	[Teklif_Turu] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
 SET ANSI_PADDING ON
 
+GO
+/****** Object:  Index [IX_Takas_Teklifleri_Durum_Arac]    Script Date: 21.12.2026 15:42:56 ******/
 CREATE NONCLUSTERED INDEX [IX_Takas_Teklifleri_Durum_Arac] ON [dbo].[Takas_Teklifleri]
 (
 	[Teklif_Durumu] ASC,
 	[Takas_Istenen_Arac_ID] ASC
 )
 INCLUDE([Teklif_Turu],[Uste_Verilen_Fiyat]) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
 ALTER TABLE [dbo].[Takas_Teklifleri] ADD  DEFAULT ((0)) FOR [Uste_Verilen_Fiyat]
+GO
 ALTER TABLE [dbo].[Takas_Teklifleri] ADD  DEFAULT (N'Beklemede') FOR [Teklif_Durumu]
+GO
 ALTER TABLE [dbo].[Takas_Teklifleri] ADD  DEFAULT (CONVERT([date],getdate())) FOR [Teklif_Tarihi]
+GO
 ALTER TABLE [dbo].[Takas_Teklifleri]  WITH CHECK ADD  CONSTRAINT [FK_Takas_Istenen_Arac] FOREIGN KEY([Takas_Istenen_Arac_ID])
 REFERENCES [dbo].[Arac_Satis] ([Satis_id])
+GO
 ALTER TABLE [dbo].[Takas_Teklifleri] CHECK CONSTRAINT [FK_Takas_Istenen_Arac]
+GO
 ALTER TABLE [dbo].[Takas_Teklifleri]  WITH CHECK ADD  CONSTRAINT [FK_Takas_Musteri] FOREIGN KEY([Musteri_id])
 REFERENCES [dbo].[Musteri] ([Musteri_id])
+GO
 ALTER TABLE [dbo].[Takas_Teklifleri] CHECK CONSTRAINT [FK_Takas_Musteri]
+GO
 ALTER TABLE [dbo].[Takas_Teklifleri]  WITH CHECK ADD CHECK  (([Musteri_Arac_Yil]>=(1990) AND [Musteri_Arac_Yil]<=(2027)))
+GO
 ALTER TABLE [dbo].[Takas_Teklifleri]  WITH CHECK ADD CHECK  (([Musteri_Arac_KM]>=(0)))
+GO
 ALTER TABLE [dbo].[Takas_Teklifleri]  WITH CHECK ADD CHECK  (([Teklif_Turu]=N'Üste Para' OR [Teklif_Turu]=N'Kafa Kafaya'))
+GO
 ALTER TABLE [dbo].[Takas_Teklifleri]  WITH CHECK ADD CHECK  (([Uste_Verilen_Fiyat]>=(0)))
+GO
 ALTER TABLE [dbo].[Takas_Teklifleri]  WITH CHECK ADD  CONSTRAINT [CK_Takas_Fiyat_Tutarliligi] CHECK  (([Teklif_Turu]=N'Kafa Kafaya' AND [Uste_Verilen_Fiyat]=(0) OR [Teklif_Turu]=N'Üste Para' AND [Uste_Verilen_Fiyat]>(0)))
+GO
 ALTER TABLE [dbo].[Takas_Teklifleri] CHECK CONSTRAINT [CK_Takas_Fiyat_Tutarliligi]
-
+GO
+/****** Object:  View [dbo].[VW_Arac_Detay_Katalog]    Script Date: 21.12.2026 15:43:03 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   VIEW [dbo].[VW_Arac_Detay_Katalog]
 AS
@@ -628,9 +803,12 @@ INNER JOIN [dbo].[Arac_Cekis_Tipi] AS ck ON s.[Arac_Cekis] = ck.[cekis_id]
 INNER JOIN [dbo].[Arac_Durum] AS dr ON s.[Arac_Durum] = dr.[Durum_id]
 INNER JOIN [dbo].[Subeler] AS sb ON s.[Arac_konumu] = sb.[Sube_id];
 
-
+GO
+/****** Object:  View [dbo].[vw_Arac_Hareket_Ozet]    Script Date: 21.12.2026 15:43:04 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   VIEW dbo.vw_Arac_Hareket_Ozet
 AS
 -- ALIM / EKLENEN ARACLAR (ilan ekleme = alim kabul)
@@ -794,9 +972,12 @@ OUTER APPLY (
     ORDER BY CASE WHEN x.Satis_id = s.Satis_id THEN 0 ELSE 1 END, x.Hasar_id DESC
 ) h;
 
-
+GO
+/****** Object:  View [dbo].[vw_Arac_Satis_Detay]    Script Date: 21.12.2026 15:43:04 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   VIEW dbo.vw_Arac_Satis_Detay
 AS
 SELECT
@@ -828,9 +1009,12 @@ OUTER APPLY (
         x.Hasar_id DESC
 ) h;
 
-
+GO
+/****** Object:  View [dbo].[VW_En_Cok_Randevu_Alan_Musteriler]    Script Date: 21.12.2026 15:43:04 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   VIEW [dbo].[VW_En_Cok_Randevu_Alan_Musteriler]
 AS
@@ -845,9 +1029,12 @@ LEFT JOIN [dbo].[Randevular] AS r ON m.[Musteri_id] = r.[Musteri_id]
 LEFT JOIN [dbo].[Arac_Satis] AS s ON r.[Satis_id] = s.[Satis_id]
 GROUP BY m.[Musteri_id], m.[Musteri_Ad_Soyad], m.[Musteri_Telefon];
 
-
+GO
+/****** Object:  View [dbo].[VW_En_Pahali_Araclar]    Script Date: 21.12.2026 15:43:04 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   VIEW [dbo].[VW_En_Pahali_Araclar]
 AS
@@ -872,9 +1059,12 @@ INNER JOIN [dbo].[Subeler] AS sb ON s.[Arac_konumu] = sb.[Sube_id]
 INNER JOIN [dbo].[Arac_Durum] AS d ON s.[Arac_Durum] = d.[Durum_id]
 ORDER BY s.[Arac_Fiyat] DESC;
 
-
+GO
+/****** Object:  View [dbo].[VW_Sube_Satis_Ozeti]    Script Date: 21.12.2026 15:43:04 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   VIEW [dbo].[VW_Sube_Satis_Ozeti]
 AS
@@ -889,9 +1079,12 @@ FROM [dbo].[Subeler] AS sb
 LEFT JOIN [dbo].[Arac_Satis] AS s ON sb.[Sube_id] = s.[Arac_konumu]
 GROUP BY sb.[Sube_id], sb.[Sube_adi], sb.[Sube_iletisim];
 
-
+GO
+/****** Object:  View [dbo].[VW_Takas_Teklifleri_Detay]    Script Date: 21.12.2026 15:43:04 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   VIEW dbo.VW_Takas_Teklifleri_Detay
 AS
@@ -918,23 +1111,32 @@ FROM dbo.Takas_Teklifleri t
 INNER JOIN dbo.Arac_Satis a ON t.Takas_Istenen_Arac_ID = a.Satis_id
 LEFT JOIN dbo.Arac_Marka m ON a.Arac_Marka = m.Marka_id;
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Cekis_Tipi_Delete]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Cekis_Tipi_Delete]
     @cekis_id int
 AS BEGIN SET NOCOUNT ON; DELETE FROM [dbo].[Arac_Cekis_Tipi] WHERE [cekis_id] = @cekis_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Cekis_Tipi_Insert]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Cekis_Tipi_Insert]
     @Arac_cekis nvarchar(50)
 AS BEGIN SET NOCOUNT ON; INSERT INTO [dbo].[Arac_Cekis_Tipi] ([Arac_cekis]) VALUES (@Arac_cekis); SELECT SCOPE_IDENTITY() AS NewId; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Cekis_Tipi_Select]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 /* ============================================================================
    6. TUM TABLOLAR ICIN 4'LU CRUD STORED PROCEDURE'LER (15 TABLO x 4 = 60 SP)
@@ -942,44 +1144,62 @@ SET QUOTED_IDENTIFIER ON
 CREATE   PROCEDURE [dbo].[sp_Arac_Cekis_Tipi_Select]
 AS BEGIN SET NOCOUNT ON; SELECT [cekis_id], [Arac_cekis] FROM [dbo].[Arac_Cekis_Tipi] ORDER BY [Arac_cekis]; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Cekis_Tipi_Update]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Cekis_Tipi_Update]
     @cekis_id int, @Arac_cekis nvarchar(50)
 AS BEGIN SET NOCOUNT ON; UPDATE [dbo].[Arac_Cekis_Tipi] SET [Arac_cekis] = @Arac_cekis WHERE [cekis_id] = @cekis_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Durum_Delete]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Durum_Delete]
     @Durum_id int
 AS BEGIN SET NOCOUNT ON; DELETE FROM [dbo].[Arac_Durum] WHERE [Durum_id] = @Durum_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Durum_Insert]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Durum_Insert]
     @Arac_Durum nvarchar(50)
 AS BEGIN SET NOCOUNT ON; INSERT INTO [dbo].[Arac_Durum] ([Arac_Durum]) VALUES (@Arac_Durum); SELECT SCOPE_IDENTITY() AS NewId; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Durum_Select]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Durum_Select]
 AS BEGIN SET NOCOUNT ON; SELECT [Durum_id], [Arac_Durum] FROM [dbo].[Arac_Durum] ORDER BY [Arac_Durum]; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Durum_Update]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Durum_Update]
     @Durum_id int, @Arac_Durum nvarchar(50)
 AS BEGIN SET NOCOUNT ON; UPDATE [dbo].[Arac_Durum] SET [Arac_Durum] = @Arac_Durum WHERE [Durum_id] = @Durum_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Hareket_Select]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Arac_Hareket_Select
 AS
@@ -989,16 +1209,22 @@ BEGIN
     ORDER BY Islem_Tarihi DESC, Satis_id DESC;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Hasar_Delete]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Hasar_Delete]
     @Hasar_id int
 AS BEGIN SET NOCOUNT ON; DELETE FROM [dbo].[Arac_Hasar] WHERE [Hasar_id] = @Hasar_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Hasar_GetBySatisId]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Arac_Hasar_GetBySatisId
     @Satis_id INT
 AS
@@ -1006,9 +1232,12 @@ BEGIN
     SET NOCOUNT ON;
     SELECT TOP 1 Hasar_id FROM dbo.Arac_Hasar WHERE Satis_id=@Satis_id ORDER BY Hasar_id DESC;
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Hasar_Insert]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Hasar_Insert]
     @Satis_id int = NULL,
@@ -1033,9 +1262,12 @@ BEGIN
     SELECT SCOPE_IDENTITY() AS NewId;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Hasar_Select]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Hasar_Select]
 AS
@@ -1054,9 +1286,12 @@ BEGIN
     ORDER BY [Hasar_id] DESC;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Hasar_SelectBySatisId]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER OFF
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Hasar_SelectBySatisId]
     @Satis_id INT
@@ -1069,9 +1304,12 @@ BEGIN
     ORDER BY Hasar_id DESC;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Hasar_SelectDetayListe]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Arac_Hasar_SelectDetayListe
 AS
 BEGIN
@@ -1094,9 +1332,12 @@ BEGIN
     ) h
     ORDER BY s.Satis_id DESC;
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Hasar_SelectListe]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Arac_Hasar_SelectListe
 AS
 BEGIN
@@ -1117,9 +1358,12 @@ BEGIN
     LEFT JOIN dbo.Arac_Hasar h ON h.Satis_id = s.Satis_id
     ORDER BY s.Satis_id DESC;
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Hasar_SelectSorguBySatisId]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Arac_Hasar_SelectSorguBySatisId @Satis_id INT
 AS
 BEGIN
@@ -1135,9 +1379,12 @@ BEGIN
     WHERE s.Satis_id = @Satis_id
     ORDER BY h.Hasar_id DESC;
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Hasar_Update]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Hasar_Update]
     @Hasar_id int,
@@ -1161,9 +1408,12 @@ BEGIN
     WHERE [Hasar_id] = @Hasar_id;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Hasar_UpsertManuel]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Arac_Hasar_UpsertManuel
     @Hasar_id INT = NULL,
     @Satis_id INT,
@@ -1192,9 +1442,12 @@ BEGIN
         SELECT @NewId AS Hasar_id;
     END
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Hasar_UpsertSifirKm]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Arac_Hasar_UpsertSifirKm
     @Satis_id INT,
@@ -1232,121 +1485,172 @@ BEGIN
     SELECT @MevcutId AS Hasar_id;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Karoseri_Delete]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Karoseri_Delete]
     @Karoseri_id int
 AS BEGIN SET NOCOUNT ON; DELETE FROM [dbo].[Arac_Karoseri] WHERE [Karoseri_id] = @Karoseri_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Karoseri_Insert]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Karoseri_Insert]
     @Karoseri_tip nvarchar(40)
 AS BEGIN SET NOCOUNT ON; INSERT INTO [dbo].[Arac_Karoseri] ([Karoseri_tip]) VALUES (@Karoseri_tip); SELECT SCOPE_IDENTITY() AS NewId; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Karoseri_Select]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Karoseri_Select]
 AS BEGIN SET NOCOUNT ON; SELECT [Karoseri_id], [Karoseri_tip] FROM [dbo].[Arac_Karoseri] ORDER BY [Karoseri_tip]; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Karoseri_Update]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Karoseri_Update]
     @Karoseri_id int, @Karoseri_tip nvarchar(40)
 AS BEGIN SET NOCOUNT ON; UPDATE [dbo].[Arac_Karoseri] SET [Karoseri_tip] = @Karoseri_tip WHERE [Karoseri_id] = @Karoseri_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Kimden_Delete]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Kimden_Delete]
     @Kimden_id int
 AS BEGIN SET NOCOUNT ON; DELETE FROM [dbo].[Arac_Kimden] WHERE [Kimden_id] = @Kimden_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Kimden_Insert]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Kimden_Insert]
     @Kimden nvarchar(30)
 AS BEGIN SET NOCOUNT ON; INSERT INTO [dbo].[Arac_Kimden] ([Kimden]) VALUES (@Kimden); SELECT SCOPE_IDENTITY() AS NewId; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Kimden_Select]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Kimden_Select]
 AS BEGIN SET NOCOUNT ON; SELECT [Kimden_id], [Kimden] FROM [dbo].[Arac_Kimden] ORDER BY [Kimden]; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Kimden_Update]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Kimden_Update]
     @Kimden_id int, @Kimden nvarchar(30)
 AS BEGIN SET NOCOUNT ON; UPDATE [dbo].[Arac_Kimden] SET [Kimden] = @Kimden WHERE [Kimden_id] = @Kimden_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Marka_Delete]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Marka_Delete]
     @Marka_id int
 AS BEGIN SET NOCOUNT ON; DELETE FROM [dbo].[Arac_Marka] WHERE [Marka_id] = @Marka_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Marka_Insert]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Marka_Insert]
     @MarkaAdi nvarchar(50)
 AS BEGIN SET NOCOUNT ON; INSERT INTO [dbo].[Arac_Marka] ([MarkaAdi]) VALUES (@MarkaAdi); SELECT SCOPE_IDENTITY() AS NewId; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Marka_Select]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Marka_Select]
 AS BEGIN SET NOCOUNT ON; SELECT [Marka_id], [MarkaAdi] FROM [dbo].[Arac_Marka] ORDER BY [MarkaAdi]; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Marka_Update]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Marka_Update]
     @Marka_id int, @MarkaAdi nvarchar(50)
 AS BEGIN SET NOCOUNT ON; UPDATE [dbo].[Arac_Marka] SET [MarkaAdi] = @MarkaAdi WHERE [Marka_id] = @Marka_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Mensei_Delete]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Mensei_Delete]
     @mensei_id int
 AS BEGIN SET NOCOUNT ON; DELETE FROM [dbo].[Arac_Mensei] WHERE [mensei_id] = @mensei_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Mensei_Insert]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Mensei_Insert]
     @mensei nvarchar(50)
 AS BEGIN SET NOCOUNT ON; INSERT INTO [dbo].[Arac_Mensei] ([mensei]) VALUES (@mensei); SELECT SCOPE_IDENTITY() AS NewId; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Mensei_Select]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Mensei_Select]
 AS BEGIN SET NOCOUNT ON; SELECT [mensei_id], [mensei] FROM [dbo].[Arac_Mensei] ORDER BY [mensei]; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Mensei_Update]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Mensei_Update]
     @mensei_id int, @mensei nvarchar(50)
 AS BEGIN SET NOCOUNT ON; UPDATE [dbo].[Arac_Mensei] SET [mensei] = @mensei WHERE [mensei_id] = @mensei_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Plaka_Delete]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Arac_Plaka_Delete
     @Satis_id INT
@@ -1356,9 +1660,12 @@ BEGIN
     DELETE FROM dbo.Arac_Plaka WHERE Satis_id = @Satis_id;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Plaka_Insert]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Arac_Plaka_Insert
     @Satis_id INT,
@@ -1374,9 +1681,12 @@ BEGIN
         INSERT INTO dbo.Arac_Plaka (Satis_id, Plaka_No) VALUES (@Satis_id, @Plaka_No);
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Plaka_Select]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Arac_Plaka_Select
 AS
 BEGIN
@@ -1386,9 +1696,12 @@ BEGIN
     ORDER BY p.Plaka_id DESC;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Plaka_SelectBySatisId]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Arac_Plaka_SelectBySatisId
     @Satis_id INT
@@ -1400,9 +1713,12 @@ BEGIN
     WHERE Satis_id = @Satis_id;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Plaka_Update]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Arac_Plaka_Update
     @Satis_id INT,
@@ -1422,9 +1738,12 @@ BEGIN
         INSERT INTO dbo.Arac_Plaka (Satis_id, Plaka_No) VALUES (@Satis_id, @Plaka_No);
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Plaka_Upsert]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Arac_Plaka_Upsert
     @Satis_id INT,
@@ -1435,18 +1754,24 @@ BEGIN
     EXEC dbo.sp_Arac_Plaka_Update @Satis_id = @Satis_id, @Plaka_No = @Plaka_No;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Randevu_Count]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Arac_Randevu_Count
 AS
 BEGIN
     SET NOCOUNT ON;
     SELECT COUNT(*) AS Toplam FROM dbo.Arac_Randevu;
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Randevu_Delete]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Randevu_Delete]
     @Arac_Randevu_id INT
@@ -1458,9 +1783,12 @@ BEGIN
     WHERE [Arac_Randevu_id] = @Arac_Randevu_id;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Randevu_DeleteById]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Arac_Randevu_DeleteById
     @Arac_Randevu_id INT
@@ -1470,14 +1798,20 @@ BEGIN
     DELETE FROM dbo.Arac_Randevu WHERE Arac_Randevu_id = @Arac_Randevu_id;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Randevu_DeleteBySatisId]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Arac_Randevu_DeleteBySatisId @Satis_id INT
 AS BEGIN SET NOCOUNT ON; DELETE FROM dbo.Arac_Randevu WHERE Satis_id=@Satis_id; END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Randevu_GetById]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Arac_Randevu_GetById
     @Arac_Randevu_id INT
 AS
@@ -1485,9 +1819,12 @@ BEGIN
     SET NOCOUNT ON;
     SELECT TOP 1 Satis_id FROM dbo.Arac_Randevu WHERE Arac_Randevu_id = @Arac_Randevu_id;
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Randevu_GetSatisIdById]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER OFF
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Randevu_GetSatisIdById]
     @Arac_Randevu_id INT
@@ -1497,9 +1834,12 @@ BEGIN
     SELECT TOP 1 Satis_id FROM dbo.Arac_Randevu WHERE Arac_Randevu_id = @Arac_Randevu_id;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Randevu_Insert]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Randevu_Insert]
     @Satis_id INT,
@@ -1549,9 +1889,12 @@ BEGIN
     SELECT SCOPE_IDENTITY() AS NewId;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Randevu_InsertDetay]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Arac_Randevu_InsertDetay
     @Satis_id INT,
@@ -1574,9 +1917,12 @@ BEGIN
     SELECT CAST(SCOPE_IDENTITY() AS INT) AS NewId;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Randevu_Select]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 /* =========================================================
    Arac_Randevu - CRUD Stored Procedures
@@ -1603,9 +1949,12 @@ BEGIN
     ORDER BY [Randevu_Tarihi] DESC, [Arac_Randevu_id] DESC;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Randevu_SelectAll]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER OFF
+GO
 
 CREATE   PROCEDURE dbo.sp_Arac_Randevu_SelectAll
 AS
@@ -1614,9 +1963,12 @@ BEGIN
     SELECT * FROM dbo.Arac_Randevu ORDER BY Arac_Randevu_id DESC;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Randevu_SelectById]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER OFF
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Randevu_SelectById]
     @Arac_Randevu_id INT
 AS
@@ -1625,9 +1977,12 @@ BEGIN
     SELECT TOP 1 * FROM dbo.Arac_Randevu WHERE Arac_Randevu_id = @Arac_Randevu_id;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Randevu_SelectBySatisId]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Arac_Randevu_SelectBySatisId
     @Satis_id INT
 AS
@@ -1635,9 +1990,12 @@ BEGIN
     SET NOCOUNT ON;
     SELECT TOP 1 * FROM dbo.Arac_Randevu WHERE Satis_id=@Satis_id ORDER BY Arac_Randevu_id DESC;
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Randevu_SelectDetay]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Arac_Randevu_SelectDetay
 AS
 BEGIN
@@ -1664,9 +2022,12 @@ BEGIN
     LEFT JOIN dbo.Arac_Marka mrk ON mrk.Marka_id = s.Arac_Marka
     ORDER BY ar.Arac_Randevu_id DESC;
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Randevu_Update]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Randevu_Update]
     @Arac_Randevu_id INT,
@@ -1702,9 +2063,12 @@ BEGIN
     WHERE [Arac_Randevu_id] = @Arac_Randevu_id;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Randevu_UpdateBySatisId]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Arac_Randevu_UpdateBySatisId
     @Satis_id INT,
     @Musteri_id INT = NULL,
@@ -1729,9 +2093,12 @@ BEGIN
         Arac_Yil = @Arac_Yil
     WHERE Satis_id = @Satis_id;
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Randevu_UpdateDetay]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Arac_Randevu_UpdateDetay
     @Arac_Randevu_id INT,
     @Satis_id INT = NULL,
@@ -1758,9 +2125,12 @@ BEGIN
         Arac_Yil = @Arac_Yil
     WHERE Arac_Randevu_id = @Arac_Randevu_id;
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Randevu_UygunIlanlar]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Arac_Randevu_UygunIlanlar
 AS
 BEGIN
@@ -1780,37 +2150,52 @@ BEGIN
       AND NOT EXISTS (SELECT 1 FROM dbo.Arac_Randevu ar WHERE ar.Satis_id = s.Satis_id)
     ORDER BY s.Satis_id DESC;
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Renk_Delete]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Renk_Delete]
     @Renk_id int
 AS BEGIN SET NOCOUNT ON; DELETE FROM [dbo].[Arac_Renk] WHERE [Renk_id] = @Renk_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Renk_Insert]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Renk_Insert]
     @Arac_Renk nvarchar(50)
 AS BEGIN SET NOCOUNT ON; INSERT INTO [dbo].[Arac_Renk] ([Arac_Renk]) VALUES (@Arac_Renk); SELECT SCOPE_IDENTITY() AS NewId; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Renk_Select]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Renk_Select]
 AS BEGIN SET NOCOUNT ON; SELECT [Renk_id], [Arac_Renk] FROM [dbo].[Arac_Renk] ORDER BY [Arac_Renk]; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Renk_Update]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Renk_Update]
     @Renk_id int, @Arac_Renk nvarchar(50)
 AS BEGIN SET NOCOUNT ON; UPDATE [dbo].[Arac_Renk] SET [Arac_Renk] = @Arac_Renk WHERE [Renk_id] = @Renk_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_Count]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Arac_Satis_Count
 AS
@@ -1819,9 +2204,12 @@ BEGIN
     SELECT COUNT(*) AS Toplam FROM dbo.Arac_Satis;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_Delete]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Satis_Delete]
     @Satis_id int
 AS
@@ -1830,9 +2218,12 @@ BEGIN
     DELETE FROM [dbo].[Arac_Satis] WHERE [Satis_id] = @Satis_id;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_DeleteCascade]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER OFF
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Satis_DeleteCascade]
     @Satis_id INT
@@ -1852,9 +2243,24 @@ BEGIN
     COMMIT;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_Detay_Select]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
+CREATE PROCEDURE dbo.sp_Arac_Satis_Detay_Select
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT * FROM dbo.vw_Arac_Satis_Detay;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_GetKilometreById]    Script Date: 21.12.2026 15:45:05 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Arac_Satis_GetKilometreById
     @Satis_id INT
 AS
@@ -1862,9 +2268,12 @@ BEGIN
     SET NOCOUNT ON;
     SELECT TOP 1 Arac_Kilometre FROM dbo.Arac_Satis WHERE Satis_id = @Satis_id;
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_GetTakasDurumById]    Script Date: 21.12.2026 15:45:05 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER OFF
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Satis_GetTakasDurumById]
     @Satis_id INT
 AS
@@ -1876,9 +2285,12 @@ BEGIN
     WHERE s.Satis_id = @Satis_id;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_Insert]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Arac_Satis_Insert
     @Arac_Marka int,
     @Arac_Model nvarchar(50),
@@ -1916,9 +2328,12 @@ BEGIN
     SELECT @NewId AS Satis_id;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_Log_Delete]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Satis_Log_Delete]
     @Log_Id INT
@@ -1930,9 +2345,12 @@ BEGIN
     WHERE [Log_Id] = @Log_Id;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_Log_Insert]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Satis_Log_Insert]
     @Satis_id INT = NULL,
@@ -1973,9 +2391,12 @@ BEGIN
     SELECT SCOPE_IDENTITY() AS NewId;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_Log_Select]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 
 /* =========================================================
@@ -2000,9 +2421,12 @@ BEGIN
     ORDER BY [Islem_Tarihi] DESC, [Log_Id] DESC;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_Log_Update]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Satis_Log_Update]
     @Log_Id INT,
@@ -2032,9 +2456,12 @@ BEGIN
     WHERE [Log_Id] = @Log_Id;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_MarkaOzet]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Arac_Satis_MarkaOzet
 AS
 BEGIN
@@ -2045,9 +2472,12 @@ BEGIN
     GROUP BY ISNULL(m.MarkaAdi, N'Belirtilmemis')
     ORDER BY Adet DESC, MarkaAdi ASC;
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_SatildiYap]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Arac_Satis_SatildiYap
     @Satis_id INT
 AS
@@ -2110,9 +2540,12 @@ BEGIN
 
     COMMIT;
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_Select]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Satis_Select]
 AS
@@ -2123,9 +2556,12 @@ BEGIN
     ORDER BY [Satis_id] DESC;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_SelectById]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER OFF
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Satis_SelectById]
     @Satis_id INT
@@ -2135,9 +2571,12 @@ BEGIN
     SELECT TOP 1 * FROM dbo.Arac_Satis WHERE Satis_id = @Satis_id;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_SelectDetay]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Arac_Satis_SelectDetay
 AS
@@ -2146,9 +2585,12 @@ BEGIN
     SELECT * FROM dbo.vw_Arac_Satis_Detay;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_SelectDetayById]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Arac_Satis_SelectDetayById
     @Satis_id INT
@@ -2158,9 +2600,12 @@ BEGIN
     SELECT TOP 1 * FROM dbo.vw_Arac_Satis_Detay WHERE Satis_id = @Satis_id;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_SelectIlanBasliklari]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER OFF
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Satis_SelectIlanBasliklari]
 AS
@@ -2175,9 +2620,12 @@ BEGIN
     ORDER BY a.Satis_id DESC;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_SelectOzet]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER OFF
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Satis_SelectOzet]
 AS
@@ -2204,9 +2652,12 @@ BEGIN
     WHERE h.Agir_Hasar_Kaydi = N'Evet';
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_SelectRandevusuz]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Arac_Satis_SelectRandevusuz
 AS
@@ -2218,9 +2669,12 @@ BEGIN
     ORDER BY v.Satis_id DESC;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_SelectSifirKm]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Arac_Satis_SelectSifirKm
 AS
 BEGIN
@@ -2230,9 +2684,12 @@ BEGIN
     LEFT JOIN dbo.Arac_Marka m ON m.Marka_id = s.Arac_Marka
     WHERE s.Arac_Kilometre = 0;
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_TumIlanlar_Select]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Arac_Satis_TumIlanlar_Select
 AS
 BEGIN
@@ -2283,9 +2740,12 @@ BEGIN
     ORDER BY s.Satis_id DESC;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_Update]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Arac_Satis_Update
     @Satis_id INT,
@@ -2337,9 +2797,12 @@ BEGIN
     EXEC dbo.sp_Arac_Plaka_Upsert @Satis_id = @Satis_id, @Plaka_No = @Plaka_No;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_UpdateHasarKaydi]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER OFF
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Satis_UpdateHasarKaydi]
     @Satis_id INT,
@@ -2350,9 +2813,12 @@ BEGIN
     UPDATE dbo.Arac_Satis SET Hasar_Kaydi = @Hasar_Kaydi WHERE Satis_id = @Satis_id;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Satis_UpdateRandevuDurum]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Arac_Satis_UpdateRandevuDurum
     @Satis_id INT,
@@ -2363,93 +2829,132 @@ BEGIN
     UPDATE dbo.Arac_Satis SET Randevulu = @Randevulu WHERE Satis_id = @Satis_id;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Takas_Delete]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Takas_Delete]
     @Takas_id int
 AS BEGIN SET NOCOUNT ON; DELETE FROM [dbo].[Arac_Takas] WHERE [Takas_id] = @Takas_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Takas_Insert]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Takas_Insert]
     @Takas nvarchar(6)
 AS BEGIN SET NOCOUNT ON; INSERT INTO [dbo].[Arac_Takas] ([Takas]) VALUES (@Takas); SELECT SCOPE_IDENTITY() AS NewId; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Takas_Select]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Takas_Select]
 AS BEGIN SET NOCOUNT ON; SELECT [Takas_id], [Takas] FROM [dbo].[Arac_Takas] ORDER BY [Takas]; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Takas_Update]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Takas_Update]
     @Takas_id int, @Takas nvarchar(6)
 AS BEGIN SET NOCOUNT ON; UPDATE [dbo].[Arac_Takas] SET [Takas] = @Takas WHERE [Takas_id] = @Takas_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Vites_Delete]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Vites_Delete]
     @Vites_id int
 AS BEGIN SET NOCOUNT ON; DELETE FROM [dbo].[Arac_Vites] WHERE [Vites_id] = @Vites_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Vites_Insert]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Vites_Insert]
     @Vites_tipi nvarchar(40)
 AS BEGIN SET NOCOUNT ON; INSERT INTO [dbo].[Arac_Vites] ([Vites_tipi]) VALUES (@Vites_tipi); SELECT SCOPE_IDENTITY() AS NewId; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Vites_Select]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Vites_Select]
 AS BEGIN SET NOCOUNT ON; SELECT [Vites_id], [Vites_tipi] FROM [dbo].[Arac_Vites] ORDER BY [Vites_tipi]; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Vites_Update]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Vites_Update]
     @Vites_id int, @Vites_tipi nvarchar(40)
 AS BEGIN SET NOCOUNT ON; UPDATE [dbo].[Arac_Vites] SET [Vites_tipi] = @Vites_tipi WHERE [Vites_id] = @Vites_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Yakit_Tipi_Delete]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Yakit_Tipi_Delete]
     @Yakit_id int
 AS BEGIN SET NOCOUNT ON; DELETE FROM [dbo].[Arac_Yakit_Tipi] WHERE [Yakit_id] = @Yakit_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Yakit_Tipi_Insert]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Yakit_Tipi_Insert]
     @Yakit_turu nvarchar(30)
 AS BEGIN SET NOCOUNT ON; INSERT INTO [dbo].[Arac_Yakit_Tipi] ([Yakit_turu]) VALUES (@Yakit_turu); SELECT SCOPE_IDENTITY() AS NewId; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Yakit_Tipi_Select]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Arac_Yakit_Tipi_Select]
 AS BEGIN SET NOCOUNT ON; SELECT [Yakit_id], [Yakit_turu] FROM [dbo].[Arac_Yakit_Tipi] ORDER BY [Yakit_turu]; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Arac_Yakit_Tipi_Update]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Arac_Yakit_Tipi_Update]
     @Yakit_id int, @Yakit_turu nvarchar(30)
 AS BEGIN SET NOCOUNT ON; UPDATE [dbo].[Arac_Yakit_Tipi] SET [Yakit_turu] = @Yakit_turu WHERE [Yakit_id] = @Yakit_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Dashboard_Ozet]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Dashboard_Ozet
 AS
 BEGIN
@@ -2471,9 +2976,12 @@ BEGIN
     INNER JOIN dbo.Arac_Satis s ON h.Satis_id = s.Satis_id
     WHERE h.Agir_Hasar_Kaydi = N'Evet';
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Kolon_VarMi]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Kolon_VarMi
     @TabloAdi NVARCHAR(128),
     @KolonAdi NVARCHAR(128)
@@ -2482,9 +2990,12 @@ BEGIN
     SET NOCOUNT ON;
     SELECT CASE WHEN COL_LENGTH(N'dbo.' + QUOTENAME(@TabloAdi), @KolonAdi) IS NOT NULL THEN 1 ELSE 0 END AS VarMi;
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Lookup_Select]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Lookup_Select
     @TabloAdi sysname
 AS
@@ -2501,16 +3012,22 @@ BEGIN
     DECLARE @sql nvarchar(max) = N'SELECT * FROM dbo.' + QUOTENAME(@TabloAdi);
     EXEC sp_executesql @sql;
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Musteri_Delete]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Musteri_Delete]
     @Musteri_id int
 AS BEGIN SET NOCOUNT ON; DELETE FROM [dbo].[Musteri] WHERE [Musteri_id] = @Musteri_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Musteri_GetOrCreate]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Musteri_GetOrCreate
     @Musteri_Ad_Soyad NVARCHAR(200),
     @Musteri_Telefon NVARCHAR(40) = NULL
@@ -2526,24 +3043,33 @@ BEGIN
     END
     SELECT @id AS Musteri_id;
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Musteri_Insert]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Musteri_Insert]
     @Musteri_Ad_Soyad nvarchar(100),
     @Musteri_Telefon nvarchar(20) = NULL
 AS BEGIN SET NOCOUNT ON; INSERT INTO [dbo].[Musteri] ([Musteri_Ad_Soyad], [Musteri_Telefon]) VALUES (@Musteri_Ad_Soyad, @Musteri_Telefon); SELECT SCOPE_IDENTITY() AS NewId; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Musteri_Select]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Musteri_Select]
 AS BEGIN SET NOCOUNT ON; SELECT [Musteri_id], [Musteri_Ad_Soyad], [Musteri_Telefon] FROM [dbo].[Musteri] ORDER BY [Musteri_Ad_Soyad]; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Musteri_Tablosu_Bul]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Musteri_Tablosu_Bul
 AS
 BEGIN
@@ -2557,18 +3083,24 @@ BEGIN
     ELSE
         SELECT NULL AS TabloAdi;
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Musteri_Update]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Musteri_Update]
     @Musteri_id int,
     @Musteri_Ad_Soyad nvarchar(100),
     @Musteri_Telefon nvarchar(20) = NULL
 AS BEGIN SET NOCOUNT ON; UPDATE [dbo].[Musteri] SET [Musteri_Ad_Soyad] = @Musteri_Ad_Soyad, [Musteri_Telefon] = @Musteri_Telefon WHERE [Musteri_id] = @Musteri_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Randevular_Delete]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Randevular_Delete]
     @Randevu_id int
 AS
@@ -2577,9 +3109,12 @@ BEGIN
     DELETE FROM [dbo].[Randevular] WHERE [Randevu_id] = @Randevu_id;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Randevular_GetNextId]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER OFF
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Randevular_GetNextId]
 AS
@@ -2593,9 +3128,12 @@ BEGIN
     SELECT TOP 1 Randevu_id FROM Ordered WHERE total_count > 0 AND rn = (@cnt % total_count);
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Randevular_Insert]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Randevular_Insert]
     @Musteri_id int,
     @Satis_id int,
@@ -2619,9 +3157,12 @@ BEGIN
     SELECT SCOPE_IDENTITY() AS NewId;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Randevular_Select]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Randevular_Select]
 AS
@@ -2646,9 +3187,12 @@ BEGIN
     ORDER BY r.[Randevu_Tarihi] DESC, r.[Randevu_id] DESC;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Randevular_Update]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Randevular_Update]
     @Randevu_id int,
     @Musteri_id int,
@@ -2673,9 +3217,12 @@ BEGIN
     WHERE [Randevu_id] = @Randevu_id;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Rapor_EnCokIlaniOlanArac]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Rapor_EnCokIlaniOlanArac
 AS
@@ -2732,9 +3279,12 @@ BEGIN
     ORDER BY s.Satis_id DESC;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Rapor_EnCokSatilanArac]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Rapor_EnCokSatilanArac
 AS
 BEGIN
@@ -2791,9 +3341,12 @@ BEGIN
     ORDER BY s.Satis_id DESC;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Rapor_EnCokTakasIstenenArac]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Rapor_EnCokTakasIstenenArac
 AS
@@ -2850,9 +3403,12 @@ BEGIN
     ORDER BY x.TakasTalepSayisi DESC, s.Satis_id DESC;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Rapor_EnPahaliArac]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Rapor_EnPahaliArac
 AS
@@ -2903,9 +3459,12 @@ BEGIN
     ORDER BY s.Arac_Fiyat DESC, s.Satis_id DESC;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Rapor_EnUcuzArac]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Rapor_EnUcuzArac
 AS
@@ -2956,9 +3515,12 @@ BEGIN
     ORDER BY s.Arac_Fiyat ASC, s.Satis_id DESC;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Rapor_KaroseriModelEnAz]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Rapor_KaroseriModelEnAz
 AS
@@ -2977,9 +3539,12 @@ BEGIN
     ORDER BY COUNT(*) ASC, kr.Karoseri_tip, m.MarkaAdi, s.Arac_Model;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Rapor_KaroseriModelEnCok]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 /* Karoseri tipine gore en cok / en az bulunan modeller */
 CREATE   PROCEDURE dbo.sp_Rapor_KaroseriModelEnCok
@@ -2999,9 +3564,12 @@ BEGIN
     ORDER BY COUNT(*) DESC, kr.Karoseri_tip, m.MarkaAdi, s.Arac_Model;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Rapor_MarkaAzSatan]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Rapor_MarkaAzSatan
 AS
@@ -3019,9 +3587,12 @@ BEGIN
     ORDER BY COUNT(*) ASC, SUM(s.Arac_Fiyat) ASC, m.MarkaAdi;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Rapor_MarkaCokSatan]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 /* Marka bazli cok satan / az satan */
 CREATE   PROCEDURE dbo.sp_Rapor_MarkaCokSatan
@@ -3040,9 +3611,12 @@ BEGIN
     ORDER BY COUNT(*) DESC, SUM(s.Arac_Fiyat) DESC;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Rapor_MarkaEnAzBulunan]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Rapor_MarkaEnAzBulunan
 AS
@@ -3060,9 +3634,12 @@ BEGIN
     ORDER BY COUNT(*) ASC, m.MarkaAdi;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Rapor_MarkaEnCokBulunan]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 /* Marka bazli en cok / en az bulunan */
 CREATE   PROCEDURE dbo.sp_Rapor_MarkaEnCokBulunan
@@ -3081,9 +3658,12 @@ BEGIN
     ORDER BY COUNT(*) DESC, m.MarkaAdi;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Rapor_TramerTutariEnYuksek]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 /* Guncellenen: TOP 10 */
 CREATE   PROCEDURE dbo.sp_Rapor_TramerTutariEnYuksek
@@ -3135,40 +3715,55 @@ BEGIN
     ORDER BY ISNULL(hs.Tramer_Tutari,0) DESC, s.Arac_Fiyat DESC, s.Satis_id DESC;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Subeler_Delete]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Subeler_Delete]
     @Sube_id int
 AS BEGIN SET NOCOUNT ON; DELETE FROM [dbo].[Subeler] WHERE [Sube_id] = @Sube_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Subeler_Insert]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Subeler_Insert]
     @Sube_adi nvarchar(60),
     @Sube_iletisim nvarchar(60)
 AS BEGIN SET NOCOUNT ON; INSERT INTO [dbo].[Subeler] ([Sube_adi], [Sube_iletisim]) VALUES (@Sube_adi, @Sube_iletisim); SELECT SCOPE_IDENTITY() AS NewId; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Subeler_Select]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Subeler_Select]
 AS BEGIN SET NOCOUNT ON; SELECT [Sube_id], [Sube_adi], [Sube_iletisim] FROM [dbo].[Subeler] ORDER BY [Sube_adi]; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Subeler_Update]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE [dbo].[sp_Subeler_Update]
     @Sube_id int,
     @Sube_adi nvarchar(60),
     @Sube_iletisim nvarchar(60)
 AS BEGIN SET NOCOUNT ON; UPDATE [dbo].[Subeler] SET [Sube_adi] = @Sube_adi, [Sube_iletisim] = @Sube_iletisim WHERE [Sube_id] = @Sube_id; END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Takas_Delete]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Takas_Delete
     @Takas_ID INT
@@ -3178,9 +3773,12 @@ BEGIN
     DELETE FROM dbo.Takas_Teklifleri WHERE Takas_ID = @Takas_ID;
 END;
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Takas_Insert]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Takas_Insert
     @Takas_Istenen_Arac_ID INT,
     @Musteri_id INT = NULL,
@@ -3211,9 +3809,12 @@ BEGIN
          @Teklif_Turu, @Uste_Verilen_Fiyat, @Teklif_Durumu, @Aciklama);
     SELECT CAST(SCOPE_IDENTITY() AS INT) AS NewId;
 END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Takas_OnaylaVeAktar]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 -- ============================================================================
 -- 3. TAKAS ONAYLA VE AKTAR PROSEDÜRÜ (HATALARI GİDERİLMİŞ SÜRÜM)
@@ -3344,9 +3945,12 @@ BEGIN
     COMMIT TRAN;
 END;
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Takas_Select]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE   PROCEDURE dbo.sp_Takas_Select
 AS
@@ -3355,14 +3959,20 @@ BEGIN
     SELECT * FROM dbo.VW_Takas_Teklifleri_Detay ORDER BY Takas_ID DESC;
 END;
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Takas_SelectLastId]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Takas_SelectLastId
 AS BEGIN SET NOCOUNT ON; SELECT TOP 1 Takas_ID FROM dbo.Takas_Teklifleri ORDER BY Takas_ID DESC; END
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Takas_Teklifleri_Delete]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER OFF
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Takas_Teklifleri_Delete]
     @Takas_ID INT
@@ -3372,9 +3982,12 @@ BEGIN
     EXEC dbo.sp_Takas_Delete @Takas_ID = @Takas_ID;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Takas_Teklifleri_GetLastId]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER OFF
+GO
 CREATE   PROCEDURE [dbo].[sp_Takas_Teklifleri_GetLastId]
 AS
 BEGIN
@@ -3382,9 +3995,12 @@ BEGIN
     SELECT TOP 1 Takas_ID FROM dbo.Takas_Teklifleri ORDER BY Takas_ID DESC;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Takas_Teklifleri_Insert]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER OFF
+GO
 -- make insert return NewId (override alias)
 CREATE   PROCEDURE [dbo].[sp_Takas_Teklifleri_Insert]
     @Takas_Istenen_Arac_ID INT,
@@ -3415,9 +4031,12 @@ BEGIN
     SELECT CAST(SCOPE_IDENTITY() AS INT) AS NewId;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Takas_Teklifleri_Select]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER OFF
+GO
 
 /* Alias SPs for Takas_Teklifleri table name compliance */
 CREATE   PROCEDURE [dbo].[sp_Takas_Teklifleri_Select]
@@ -3427,9 +4046,12 @@ BEGIN
     EXEC dbo.sp_Takas_Select;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Takas_Teklifleri_Update]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER OFF
+GO
 
 CREATE   PROCEDURE [dbo].[sp_Takas_Teklifleri_Update]
     @Takas_ID INT,
@@ -3448,9 +4070,12 @@ BEGIN
         @Aciklama = @Aciklama;
 END
 
-
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Takas_Update]    Script Date: 21.12.2026 15:45:06 ******/
 SET ANSI_NULLS ON
+GO
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE   PROCEDURE dbo.sp_Takas_Update
     @Takas_ID INT,
     @Teklif_Turu NVARCHAR(20),
@@ -3484,4 +4109,5 @@ BEGIN
         EXEC dbo.sp_Takas_OnaylaVeAktar @Takas_ID = @Takas_ID;
     END;
 END
+GO
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
@@ -15,7 +16,7 @@ namespace Otosatis_Proje
     {
         private readonly Stack<Panel> _g1 = new Stack<Panel>(), _g2 = new Stack<Panel>();
         private Panel _p;
-        private readonly string _baglantiCumlesi = @"Server=localhost\SQLEXPRESS;Database=Oto_Satis;Trusted_Connection=True;";
+        private readonly string _baglantiCumlesi;
         private Image _arkaPlanGorseli;
 
         private Panel ilanEklePanel;
@@ -75,6 +76,7 @@ namespace Otosatis_Proje
         public Form1()
         {
             InitializeComponent();
+            _baglantiCumlesi = ConfigurationManager.ConnectionStrings["Oto_SatisConnectionString"].ConnectionString;
             _arkaPlanGorseli = ArkaPlanResminiGetir();
 
             IlanEklePaneliOlustur(); IlanGuncellePaneliOlustur();

@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
@@ -8,13 +9,14 @@ namespace Otosatis_Proje
 {
     public partial class Form2 : Form
     {
-        private readonly string _baglantiCumlesi = @"Server=localhost\SQLEXPRESS;Database=Oto_Satis;Trusted_Connection=True;";
+        private readonly string _baglantiCumlesi;
         private DataGridView _dgvIlanlar;
         private Button _btnKapat;
 
         public Form2()
         {
             InitializeComponent();
+            _baglantiCumlesi = ConfigurationManager.ConnectionStrings["Oto_SatisConnectionString"].ConnectionString;
             BilesenleriKur();
             this.Load += Form2_Load;
         }
@@ -51,8 +53,9 @@ namespace Otosatis_Proje
             try
             {
                 using (SqlConnection baglanti = new SqlConnection(_baglantiCumlesi))
-                using (SqlCommand komut = new SqlCommand("SELECT * FROM dbo.vw_Arac_Satis_Detay", baglanti))
+                using (SqlCommand komut = new SqlCommand("dbo.sp_Arac_Satis_Detay_Select", baglanti))
                 {
+                    komut.CommandType = CommandType.StoredProcedure;
                     SqlDataAdapter da = new SqlDataAdapter(komut);
                     DataTable dt = new DataTable();
                     da.Fill(dt);
