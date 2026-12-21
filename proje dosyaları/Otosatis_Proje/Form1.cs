@@ -1430,9 +1430,47 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
             catch (Exception ex) { MessageBox.Show("Randevu listeleri yüklenemedi: " + ex.Message); }
         }
 
+        private void RandevuUstSecimiTemizle()
+        {
+            _guncellenecekRandevuId = null;
+            _guncellenecekSatisId = null;
+            _silinecekRandevuId = null;
+            _silinecekSatisId = null;
+        }
+
+        private void RandevuAltSecimiTemizle()
+        {
+            _randevuSeciliSatisId = null;
+            _randevuSeciliMarka = "";
+            _randevuSeciliModel = "";
+            _randevuSeciliYil = 0;
+        }
+
+        private void RandevuTextboxlariniTemizle()
+        {
+            txtRandevuAdSoyad.Clear();
+            txtRandevuTelefon.Clear();
+            txtRandevuNotu.Clear();
+        }
+
+        private void RandevuSecimleriniTemizle()
+        {
+            RandevuUstSecimiTemizle();
+            RandevuAltSecimiTemizle();
+            RandevuTextboxlariniTemizle();
+            lblRandevuSeciliArac.Text = "Seçili Araç: Yok";
+            if (dgvRandevuluAraclar != null) dgvRandevuluAraclar.ClearSelection();
+            if (dgvRandevusuzAraclar != null) dgvRandevusuzAraclar.ClearSelection();
+        }
+
         private void dgvRandevuluAraclar_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
+
+            // Üst listeden seçim yapıldığında alt listeye ait seçim ve form verileri geçersiz olur.
+            RandevuAltSecimiTemizle();
+            dgvRandevusuzAraclar.ClearSelection();
+
             var r = dgvRandevuluAraclar.Rows[e.RowIndex];
 
             _silinecekRandevuId = (r.Cells["Arac_Randevu_id"].Value != null && r.Cells["Arac_Randevu_id"].Value != DBNull.Value)
@@ -1467,12 +1505,17 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
             var r = dgvRandevusuzAraclar.Rows[e.RowIndex];
             if (r.Cells["Satis_id"].Value == null || r.Cells["Satis_id"].Value == DBNull.Value) return;
 
+            // Alt listeden seçim yapıldığında üstteki randevu seçimi ve textbox verileri sıfırlanır.
+            RandevuUstSecimiTemizle();
+            RandevuTextboxlariniTemizle();
+            dgvRandevuluAraclar.ClearSelection();
+
             _randevuSeciliSatisId = Convert.ToInt32(r.Cells["Satis_id"].Value);
             _randevuSeciliMarka = r.Cells["Marka"].Value?.ToString() ?? "";
             _randevuSeciliModel = r.Cells["Model"].Value?.ToString() ?? "";
             _randevuSeciliYil = r.Cells["Yil"].Value != null && r.Cells["Yil"].Value != DBNull.Value ? Convert.ToInt32(r.Cells["Yil"].Value) : 0;
 
-            lblRandevuSeciliArac.Text = $"Seçili Randevusuz Araç: #{_randevuSeciliSatisId.Value} - {_randevuSeciliMarka} {_randevuSeciliModel} ({_randevuSeciliYil})";
+            lblRandevuSeciliArac.Text = $"Seçili Randevusuz Araç: #{_randevuSeciliSatisId.Value} - {_randevuSeciliMarka} {_randevuSeciliModel} ({_randevuSeciliYil}) | Yeni randevu için bilgileri doldur";
         }
 
         private int MusteriIdGetOrCreate(SqlConnection baglanti, string adSoyad, string tel)
@@ -1550,9 +1593,7 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
                 }
 
                 MessageBox.Show("Randevu oluşturuldu.");
-                txtRandevuAdSoyad.Clear(); txtRandevuTelefon.Clear(); txtRandevuNotu.Clear();
-                _randevuSeciliSatisId = null;
-                lblRandevuSeciliArac.Text = "Seçili Araç: Yok";
+                RandevuSecimleriniTemizle();
                 RandevuListeleriniYukle();
             }
             catch (Exception ex) { MessageBox.Show("Randevu oluşturulurken hata oluştu: " + ex.Message); }
@@ -1648,10 +1689,7 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
                 }
 
                 MessageBox.Show("Randevu başarıyla güncellendi.");
-                txtRandevuAdSoyad.Clear(); txtRandevuTelefon.Clear(); txtRandevuNotu.Clear();
-                _guncellenecekRandevuId = null; _guncellenecekSatisId = null;
-                _silinecekRandevuId = null; _silinecekSatisId = null;
-                lblRandevuSeciliArac.Text = "Seçili Araç: Yok";
+                RandevuSecimleriniTemizle();
                 RandevuListeleriniYukle();
             }
             catch (Exception ex) { MessageBox.Show("Randevu güncellenirken hata oluştu: " + ex.Message); }
@@ -1720,10 +1758,7 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
                 }
 
                 MessageBox.Show("Randevu silindi ve araç durumu 'Randevu Yok' olarak güncellendi.");
-                txtRandevuAdSoyad.Clear(); txtRandevuTelefon.Clear(); txtRandevuNotu.Clear();
-                _silinecekRandevuId = null; _silinecekSatisId = null;
-                _guncellenecekRandevuId = null; _guncellenecekSatisId = null;
-                lblRandevuSeciliArac.Text = "Seçili Araç: Yok";
+                RandevuSecimleriniTemizle();
                 RandevuListeleriniYukle();
             }
             catch (Exception ex) { MessageBox.Show("Randevu silinirken hata oluştu: " + ex.Message); }
@@ -2380,10 +2415,7 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
 
         private void randevu_Click(object sender, EventArgs e)
         {
-            _randevuSeciliSatisId = null;
-            _silinecekRandevuId = null; _silinecekSatisId = null;
-            _guncellenecekRandevuId = null; _guncellenecekSatisId = null;
-            lblRandevuSeciliArac.Text = "Seçili Araç: Yok";
+            RandevuSecimleriniTemizle();
             RandevuListeleriniYukle();
             PanelAc(randevuPanel);
         }
