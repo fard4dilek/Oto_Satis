@@ -20,7 +20,7 @@ namespace Otosatis_Proje
         private Image _arkaPlanGorseli;
 
         private Panel ilanEklePanel;
-        private ComboBox cmbMarka, cmbVites, cmbYakit, cmbKaroseri, cmbHasar, cmbSube;
+        private ComboBox cmbMarka, cmbVites, cmbYakit, cmbKaroseri, cmbSube;
         private ComboBox cmbMensei, cmbTakas, cmbKimden, cmbRenk, cmbCekis, cmbDurum;
         private TextBox txtModel, txtKm, txtYil, txtFiyat, txtBeygir, txtMotorCc, txtPlaka;
         private Button btnKaydet, btnEkleGeri;
@@ -801,6 +801,57 @@ btnTakasEkle, btnTakasGuncelle, btnTakasSil, btnTakasTemizle
             TakasKuraliniUygula();
         }
 
+        private int VarsayilanHasarKaydiIdGetir(SqlConnection baglanti)
+        {
+            using (var cmd = new SqlCommand("dbo.sp_Arac_Hasar_Select", baglanti))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                using (var da = new SqlDataAdapter(cmd))
+                {
+                    var dt = new DataTable();
+                    da.Fill(dt);
+
+                    DataRow secilen = null;
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        string agir = (row["Agir_Hasar_Kaydi"]?.ToString() ?? "").Trim();
+                        bool agirMi = string.Equals(agir, "Evet", StringComparison.OrdinalIgnoreCase);
+                        decimal tramer = 0;
+                        if (row["Tramer_Tutari"] != DBNull.Value && row["Tramer_Tutari"] != null)
+                            decimal.TryParse(row["Tramer_Tutari"].ToString().Replace(",", "."), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out tramer);
+                        string aciklama = (row["Hasar_Aciklamasi"]?.ToString() ?? "").Trim().ToLowerInvariant();
+
+                        if (!agirMi && tramer == 0 && (aciklama.Contains("hatasız") || aciklama.Contains("hatasiz") || aciklama.Contains("sıfır") || aciklama.Contains("sifir") || aciklama == ""))
+                        {
+                            secilen = row;
+                            break;
+                        }
+                    }
+
+                    if (secilen == null)
+                    {
+                        foreach (DataRow row in dt.Rows)
+                        {
+                            string agir = (row["Agir_Hasar_Kaydi"]?.ToString() ?? "").Trim();
+                            bool agirMi = string.Equals(agir, "Evet", StringComparison.OrdinalIgnoreCase);
+                            decimal tramer = 0;
+                            if (row["Tramer_Tutari"] != DBNull.Value && row["Tramer_Tutari"] != null)
+                                decimal.TryParse(row["Tramer_Tutari"].ToString().Replace(",", "."), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out tramer);
+                            if (!agirMi && tramer == 0) { secilen = row; break; }
+                        }
+                    }
+
+                    if (secilen == null && dt.Rows.Count > 0)
+                        secilen = dt.Rows[dt.Rows.Count - 1];
+
+                    if (secilen != null)
+                        return Convert.ToInt32(secilen["Hasar_id"]);
+                }
+            }
+
+            throw new Exception("Varsayılan hasar kaydı bulunamadı. Önce 'Hasar İşlemleri' ekranından bir hasar kaydı oluşturun.");
+        }
+
         private int SifirKmHasarKaydiYaz(SqlConnection baglanti, int satisId, string marka, string model)
         {
             using (var komut = new SqlCommand("dbo.sp_Arac_Hasar_UpsertSifirKm", baglanti))
@@ -1134,10 +1185,9 @@ lblAgir, cmbHasarAgirKaydi, btnEksperKaydet, btnHasarSorgula
             cmbVites = SecimEkle(ilanEklePanel, "Vites:", solLblX, solCtlX, startY + stepY * 2);
             cmbYakit = SecimEkle(ilanEklePanel, "Yakıt:", solLblX, solCtlX, startY + stepY * 3);
             cmbKaroseri = SecimEkle(ilanEklePanel, "Karoseri:", solLblX, solCtlX, startY + stepY * 4);
-            cmbHasar = SecimEkle(ilanEklePanel, "Hasar Kaydı:", solLblX, solCtlX, startY + stepY * 5);
-            cmbSube = SecimEkle(ilanEklePanel, "Şube / Konum:", solLblX, solCtlX, startY + stepY * 6);
-            cmbMensei = SecimEkle(ilanEklePanel, "Menşei:", solLblX, solCtlX, startY + stepY * 7);
-            txtKm = MetinEkle(ilanEklePanel, "Kilometre:", solLblX, solCtlX, startY + stepY * 8, "0");
+            cmbSube = SecimEkle(ilanEklePanel, "Şube / Konum:", solLblX, solCtlX, startY + stepY * 5);
+            cmbMensei = SecimEkle(ilanEklePanel, "Menşei:", solLblX, solCtlX, startY + stepY * 6);
+            txtKm = MetinEkle(ilanEklePanel, "Kilometre:", solLblX, solCtlX, startY + stepY * 7, "0");
 
             txtYil = MetinEkle(ilanEklePanel, "Yıl:", sagLblX, sagCtlX, startY + stepY * 0, "2020");
             cmbTakas = SecimEkle(ilanEklePanel, "Takas:", sagLblX, sagCtlX, startY + stepY * 1);
@@ -1838,7 +1888,7 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
             { MessageBox.Show("Model alanı boş bırakılamaz."); return; }
 
             if (cmbMarka.SelectedValue == null || cmbVites.SelectedValue == null || cmbYakit.SelectedValue == null ||
-            cmbKaroseri.SelectedValue == null || cmbHasar.SelectedValue == null || cmbSube.SelectedValue == null ||
+            cmbKaroseri.SelectedValue == null || cmbSube.SelectedValue == null ||
             cmbMensei.SelectedValue == null || cmbTakas.SelectedValue == null || cmbKimden.SelectedValue == null ||
             cmbRenk.SelectedValue == null || cmbCekis.SelectedValue == null || cmbDurum.SelectedValue == null)
             { MessageBox.Show("Tüm seçim kutularından değer seçildiğinden emin ol."); return; }
@@ -1864,7 +1914,8 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
                     komut.Parameters.Add("@Arac_Vites", SqlDbType.Int).Value = Convert.ToInt32(cmbVites.SelectedValue);
                     komut.Parameters.Add("@Arac_Yakit", SqlDbType.Int).Value = Convert.ToInt32(cmbYakit.SelectedValue);
                     komut.Parameters.Add("@Arac_Karoseri", SqlDbType.Int).Value = Convert.ToInt32(cmbKaroseri.SelectedValue);
-                    komut.Parameters.Add("@Hasar_Kaydi", SqlDbType.Int).Value = Convert.ToInt32(cmbHasar.SelectedValue);
+                    int varsayilanHasarId = VarsayilanHasarKaydiIdGetir(baglanti);
+                    komut.Parameters.Add("@Hasar_Kaydi", SqlDbType.Int).Value = varsayilanHasarId;
                     komut.Parameters.Add("@Arac_konumu", SqlDbType.Int).Value = Convert.ToInt32(cmbSube.SelectedValue);
                     komut.Parameters.Add("@Arac_Mensei", SqlDbType.Int).Value = Convert.ToInt32(cmbMensei.SelectedValue);
                     komut.Parameters.Add("@Arac_Kilometre", SqlDbType.Int).Value = km;
@@ -2382,7 +2433,7 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
         private void add_Click(object sender, EventArgs e)
         {
             SecenekleriYukle(
-            cmbMarka, cmbVites, cmbYakit, cmbKaroseri, cmbHasar, cmbSube,
+            cmbMarka, cmbVites, cmbYakit, cmbKaroseri, null, cmbSube,
             cmbMensei, cmbTakas, cmbKimden, cmbRenk, cmbCekis, cmbDurum);
             PanelAc(ilanEklePanel);
         }
