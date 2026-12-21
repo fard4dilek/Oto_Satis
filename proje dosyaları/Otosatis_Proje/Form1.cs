@@ -1450,6 +1450,12 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
             string tel = r.Cells["Iletisim_No"].Value?.ToString() ?? "";
             string notu = r.Cells["Randevu_Notu"].Value?.ToString() ?? "";
 
+            _randevuSeciliMarka = marka;
+            _randevuSeciliModel = model;
+            _randevuSeciliYil = dgvRandevuluAraclar.Columns.Contains("Yil")
+                && r.Cells["Yil"].Value != null && r.Cells["Yil"].Value != DBNull.Value
+                ? Convert.ToInt32(r.Cells["Yil"].Value) : 0;
+
             txtRandevuAdSoyad.Text = adSoyad; txtRandevuTelefon.Text = tel; txtRandevuNotu.Text = notu;
 
             lblRandevuSeciliArac.Text = $"Randevulu Kayıt -> Satis_id: {_silinecekSatisId} | {marka} {model} | {adSoyad} ({tel})";
@@ -1467,6 +1473,20 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
             _randevuSeciliYil = r.Cells["Yil"].Value != null && r.Cells["Yil"].Value != DBNull.Value ? Convert.ToInt32(r.Cells["Yil"].Value) : 0;
 
             lblRandevuSeciliArac.Text = $"Seçili Randevusuz Araç: #{_randevuSeciliSatisId.Value} - {_randevuSeciliMarka} {_randevuSeciliModel} ({_randevuSeciliYil})";
+        }
+
+        private int MusteriIdGetOrCreate(SqlConnection baglanti, string adSoyad, string tel)
+        {
+            using (var komut = new SqlCommand("dbo.sp_Musteri_GetOrCreate", baglanti))
+            {
+                komut.CommandType = CommandType.StoredProcedure;
+                komut.Parameters.Add("@Musteri_Ad_Soyad", SqlDbType.NVarChar, 200).Value = adSoyad;
+                komut.Parameters.Add("@Musteri_Telefon", SqlDbType.NVarChar, 40).Value = tel ?? "";
+                var sonuc = komut.ExecuteScalar();
+                if (sonuc == null || sonuc == DBNull.Value)
+                    throw new Exception("Müşteri kaydı alınamadı.");
+                return Convert.ToInt32(sonuc);
+            }
         }
 
         private void btnRandevuOlustur_Click(object sender, EventArgs e)
@@ -1495,14 +1515,7 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
                 {
                     baglanti.Open();
 
-                    int musteriId;
-                    using (var musteriCmd = new SqlCommand("dbo.sp_Musteri_GetOrCreate", baglanti))
-                    {
-                        musteriCmd.CommandType = CommandType.StoredProcedure;
-                        musteriCmd.Parameters.Add("@Musteri_Ad_Soyad", SqlDbType.NVarChar, 200).Value = adSoyad;
-                        musteriCmd.Parameters.Add("@Musteri_Telefon", SqlDbType.NVarChar, 40).Value = tel;
-                        musteriId = Convert.ToInt32(musteriCmd.ExecuteScalar());
-                    }
+                    int musteriId = MusteriIdGetOrCreate(baglanti, adSoyad, tel);
 
                     int? siradakiRandevuId = null;
                     using (var randevuIdCmd = new SqlCommand("dbo.sp_Randevular_GetNextId", baglanti))
@@ -1556,6 +1569,9 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
             { MessageBox.Show("İsim Soyisim ve İletişim No alanlarını doldur."); return; }
 
             string randevuNotu = string.IsNullOrWhiteSpace(girilenNot) ? $"{adSoyad} ({tel})" : girilenNot;
+            object aracMarkaParam = string.IsNullOrWhiteSpace(_randevuSeciliMarka) ? (object)DBNull.Value : _randevuSeciliMarka;
+            object aracModelParam = string.IsNullOrWhiteSpace(_randevuSeciliModel) ? (object)DBNull.Value : _randevuSeciliModel;
+            object aracYilParam = _randevuSeciliYil > 0 ? (object)_randevuSeciliYil : DBNull.Value;
 
             var onay = MessageBox.Show(
             "Seçili randevu bilgilerini ve notunu güncellemek istiyor musun?",
@@ -1570,6 +1586,8 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
                 using (var baglanti = new SqlConnection(_baglantiCumlesi))
                 {
                     baglanti.Open();
+
+                    int musteriId = MusteriIdGetOrCreate(baglanti, adSoyad, tel);
 
                     int? hedefSatisId = _guncellenecekSatisId;
                     if (!hedefSatisId.HasValue && _guncellenecekRandevuId.HasValue)
@@ -1590,9 +1608,13 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
                             updCmd.CommandType = CommandType.StoredProcedure;
                             updCmd.Parameters.Add("@Arac_Randevu_id", SqlDbType.Int).Value = _guncellenecekRandevuId.Value;
                             updCmd.Parameters.Add("@Satis_id", SqlDbType.Int).Value = hedefSatisId.HasValue ? (object)hedefSatisId.Value : DBNull.Value;
+                            updCmd.Parameters.Add("@Musteri_id", SqlDbType.Int).Value = musteriId;
                             updCmd.Parameters.Add("@Musteri_Ad_Soyad", SqlDbType.NVarChar, 200).Value = adSoyad;
                             updCmd.Parameters.Add("@Iletisim_No", SqlDbType.NVarChar, 50).Value = tel;
                             updCmd.Parameters.Add("@Randevu_Notu", SqlDbType.NVarChar, 400).Value = randevuNotu;
+                            updCmd.Parameters.Add("@Arac_Marka", SqlDbType.NVarChar, 100).Value = aracMarkaParam;
+                            updCmd.Parameters.Add("@Arac_Model", SqlDbType.NVarChar, 100).Value = aracModelParam;
+                            updCmd.Parameters.Add("@Arac_Yil", SqlDbType.Int).Value = aracYilParam;
                             updCmd.ExecuteNonQuery();
                         }
                     }
@@ -1602,9 +1624,13 @@ ComboBox mn, ComboBox tk, ComboBox km, ComboBox rn, ComboBox ck, ComboBox dr)
                         {
                             updCmd.CommandType = CommandType.StoredProcedure;
                             updCmd.Parameters.Add("@Satis_id", SqlDbType.Int).Value = hedefSatisId.Value;
+                            updCmd.Parameters.Add("@Musteri_id", SqlDbType.Int).Value = musteriId;
                             updCmd.Parameters.Add("@Musteri_Ad_Soyad", SqlDbType.NVarChar, 200).Value = adSoyad;
                             updCmd.Parameters.Add("@Iletisim_No", SqlDbType.NVarChar, 50).Value = tel;
                             updCmd.Parameters.Add("@Randevu_Notu", SqlDbType.NVarChar, 400).Value = randevuNotu;
+                            updCmd.Parameters.Add("@Arac_Marka", SqlDbType.NVarChar, 100).Value = aracMarkaParam;
+                            updCmd.Parameters.Add("@Arac_Model", SqlDbType.NVarChar, 100).Value = aracModelParam;
+                            updCmd.Parameters.Add("@Arac_Yil", SqlDbType.Int).Value = aracYilParam;
                             updCmd.ExecuteNonQuery();
                         }
                     }
